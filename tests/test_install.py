@@ -17,6 +17,7 @@ class InstallTests(unittest.TestCase):
         p=self.root/".codex/agents/roundtable_cto.toml"
         self.assertTrue(p.is_file())
         self.assertTrue((self.root/".agent-roundtable/checks/scope.py").is_file())
+        self.assertTrue((self.root/".agents/skills/multi-model-council/scripts/council.py").is_file())
         self.assertEqual(self.run_installer("--apply").returncode,0)
         self.assertEqual(self.run_installer("--remove","--apply").returncode,0)
         self.assertFalse(p.exists())

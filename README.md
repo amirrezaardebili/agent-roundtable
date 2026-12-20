@@ -1,6 +1,6 @@
 # Agent Roundtable
 
-**A multidisciplinary decision review kit for software and product teams.** 40 original role definitions, 12 workflow skills, and a project-local installer. Human approval before any implementation. No credentials, hosted server, billing, hooks or background jobs.
+**A multidisciplinary decision review kit for software and product teams.** 40 original role definitions, 13 workflow skills, and a project-local installer. Human approval before any implementation. No credentials, hosted server, billing, hooks or background jobs.
 
 ## Install as a Codex plugin
 
@@ -36,6 +36,10 @@ Only unchanged files created by the installer are removed. Modified files cause 
 > $roundtable -- topic: Should our fictional service cache order summaries for 60 seconds? Full mode. Read-only review. No code changes. Compare impact, security, failure modes, and give acceptance tests.
 
 The moderator selects roles, requests independent first-round opinions, challenges disagreements in a second round, and reports the evidence, options, tradeoffs, unknowns, dissent and next steps. Full mode includes all applicable roles, batched within runtime limits. If the runtime lacks independent agents, it discloses this rather than inventing opinions. See [role directory](plugins/agent-roundtable/skills/roundtable/references/roles.md) and [example](examples/cache-decision.md).
+
+## Optional multi-model API council (v0.2)
+
+Use your own API keys for OpenAI, Claude, Gemini, Grok and DeepSeek. Choose a model per role, four meeting modes, challenge rounds, and a moderator. The native Codex-only mode remains the default; remote calls require explicit opt-in with non-confidential input. [Setup and examples](docs/multi-model.md).
 
 ## Included capabilities
 

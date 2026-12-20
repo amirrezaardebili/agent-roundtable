@@ -1,0 +1,23 @@
+{
+  "mode": "debate",
+  "rounds": 1,
+  "max_calls": 5,
+  "max_output_tokens": 1024,
+  "participants": [
+    {
+      "role": "Systems Architect",
+      "provider": "openai",
+      "model": "REPLACE_WITH_OPENAI_MODEL"
+    },
+    {
+      "role": "Skeptic",
+      "provider": "anthropic",
+      "model": "REPLACE_WITH_CLAUDE_MODEL"
+    }
+  ],
+  "moderator": {
+    "role": "Chair",
+    "provider": "gemini",
+    "model": "REPLACE_WITH_GEMINI_MODEL"
+  }
+}

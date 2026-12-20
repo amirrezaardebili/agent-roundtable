@@ -13,3 +13,5 @@ description: Run a read-only multidisciplinary Agent Roundtable to evaluate a de
 6. Stop after the report. Ask for separate permission before implementing an agreed proposal; respect stricter project rules. For implementation use the relevant gates (scope, product, design, engineering, performance, security, privacy, delivery). Never weaken sandbox, approval, permissions, or project safeguards.
 
 Do not send private code, credentials, logs or files to external services; do not auto-install a third-party tool. For a tool that is unavailable, propose offline/manual equivalent and mark untested. No claim of live independent review without actual agent responses.
+
+Optional: choose one of four modes (debate, brainstorm, analysis, solve). For distinct API-backed models, use the multi-model-council skill only with explicit per-session provider and non-confidential input approval. Never infer model diversity from role labels.

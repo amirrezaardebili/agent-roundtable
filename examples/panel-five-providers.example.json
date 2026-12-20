@@ -1,0 +1,39 @@
+{
+  "mode": "analysis",
+  "rounds": 1,
+  "max_calls": 11,
+  "max_output_tokens": 1024,
+  "participants": [
+    {
+      "role": "Architect",
+      "provider": "openai",
+      "model": "REPLACE_WITH_OPENAI_MODEL"
+    },
+    {
+      "role": "Critic",
+      "provider": "anthropic",
+      "model": "REPLACE_WITH_CLAUDE_MODEL"
+    },
+    {
+      "role": "Product reviewer",
+      "provider": "gemini",
+      "model": "REPLACE_WITH_GEMINI_MODEL"
+    },
+    {
+      "role": "Pragmatist",
+      "provider": "xai",
+      "model": "REPLACE_WITH_GROK_MODEL"
+    },
+    {
+      "role": "Analyst",
+      "provider": "deepseek",
+      "model": "REPLACE_WITH_DEEPSEEK_MODEL"
+    }
+  ],
+  "moderator": {
+    "role": "Chair",
+    "provider": "openai",
+    "model": "REPLACE_WITH_OPENAI_MODEL",
+    "key_env": "ROUND_TABLE_MODERATOR_OPENAI"
+  }
+}

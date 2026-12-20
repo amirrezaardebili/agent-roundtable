@@ -8,7 +8,7 @@ class PackageTests(unittest.TestCase):
         manifest=json.loads((plugin/".codex-plugin/plugin.json").read_text())
         self.assertEqual(entry["name"],manifest["name"])
         skills=list((plugin/manifest["skills"]).glob("*/SKILL.md"))
-        self.assertEqual(len(skills),12)
+        self.assertEqual(len(skills),13)
         for p in skills:
             self.assertTrue(p.read_text().startswith("---\nname: "+p.parent.name+"\n"))
     def test_roles_unique_read_only(self):

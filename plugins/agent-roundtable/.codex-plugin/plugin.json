@@ -1,7 +1,7 @@
 {
   "name": "agent-roundtable",
-  "version": "0.1.0",
-  "description": "An offline-first multidisciplinary review toolkit with role directory and engineering gates.",
+  "version": "0.2.0",
+  "description": "Multidisciplinary review toolkit with optional API-backed multi-model councils, role directory and engineering gates.",
   "author": {
     "name": "Agent Roundtable contributors"
   },
