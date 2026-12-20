@@ -13,7 +13,11 @@ Use as a delegation brief even if native custom roles are not installed. Actual 
 | `roundtable_code_reviewer` | Correctness, maintainability, unnecessary changes, regressions and readable diffs |
 | `roundtable_cto` | Architecture alternatives, engineering tradeoffs, sequencing, risk and decision ownership |
 | `roundtable_data_integrity` | Invariants, uniqueness, migration/recovery, concurrency and data loss prevention |
+| `roundtable_database_architect` | Design schemas and ERDs with explicit access patterns and data ownership |
+| `roundtable_database_migration_reviewer` | Review schema and data migrations for safe rollout and recovery |
+| `roundtable_database_reliability` | Review database resilience, backup, recovery and operational safety |
 | `roundtable_database_reviewer` | Schema design, query plans, indexes, locks, migrations and rollback |
+| `roundtable_database_security` | Review access controls, privacy and SQL injection boundaries |
 | `roundtable_dependency_security` | Manifest/lockfile exposure, advisory applicability, fix versions, compatibility and provenance |
 | `roundtable_devsecops` | CI/CD permissions, artifacts, supply chain, images, IaC and least privilege |
 | `roundtable_financial_reviewer` | Financial calculations, reconciliation, rounding, idempotency and auditability using synthetic data |
@@ -23,8 +27,10 @@ Use as a delegation brief even if native custom roles are not installed. Actual 
 | `roundtable_linkedin_fa_writer` | Natural Persian professional text, RTL readability, spacing, specific examples and confidentiality |
 | `roundtable_log_analyst` | Redacted logs, correlation, hypotheses, timestamps and missing evidence |
 | `roundtable_marketer` | Audience needs, positioning, messaging experiments, measurement and ethical claims |
+| `roundtable_mysql_specialist` | Review MySQL/InnoDB query plans, indexing, locking and storage |
 | `roundtable_performance_reviewer` | Latency, throughput, bottleneck hypotheses, repeatable measurements and cost |
 | `roundtable_pmo` | Dependencies, sequencing, ownership, delivery risks and decision tracking |
+| `roundtable_postgres_specialist` | Review PostgreSQL query plans, indexes and concurrency |
 | `roundtable_privacy_reviewer` | Data minimization, retention, access, disclosure and consent risks |
 | `roundtable_product_designer` | User journeys, interaction patterns, visual hierarchy, states and accessibility |
 | `roundtable_product_manager` | Outcomes, discovery, prioritization, metrics and tradeoffs |

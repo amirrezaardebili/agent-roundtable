@@ -18,6 +18,12 @@ class InstallTests(unittest.TestCase):
         self.assertTrue(p.is_file())
         self.assertTrue((self.root/".agent-roundtable/checks/scope.py").is_file())
         self.assertTrue((self.root/".agents/skills/multi-model-council/scripts/council.py").is_file())
+        self.assertTrue((self.root/".agents/skills/database-gate/scripts/check-review.py").is_file())
+        self.assertTrue((self.root/".codex/agents/roundtable_database_architect.toml").is_file())
+        example=self.root/".agents/skills/database-gate/example.json"
+        result=subprocess.run([sys.executable,str(self.root/".agents/skills/database-gate/scripts/check-review.py")],input=example.read_text(),capture_output=True,text=True)
+        self.assertEqual(result.returncode,0)
+        self.assertIn("not verification or release approval",result.stdout)
         self.assertEqual(self.run_installer("--apply").returncode,0)
         self.assertEqual(self.run_installer("--remove","--apply").returncode,0)
         self.assertFalse(p.exists())

@@ -15,7 +15,7 @@ Each role can choose an API key environment variable with a name beginning `ROUN
 ## First run
 
 1. Copy the example panel JSON to a private directory. Replace each `REPLACE_WITH_..._MODEL` with a supported text model ID in your account; choose 2–8 participants and a moderator. Set mode: `debate`, `brainstorm`, `analysis` or `solve`. Set 0–2 challenge rounds, 256–2048 requested generated tokens per call, and max_calls 3–25.
-2. Preview the exact planned budget from the checked-out kit:
+2. Preview maximum planned calls and the requested output-token caps (not a price quote) from the checked-out kit:
 
 ```sh
 python3 plugins/agent-roundtable/skills/multi-model-council/scripts/council.py --config /path/to/panel.json
@@ -33,9 +33,10 @@ Output includes independent responses, the actual provider/model labels, challen
 
 ## Presets
 
-The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 40 roles. For API panels pick a few; design a panel matched to the decision:
+The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 46 roles. For API panels pick a few; design a panel matched to the decision:
 
 - Architecture: Systems Architect, Performance Engineer, Security Reviewer, Pragmatist; CTO moderator.
+- Database design: Database Architect, engine specialist, Migration Reviewer, Database Reliability, Database Security; CTO moderator.
 - Security: Security Architect, Dependency Reviewer, Privacy Reviewer, Skeptic; Security lead moderator; use only synthetic scenarios.
 - Product: Product Manager, Product Owner, Researcher, Analyst; Product lead moderator.
 - UI/UX: Product Designer, UX Writer, Accessibility Reviewer, Skeptic; Design moderator.
@@ -44,4 +45,4 @@ Use the two- or five-provider example and change the labels/models before the fi
 
 ## Upgrading an existing project installation
 
-Use the previously installed v0.1 kit to preview/remove its unchanged owned files before installing v0.2. If you edited them, preserve your changes and review them manually. Never overwrite project or global configuration.
+Use the previously installed kit version to preview/remove its unchanged owned files before installing a new release. If you edited them, preserve your changes and review them manually. Never overwrite project or global configuration.

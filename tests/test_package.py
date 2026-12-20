@@ -8,13 +8,13 @@ class PackageTests(unittest.TestCase):
         manifest=json.loads((plugin/".codex-plugin/plugin.json").read_text())
         self.assertEqual(entry["name"],manifest["name"])
         skills=list((plugin/manifest["skills"]).glob("*/SKILL.md"))
-        self.assertEqual(len(skills),13)
+        self.assertEqual(len(skills),14)
         for p in skills:
             self.assertTrue(p.read_text().startswith("---\nname: "+p.parent.name+"\n"))
     def test_roles_unique_read_only(self):
         roles=[tomllib.loads(p.read_text()) for p in (ROOT/"roles").glob("*.toml")]
-        self.assertEqual(len(roles),40)
-        self.assertEqual(len({r["name"] for r in roles}),40)
+        self.assertEqual(len(roles),46)
+        self.assertEqual(len({r["name"] for r in roles}),46)
         for role in roles:
             self.assertEqual(role["sandbox_mode"],"read-only")
             self.assertIn("Do not change files",role["developer_instructions"])

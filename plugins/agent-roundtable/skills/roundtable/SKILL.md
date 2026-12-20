@@ -10,7 +10,9 @@ description: Run a read-only multidisciplinary Agent Roundtable to evaluate a de
 3. Send each specialist the same decision and evidence constraints independently, without other opinions before round one. Ask for evidence, recommendation, alternate option, tradeoffs, risk, priority, confidence, and a test that would change their recommendation. Wait for responses or mark unavailable.
 4. Share only a minimal sanitized summary of conflicting conclusions in round two. Ask each relevant specialist to challenge the strongest opposing argument and identify a discriminating test. Keep unresolved disagreements visible and avoid forced consensus.
 5. Moderator (CTO for engineering, Product Owner/Manager for product) merges the responses into: objective; participant/coverage table; options and decision matrix; independent findings; dissent; evidence gaps; recommendation with rationale; prioritized actions, owner and acceptance tests. Do not present unverified assertions as facts.
-6. Stop after the report. Ask for separate permission before implementing an agreed proposal; respect stricter project rules. For implementation use the relevant gates (scope, product, design, engineering, performance, security, privacy, delivery). Never weaken sandbox, approval, permissions, or project safeguards.
+6. Stop after the report. Ask for separate permission before implementing an agreed proposal; respect stricter project rules. For implementation use the relevant gates (scope, product, design, engineering, database, performance, security, privacy, delivery). Never weaken sandbox, approval, permissions, or project safeguards.
+
+For database decisions, select the database architect, relevant engine specialist, migration, reliability, security and integrity roles as applicable; use the database-gate skill for an explicit evidence checklist.
 
 Do not send private code, credentials, logs or files to external services; do not auto-install a third-party tool. For a tool that is unavailable, propose offline/manual equivalent and mark untested. No claim of live independent review without actual agent responses.
 
