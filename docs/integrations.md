@@ -11,6 +11,10 @@ Nothing below is vendored, auto-installed, authenticated, or required by this ki
 | Engineering workflows | [gstack](https://github.com/garrytan/gstack), [Superpowers](https://github.com/obra/superpowers), [Everything Claude Code](https://github.com/affaan-m/ECC) (choose only reviewed relevant skills) |
 | Browser/QA | [Playwright](https://playwright.dev/) (test authorized fixtures) |
 | Laravel-aware development | [Laravel Boost](https://github.com/laravel/boost) (do not connect production) |
+| SQL lint and formatting | [SQLFluff](https://docs.sqlfluff.com/en/stable/), [pgFormatter](https://github.com/darold/pgformatter) (use sanitized SQL and raw templater, no in-place fix without approval) |
+| Database documentation / ERD | [tbls](https://github.com/k1LoW/tbls) (synthetic disposable database only by default, no credentials or production) |
+| Market and competitor research | Official public competitor pages and consented user research; [Google Trends](https://trends.google.com/trends/) (normalized interest, not market share) |
+| Marketing analytics | [Google Analytics](https://developers.google.com/analytics), [Meta Ad Library](https://www.facebook.com/ads/library/) (authorized evidence only; no tracking or campaign writes) |
 | Secret scanning | [Gitleaks](https://github.com/gitleaks/gitleaks) (redact results) |
 | Dependency verification | [OSV-Scanner](https://github.com/google/osv-scanner), [govulncheck](https://go.dev/doc/security/vuln/) (stale/missing data is incomplete) |
 | Image/IaC scanning | [Trivy](https://github.com/aquasecurity/trivy) (avoid uploading artifacts) |

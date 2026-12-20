@@ -11,6 +11,8 @@ Use as a delegation brief even if native custom roles are not installed. Actual 
 | `roundtable_check_run` | CI result interpretation, exact commands, artifacts, failures and reproducibility |
 | `roundtable_claim_verifier` | Check factual and quantitative claims against primary evidence, confidence and dates |
 | `roundtable_code_reviewer` | Correctness, maintainability, unnecessary changes, regressions and readable diffs |
+| `roundtable_competitor_analyst` | Competitive Intelligence Analyst |
+| `roundtable_content_seo_strategist` | Content Marketing & SEO Strategy |
 | `roundtable_cto` | Architecture alternatives, engineering tradeoffs, sequencing, risk and decision ownership |
 | `roundtable_data_integrity` | Invariants, uniqueness, migration/recovery, concurrency and data loss prevention |
 | `roundtable_database_architect` | Design schemas and ERDs with explicit access patterns and data ownership |
@@ -22,18 +24,24 @@ Use as a delegation brief even if native custom roles are not installed. Actual 
 | `roundtable_devsecops` | CI/CD permissions, artifacts, supply chain, images, IaC and least privilege |
 | `roundtable_financial_reviewer` | Financial calculations, reconciliation, rounding, idempotency and auditability using synthetic data |
 | `roundtable_frontend` | Client state, rendering, responsive behavior, accessibility, APIs and frontend tests |
+| `roundtable_growth_marketer` | Growth & Experimentation |
+| `roundtable_lifecycle_marketer` | CRM, Retention & Lifecycle |
 | `roundtable_linkedin_editor` | Editorial accuracy, practical usefulness, clarity, originality and confidentiality |
 | `roundtable_linkedin_en_writer` | Natural English professional posts, concrete examples, reader value and no unsupported claims |
 | `roundtable_linkedin_fa_writer` | Natural Persian professional text, RTL readability, spacing, specific examples and confidentiality |
 | `roundtable_log_analyst` | Redacted logs, correlation, hypotheses, timestamps and missing evidence |
+| `roundtable_market_researcher` | Market Research & Customer Insight |
 | `roundtable_marketer` | Audience needs, positioning, messaging experiments, measurement and ethical claims |
+| `roundtable_marketing_analytics` | Marketing Analytics & Attribution |
 | `roundtable_mysql_specialist` | Review MySQL/InnoDB query plans, indexing, locking and storage |
+| `roundtable_paid_media_reviewer` | Paid Media & Campaign Strategy |
 | `roundtable_performance_reviewer` | Latency, throughput, bottleneck hypotheses, repeatable measurements and cost |
 | `roundtable_pmo` | Dependencies, sequencing, ownership, delivery risks and decision tracking |
 | `roundtable_postgres_specialist` | Review PostgreSQL query plans, indexes and concurrency |
 | `roundtable_privacy_reviewer` | Data minimization, retention, access, disclosure and consent risks |
 | `roundtable_product_designer` | User journeys, interaction patterns, visual hierarchy, states and accessibility |
 | `roundtable_product_manager` | Outcomes, discovery, prioritization, metrics and tradeoffs |
+| `roundtable_product_marketing` | Product Marketing & Positioning |
 | `roundtable_product_owner` | User stories, scope, acceptance criteria and backlog order |
 | `roundtable_queue_reviewer` | Retries, deduplication, ordering, backpressure, timeouts and observability |
 | `roundtable_regression_reproducer` | Minimal reproducible case, expected versus actual, negative controls and regression test |

@@ -20,6 +20,9 @@ class InstallTests(unittest.TestCase):
         self.assertTrue((self.root/".agents/skills/multi-model-council/scripts/council.py").is_file())
         self.assertTrue((self.root/".agents/skills/database-gate/scripts/check-review.py").is_file())
         self.assertTrue((self.root/".codex/agents/roundtable_database_architect.toml").is_file())
+        self.assertTrue((self.root/".codex/agents/roundtable_competitor_analyst.toml").is_file())
+        self.assertTrue((self.root/".agents/skills/capability-selection/SKILL.md").is_file())
+        self.assertTrue((self.root/".agents/skills/marketing-gate/scripts/check-review.py").is_file())
         example=self.root/".agents/skills/database-gate/example.json"
         result=subprocess.run([sys.executable,str(self.root/".agents/skills/database-gate/scripts/check-review.py")],input=example.read_text(),capture_output=True,text=True)
         self.assertEqual(result.returncode,0)

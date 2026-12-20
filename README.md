@@ -1,6 +1,6 @@
 # Agent Roundtable
 
-**A multidisciplinary decision review kit for software and product teams.** 46 original role definitions, 14 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
+**A multidisciplinary decision review kit for software and product teams.** 54 original role definitions, 16 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
 
 ## Install as a Codex plugin
 
@@ -43,11 +43,17 @@ Use your own API keys for OpenAI, Claude, Gemini, Grok and DeepSeek. Choose a mo
 
 ## Included capabilities
 
-Scope guard, product/PO/PM, UI/UX, UX writing, design review, backend/frontend, Laravel/Go/React, database/cache/queue/API, QA, privacy/security/DevSecOps, reliability/performance, release coordination, content and editorial review, architectural diagrams and documentation research. [Optional tools catalog](docs/integrations.md) links to separately licensed upstream tools; installation is never automatic.
+Scope guard, competitive intelligence and marketing, product/PO/PM, UI/UX, UX writing, design review, backend/frontend, Laravel/Go/React, database/cache/queue/API, QA, privacy/security/DevSecOps, reliability/performance, release coordination, content and editorial review, architectural diagrams and documentation research. [Optional tools catalog](docs/integrations.md) links to separately licensed upstream tools; installation is never automatic.
+
+## Marketing and competitor review (v0.4)
+
+Eight marketing specialists cover competitive intelligence, market research, positioning, growth experiments, marketing analytics, paid media, content/SEO, and lifecycle. Use [marketing-gate](plugins/agent-roundtable/skills/marketing-gate/SKILL.md) for evidence-based recommendations and an offline evidence checklist. No campaign changes, spend or outreach.
+
+The [capability-selection](plugins/agent-roundtable/skills/capability-selection/SKILL.md) skill instructs the moderator to select relevant local agents, skills, harnesses and available trusted tools, with explicit scope and coverage. No personal configuration is bundled or uploaded.
 
 ## Database design and review (v0.3)
 
-Use the six database specialists for ERDs/schema design, PostgreSQL, MySQL, safe migrations, reliability and data security. The offline database evidence checklist validates completeness and reports hold conditions; it never connects to a database or executes SQL. See [database workflow and examples](docs/database.md). The project installer includes the new roles and skill; for upgrades, safely remove the old version's unchanged owned files using its matching installer before installing the new release.
+Use the six database specialists for ERDs/schema design, PostgreSQL, MySQL, safe migrations, reliability and data security. The offline database evidence checklist validates completeness and reports hold conditions; it never connects to a database or executes SQL. See [database workflow, optional SQL tooling and examples](docs/database.md). The project installer includes the new roles and skill; for upgrades, safely remove the old version's unchanged owned files using its matching installer before installing the new release.
 
 ## Local scope check
 

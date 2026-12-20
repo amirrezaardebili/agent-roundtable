@@ -33,14 +33,14 @@ Output includes independent responses, the actual provider/model labels, challen
 
 ## Presets
 
-The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 46 roles. For API panels pick a few; design a panel matched to the decision:
+The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 54 roles. For API panels pick a few; design a panel matched to the decision:
 
 - Architecture: Systems Architect, Performance Engineer, Security Reviewer, Pragmatist; CTO moderator.
 - Database design: Database Architect, engine specialist, Migration Reviewer, Database Reliability, Database Security; CTO moderator.
 - Security: Security Architect, Dependency Reviewer, Privacy Reviewer, Skeptic; Security lead moderator; use only synthetic scenarios.
 - Product: Product Manager, Product Owner, Researcher, Analyst; Product lead moderator.
 - UI/UX: Product Designer, UX Writer, Accessibility Reviewer, Skeptic; Design moderator.
-- Marketing/editorial: Audience strategist, copywriter, claim verifier, editor; editorial moderator.
+- Marketing: Competitor Analyst, Market Researcher, Product Marketing, Growth Marketer, Marketing Analytics and relevant paid-media/content/lifecycle roles; Product Owner or marketing lead moderator. For editorial also select a claim verifier and editor.
 Use the two- or five-provider example and change the labels/models before the first request. A panel can use several models from one provider or different providers. The API provider, not the role label, determines what actually answers.
 
 ## Upgrading an existing project installation
