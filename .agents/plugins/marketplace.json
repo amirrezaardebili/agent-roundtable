@@ -1,0 +1,17 @@
+{
+  "name": "agent-roundtable-community",
+  "plugins": [
+    {
+      "name": "agent-roundtable",
+      "source": {
+        "source": "local",
+        "path": "./plugins/agent-roundtable"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

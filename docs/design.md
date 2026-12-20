@@ -1,0 +1,7 @@
+# Agent Roundtable v0.1 design
+
+A clean, project-neutral open-source kit for Codex-compatible multi-agent decision reviews. Two distribution paths: a skills-only local plugin marketplace and project-scoped installation of read-only role definitions, workflow skills and optional checks. No MCP credentials, private histories, app configuration or internal repository content. Original content MIT; third-party software remains separately licensed and is never bundled or downloaded automatically.
+
+The moderator clarifies the decision and scope, asks the available relevant specialists independently, records distinct evidence and disagreement, runs a second critique round, and synthesizes options and prioritized acceptance tests. Full mode requests every applicable role, in bounded batches; unavailable roles are disclosed, never impersonated. No coding or external writes in review mode. The owner must approve implementation separately.
+
+Installation is offline, opt-in, no overwrite, no existing AGENTS.md/config modifications, no global settings. Uninstall removes only exact unmodified installed files. Optional dependency catalog points to public official sources. No claim that a prompt can enforce a security boundary.

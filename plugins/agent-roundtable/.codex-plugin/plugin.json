@@ -1,0 +1,9 @@
+{
+  "name": "agent-roundtable",
+  "version": "0.1.0",
+  "description": "An offline-first multidisciplinary review toolkit with role directory and engineering gates.",
+  "author": {
+    "name": "Agent Roundtable contributors"
+  },
+  "skills": "./skills/"
+}
