@@ -36,6 +36,10 @@ python3 host-setup.py --target claude-code --output /absolute/physical/path/roun
 
 No model request, host setup, global settings edit or external provider connection is performed by this preview. See the host guide before applying.
 
+### Independent companion projects
+
+[Editorial Roundtable](https://github.com/amirrezaardebili/editorial-roundtable) and [Legal Roundtable](https://github.com/amirrezaardebili/legal-roundtable) are separately maintained, opt-in repositories. They are not dependencies and are never installed by the developer kit.
+
 ## See the local workspace
 
 Plan a review, hand it off to Codex, and inspect the recorded evidence without additional model calls for the UI.
