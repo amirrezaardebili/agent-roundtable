@@ -1,6 +1,6 @@
 # Specialist teams and routing
 
-Agent Roundtable v0.11 provides 212 original role definitions and 19 workflow skills. A role is a scoped review profile, not a model subscription, guarantee of expertise, installation of a separate toolchain, or permission to act independently on a live system.
+Agent Roundtable v0.11 provides 222 original role definitions and 20 workflow skills. A role is a scoped review profile, not a model subscription, guarantee of expertise, installation of a separate toolchain, or permission to act independently on a live system.
 
 Use the [role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) for all exact identifiers. The extended teams below are selection guides; teams intentionally overlap at their interfaces, but one appropriate specialist is usually enough for a narrow question.
 
@@ -12,6 +12,7 @@ Use the [role directory](../plugins/agent-roundtable/skills/roundtable/reference
 | Quality and verification | Critical paths, integration risks, device/browser matrix, correctness, resilience and acceptance | QA lead, unit, integration, API, contract, E2E, exploratory, regression, mobile, performance/load, database, property, accessibility, AI evaluation and installation testers |
 | Product and strategy | Product outcomes, opportunities, scope, economics and measurable requirements | Product owner/manager, product strategy, business analyst, product analytics/operations, pricing and packaging |
 | Developer venture readiness | Idea, business model, finance scenarios, cash runway, budget, workforce, portfolio, risk and 30/60/90 launch evidence | Venture business model architect, FP&A, unit economics, cash runway, budget/resource, operating model, launch readiness; complement existing product and finance roles |
+| Product feature and UX copy | State truth, action/consequence, recovery, clear consent/pricing, plain language/locale and feature evidence | Product copy lead, action/error/onboarding/conversion/consent copy reviewers, localized/plain-language copy, feature discovery and acceptance |
 | Design, writing and research | User evidence, experience, UI system, accessibility and content | UX researcher, information architect, interaction/service designer, design-system reviewer, UI/UX, UX writer, content designer, visual reviewer and accessibility reviewer |
 | Marketing and growth | Audience, competitive evidence, positioning, channels and measurement | Market research, competitor intelligence, product marketing, growth, analytics, content/SEO, brand, channel partnership, sales enablement, customer success and lifecycle |
 | Security, privacy and compliance | Trust boundaries, dependencies, identity, sensitive data and verified advisories | Security architect/reviewer/tester, application and cloud security, IAM, secrets, supply chain, cryptography, privacy engineering, compliance evidence, vulnerability triage and defensive incident reviewer |

@@ -1,6 +1,6 @@
 # Choose participants
 
-Every one of the 212 bundled roles is enabled and **planned by default** for a native Roundtable. Planned does not mean dispatched, available, or responded. Native host capability, runtime limits, user approval and actual agent responses still determine execution. The planner is offline Python 3.11+ standard library, makes **zero model requests**, does not scan a project, and does not change settings.
+Every one of the 222 bundled roles is enabled and **planned by default** for a native Roundtable. Planned does not mean dispatched, available, or responded. Native host capability, runtime limits, user approval and actual agent responses still determine execution. The planner is offline Python 3.11+ standard library, makes **zero model requests**, does not scan a project, and does not change settings.
 
 ## Quick commands
 
@@ -10,7 +10,7 @@ From a kit checkout:
 python3 plugins/agent-roundtable/skills/roundtable/scripts/roster.py
 ```
 
-All-mode without a cap plans 212 initial specialist calls. Confirm this substantial budget and verified host availability before dispatch. One independent opinion per participating role, concise output, then challenge rounds only when useful; the maximum specialist-call count excludes moderator or host overhead. Full-team participation and low token use are a trade-off. Never claim all roles participated if they did not.
+All-mode without a cap plans 222 initial specialist calls. Confirm this substantial budget and verified host availability before dispatch. One independent opinion per participating role, concise output, then challenge rounds only when useful; the maximum specialist-call count excludes moderator or host overhead. Full-team participation and low token use are a trade-off. Never claim all roles participated if they did not.
 
 Disable specific roles, then re-enable one in a future plan by using a reviewed policy:
 
@@ -60,4 +60,4 @@ Output defaults to stdout, and contains only bundled role IDs, derived state/rea
 | unavailable | Not in supplied host-verified availability. |
 | budget_deferred | Exceeds explicitly authorized participant cap. |
 
-After actual native execution, report individual responses and failures with actual host evidence, and preserve disabled/unavailable/deferred roles as missing coverage. Don't substitute a guessed opinion or fabricated usage. The optional API council has its own explicitly authorized panel configuration and budgets, not a 212-provider automatic dispatch. See the [API panel guide](multi-model.md).
+After actual native execution, report individual responses and failures with actual host evidence, and preserve disabled/unavailable/deferred roles as missing coverage. Don't substitute a guessed opinion or fabricated usage. The optional API council has its own explicitly authorized panel configuration and budgets, not a 222-provider automatic dispatch. See the [API panel guide](multi-model.md).

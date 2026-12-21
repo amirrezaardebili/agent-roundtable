@@ -90,12 +90,12 @@ ASSERTIONS = r"""
     out.id = "workspace-smoke-result";
     try {
         const checks = [...document.querySelectorAll(".seat input[type=checkbox]")];
-        assert(checks.length === 212, "catalog count");
+        assert(checks.length === 222, "catalog count");
         assert(checks.every(c=>c.checked), "default all selected");
-        assert(document.getElementById("enabled").textContent.trim()==="212","default count");
+        assert(document.getElementById("enabled").textContent.trim()==="222","default count");
         input("search","database");
         const visible=checks.filter(c=>!c.closest(".seat").hidden);
-        assert(visible.length>0 && visible.length<212,"search result narrower");
+        assert(visible.length>0 && visible.length<222,"search result narrower");
         id("disable-visible").click();
         assert(visible.every(c=>!c.checked),"bulk filtered disable");
         assert(policy().disable.length===visible.length,"policy reflects actual disabled roles");
@@ -114,9 +114,9 @@ ASSERTIONS = r"""
         pick("preset","product");
         id("apply-preset").click();
         const selected=checks.filter(c=>c.checked);
-        assert(selected.length>0 && selected.length<212,"explicit small team preset");
+        assert(selected.length>0 && selected.length<222,"explicit small team preset");
         assert(selected.some(c=>c.value==="roundtable_product_designer"),"product role in preset");
-        assert(policy().disable.length===212-selected.length,"preset export parity");
+        assert(policy().disable.length===222-selected.length,"preset export parity");
         id("restore").click();
         const payload={mode:"all",disable:[checks[0].value],max_participants:6,max_opinion_words:90,challenge_rounds:0};
         const upload = (data) => {
@@ -159,7 +159,7 @@ ASSERTIONS = r"""
             input("cap",digit+"x");
             assert(id("download").disabled && id("copy-prompt").disabled && id("preview").value==="","invalid cap never expands "+lang);
             input("cap",digit);
-            assert(id("summary-enabled").textContent===t("enabled_count",{enabled:212,total:212}),"localized dynamic state "+lang);
+            assert(id("summary-enabled").textContent===t("enabled_count",{enabled:222,total:222}),"localized dynamic state "+lang);
             input("decision-topic","Synthetic test");
             input("policy-path","/private/fixture.json");
             assert(id("prompt").value.includes("Synthetic test")&&id("prompt").value.includes("/private/fixture.json"),"local handoff preview "+lang);

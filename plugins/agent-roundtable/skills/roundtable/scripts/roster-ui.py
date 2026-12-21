@@ -122,6 +122,8 @@ function buildPolicy(all, checked, cap, words, rounds) {
 }
 
 const TEAM_PRESETS = Object.freeze({
+  copy:["roundtable_product_copy_lead", "roundtable_action_consequence_microcopy_specialist", "roundtable_error_recovery_copy_specialist", "roundtable_onboarding_state_copy_specialist", "roundtable_conversion_copy_reviewer", "roundtable_consent_pricing_copy_reviewer", "roundtable_localized_ux_copy_reviewer", "roundtable_accessible_plain_language_reviewer"],
+  feature:["roundtable_feature_discovery_specialist", "roundtable_feature_acceptance_experiment_reviewer", "roundtable_product_owner", "roundtable_product_manager", "roundtable_product_analytics", "roundtable_qa_lead"],
   venture:["roundtable_venture_business_model_architect","roundtable_financial_planning_analyst","roundtable_unit_economics_analyst","roundtable_cash_runway_planner","roundtable_budget_resource_planner","roundtable_product_strategy","roundtable_business_risk_continuity_reviewer","roundtable_launch_readiness_coordinator"],
   product:["roundtable_product_manager","roundtable_product_designer","roundtable_ui_ux",
     "roundtable_ux_writer","roundtable_ux_researcher","roundtable_accessibility_reviewer",
@@ -321,6 +323,7 @@ def catalog():
 
 def team(name):
     """Presentation groups only; policy order always follows catalog indices."""
+    if name in ('roundtable_product_copy_lead', 'roundtable_action_consequence_microcopy_specialist', 'roundtable_error_recovery_copy_specialist', 'roundtable_onboarding_state_copy_specialist', 'roundtable_conversion_copy_reviewer', 'roundtable_consent_pricing_copy_reviewer', 'roundtable_localized_ux_copy_reviewer', 'roundtable_accessible_plain_language_reviewer', 'roundtable_feature_discovery_specialist', 'roundtable_feature_acceptance_experiment_reviewer'):return "copy"
     if name in ('roundtable_budget_resource_planner', 'roundtable_business_analyst', 'roundtable_business_controls_accounting_readiness', 'roundtable_business_risk_continuity_reviewer', 'roundtable_cash_runway_planner', 'roundtable_cloud_cost_forecaster', 'roundtable_delivery_manager', 'roundtable_financial_planning_analyst', 'roundtable_financial_reviewer', 'roundtable_finops_reviewer', 'roundtable_investment_case_reviewer', 'roundtable_launch_readiness_coordinator', 'roundtable_operating_model_architect', 'roundtable_organization_workforce_planner', 'roundtable_pmo', 'roundtable_portfolio_prioritization_advisor', 'roundtable_pricing_packaging_strategist', 'roundtable_procurement_vendor_evaluator', 'roundtable_product_operations', 'roundtable_revenue_operations_analyst', 'roundtable_unit_economics_analyst', 'roundtable_venture_business_model_architect'):return "venture"
     if any(k in name for k in ("security","privacy","cryptography","identity_access","secrets","vulnerability","devsecops","compliance")):return "security"
     if any(k in name for k in ("tester","qa_","test_build","regression","uat","test_")):return "quality"
@@ -378,7 +381,7 @@ def render(rows=None, lang="en"):
     ])
     teams={}
     for idx,(name,scope) in enumerate(rows):teams.setdefault(team(name),[]).append((idx,name,scope))
-    for group in ("venture","product","engineering","security","quality","data","marketing","delivery","other"):
+    for group in ("venture","copy","product","engineering","security","quality","data","marketing","delivery","other"):
         if group not in teams:continue
         members=teams[group]
         parts.append('<details class="team" data-team="'+group+'"><summary><span>'+i("g_"+group)+'</span><small class="team-count">'+tr("group_count",enabled=len(members),total=len(members),visible=len(members))+'</small></summary><div class="controls"><button type="button" data-team-action="enable">'+i("group_enable")+'</button><button type="button" data-team-action="disable">'+i("group_disable")+'</button></div><ul class="seats"'+a("aria-label","role_choices")+'>')
@@ -392,7 +395,7 @@ def render(rows=None, lang="en"):
         '<label class="field" for="words">'+i("words")+'<input id="words" aria-describedby="message" type="text" inputmode="numeric" maxlength="6" dir="ltr" value="120" required></label>',
         '<label class="field" for="rounds">'+i("rounds")+'<select id="rounds" aria-describedby="message"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></label></div>',
         '<p class="muted">'+i("limits")+'</p><p class="error" id="message" role="status" aria-live="polite"></p></div>',
-        '<div class="panel"><h3>'+i("presets")+'</h3><p class="muted">'+i("preset_help")+'</p><div class="preset-row"><label class="field" for="preset">'+i("preset")+'<select id="preset">'+opt("all","preset_all")+opt("product","p_product")+opt("engineering","p_engineering")+opt("security","p_security")+opt("quality","p_quality")+opt("database","p_database")+opt("venture","p_venture")+'</select></label>'+button("apply-preset","apply")+'</div>',
+        '<div class="panel"><h3>'+i("presets")+'</h3><p class="muted">'+i("preset_help")+'</p><div class="preset-row"><label class="field" for="preset">'+i("preset")+'<select id="preset">'+opt("all","preset_all")+opt("product","p_product")+opt("engineering","p_engineering")+opt("security","p_security")+opt("quality","p_quality")+opt("database","p_database")+opt("venture","p_venture")+opt("copy","p_copy")+opt("feature","p_feature")+'</select></label>'+button("apply-preset","apply")+'</div>',
         '<details><summary>'+i("import")+'</summary><p class="muted">'+i("import_help")+'</p><label class="field" for="policy-file">'+i("file")+'<input id="policy-file" type="file" accept=".json,application/json" aria-describedby="import-help"></label><p class="muted" id="import-help">'+i("file_limit")+'</p>'+button("import-policy","validate_import")+'</details><p id="action-message" role="status" aria-live="polite">'+tr("no_action")+'</p></div>',
         '<div class="panel" id="policy-preview"><h3>'+i("review_json")+'</h3><p>'+i("review_help")+'</p><label class="field" for="preview">'+i("policy_preview")+'<textarea id="preview" readonly rows="8" dir="ltr"></textarea></label>'+button("download-in-preview","download",'disabled')+'<p class="muted">'+i("no_execute")+'</p></div></aside></div></section>',
         '<section id="run" aria-labelledby="run-heading"><h2 id="run-heading">'+i("handoff")+'</h2><div class="panel handoff"><h3>'+i("native")+'</h3><p>'+i("handoff_help")+'</p>',

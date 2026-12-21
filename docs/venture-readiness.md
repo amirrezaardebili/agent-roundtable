@@ -10,7 +10,7 @@ Use the `venture-readiness` workflow to review a software product or project ide
 4. **Prepare launch:** customer problem, business model, pricing, procurement, staffing, engineering, security, quality, operations, risk contingency and recovery. Record blockers, responsible roles and evidence. Critical financial or staffing deficits remain HOLD even if other checks pass.
 5. **Learn:** explicit 30 / 60 / 90 day objectives, metrics, targets, responsible roles and stop conditions. No automatic launch or external action.
 
-Open the local roster workspace and choose the Venture preset (eight focused roles), or select the full Finance & management presentation group; the native default remains all 212 roles enabled/planned, not dispatched. The moderator must confirm scope, material assumptions and an explicit budget before a substantial meeting. Existing roles remain available; do not duplicate their reviews.
+Open the local roster workspace and choose the Venture preset (eight focused roles), or select the full Finance & management presentation group; the native default remains all 222 roles enabled/planned, not dispatched. The moderator must confirm scope, material assumptions and an explicit budget before a substantial meeting. Existing roles remain available; do not duplicate their reviews.
 
 ## Offline checker
 

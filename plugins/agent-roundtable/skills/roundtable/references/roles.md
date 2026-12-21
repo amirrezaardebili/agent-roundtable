@@ -216,3 +216,13 @@ Use as a delegation brief even if native custom roles are not installed. Actual 
 | `roundtable_business_risk_continuity_reviewer` | Business risk and continuity: commercial assumptions, operational disruptions and contingency options |
 | `roundtable_launch_readiness_coordinator` | Cross-functional launch readiness: go/no-go evidence, recovery, support and 30/60/90 outcomes |
 | `roundtable_business_controls_accounting_readiness` | Business controls and accounting readiness: evidence traceability, controlled billing and reconciliation handoff |
+| `roundtable_product_copy_lead` | Product copy lead: voice, terminology and cross-flow copy consistency |
+| `roundtable_action_consequence_microcopy_specialist` | Action microcopy: specific buttons, labels, reversible/destructive consequences and next steps |
+| `roundtable_error_recovery_copy_specialist` | Error and recovery copy: validation, failed versus uncertain operations, retry and preservation |
+| `roundtable_onboarding_state_copy_specialist` | Onboarding and state copy: empty, loading, progress and success guidance |
+| `roundtable_conversion_copy_reviewer` | Product conversion copy: clear value and voluntary calls to action without pressure |
+| `roundtable_consent_pricing_copy_reviewer` | Consent and pricing UX copy: explicit choices, costs, renewal, cancellation and consequences |
+| `roundtable_localized_ux_copy_reviewer` | Localized UX copy: terminology, placeholders, plurals, RTL and contextual meaning |
+| `roundtable_accessible_plain_language_reviewer` | Accessible plain-language copy: comprehension, input labels, accessible names and status announcements |
+| `roundtable_feature_discovery_specialist` | Feature discovery: problem hypothesis, user jobs, alternatives and smallest experiment |
+| `roundtable_feature_acceptance_experiment_reviewer` | Feature acceptance and experiment contract: state matrix, behavior outcomes, guardrails and evidence |

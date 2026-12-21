@@ -37,7 +37,7 @@ class RosterUiTests(unittest.TestCase):
     def test_exact_default_enabled_ids_and_csp(self):
         html=ui.render(); parser=Checks();parser.feed(html)
         self.assertEqual(sorted(parser.roles),sorted((name,True) for name in roster.catalog_roles()))
-        self.assertEqual(len(parser.roles),212)
+        self.assertEqual(len(parser.roles),222)
         self.assertEqual(parser.scripts,[{}])
         script=re.search(r"<script>(.*?)</script>",html,re.S).group(1)
         digest=base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
@@ -83,17 +83,19 @@ class RosterUiTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"),"Node is optional for offline JS compatibility test")
     def test_explicit_presets_select_only_known_roles(self):
         names=roster.catalog_roles()
-        script=ui.JS+"\nconst all="+json.dumps(names)+";process.stdout.write(JSON.stringify(Object.fromEntries(['product','engineering','security','quality','database','venture','all'].map(name=>[name,presetRoles(all,name)]))));"
+        script=ui.JS+"\nconst all="+json.dumps(names)+";process.stdout.write(JSON.stringify(Object.fromEntries(['product','engineering','security','quality','database','venture','copy','feature','all'].map(name=>[name,presetRoles(all,name)]))));"
         result=subprocess.run(["node","-"],input=script,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
         values=json.loads(result.stdout)
         self.assertEqual(values["all"],names)
         self.assertIn("roundtable_cash_runway_planner",values["venture"])
         self.assertEqual(len(values["venture"]),8)
+        self.assertIn("roundtable_product_copy_lead",values["copy"])
+        self.assertIn("roundtable_feature_discovery_specialist",values["feature"])
         self.assertEqual(len(values["product"]),len(set(values["product"])))
         self.assertTrue({"roundtable_product_designer","roundtable_ux_writer","roundtable_accessibility_reviewer"}.issubset(values["product"]))
         self.assertTrue({"roundtable_database_architect","roundtable_performance_reviewer","roundtable_load_tester"}.issubset(values["database"]))
-        for team in ("product","engineering","security","quality","database","venture"):
+        for team in ("product","engineering","security","quality","database","venture","copy","feature"):
             self.assertTrue(set(values[team])<set(names))
             self.assertEqual(values[team],[name for name in names if name in values[team]])
             self.assertTrue(5<=len(values[team])<=8)
@@ -109,7 +111,7 @@ class RosterUiTests(unittest.TestCase):
                    '{"enable":[]}', '{"available":[]}', '{"unknown":true}',
                    '{"disable":["roundtable_nonexistent"]}', json.dumps({"disable":[names[0],names[0]]}),
                    '{"max_participants":2.0}', '{"max_opinion_words":7.5e1}',
-                   '{"max_participants":true}', '{"max_participants":213}',
+                   '{"max_participants":true}', '{"max_participants":223}',
                    '{"max_opinion_words":24}', '{"challenge_rounds":3}', '{"disable":null}',
                    "[]", '{"disable":[]', " "*65536+"{}"]
         js=ui.JS+"""

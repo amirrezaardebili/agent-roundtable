@@ -39,7 +39,7 @@ Output includes independent responses, the actual provider/model labels, challen
 
 ## Control participation and consumption
 
-Each configured participant defaults to enabled. Set `"enabled": false` on a participant to exclude it without reading its API key or making a request. Configs may contain up to 198 labels but must have 2–8 enabled participants; moderator remains separate. That optional API-panel guard is independent of the 212 native role definitions, and no role-catalog expansion increases the paid panel limit. Specify `"challenge_roles": ["Critic"]` using exact enabled role labels to restrict critique, or `[]`/`"rounds": 0` to skip critiques. If omitted, challenges use all enabled participants for compatibility. Default generation cap is 512 per request (explicitly configurable, 256–2048); existing explicit limits are honored. Peer excerpts are capped to reduce repeated input, with truncation disclosed. Every role in one critique round receives the same frozen prior-round evidence; opinions from that critique round are only shared in a subsequent round or moderator synthesis. Preview planned calls and maximum requested output tokens; these are not exact total tokens, billing or a hard ceiling on input. No silent retries or new provider requests to estimate token usage. Active provider calls require explicit consent.
+Each configured participant defaults to enabled. Set `"enabled": false` on a participant to exclude it without reading its API key or making a request. Configs may contain up to 198 labels but must have 2–8 enabled participants; moderator remains separate. That optional API-panel guard is independent of the 222 native role definitions, and no role-catalog expansion increases the paid panel limit. Specify `"challenge_roles": ["Critic"]` using exact enabled role labels to restrict critique, or `[]`/`"rounds": 0` to skip critiques. If omitted, challenges use all enabled participants for compatibility. Default generation cap is 512 per request (explicitly configurable, 256–2048); existing explicit limits are honored. Peer excerpts are capped to reduce repeated input, with truncation disclosed. Every role in one critique round receives the same frozen prior-round evidence; opinions from that critique round are only shared in a subsequent round or moderator synthesis. Preview planned calls and maximum requested output tokens; these are not exact total tokens, billing or a hard ceiling on input. No silent retries or new provider requests to estimate token usage. Active provider calls require explicit consent.
 
 ## Token usage
 
@@ -61,7 +61,7 @@ Native Codex councils report only host-exposed token metadata attributable to ac
 
 ## Presets
 
-The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 212 roles. For API panels pick a few; design a panel matched to the decision:
+The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 222 roles. For API panels pick a few; design a panel matched to the decision:
 
 - Architecture: Systems Architect, Performance Engineer, Security Reviewer, Pragmatist; CTO moderator.
 - Database design: Database Architect, engine specialist, Migration Reviewer, Database Reliability, Database Security; CTO moderator.

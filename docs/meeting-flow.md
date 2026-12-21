@@ -16,7 +16,7 @@ flowchart TD
     G --> J["Separate approval before implementation or testing"]
 ```
 
-1. **User:** supplies the goal and allowed evidence. All 212 roles are enabled and planned by default; disable, manually select or opt into focused smart shortlist with [the roster planner](roster.md).
+1. **User:** supplies the goal and allowed evidence. All 222 roles are enabled and planned by default; disable, manually select or opt into focused smart shortlist with [the roster planner](roster.md).
 2. **Moderator:** verifies real host availability and capacity, previews initial calls and round/word caps, confirms substantial budget. A role marked planned is not a response.
 3. **Specialists:** each available authorized participant contributes independently. Short evidence and recommendation; a legitimate abstention is a response only if actually returned.
 4. **Critique:** a bounded round only for conflicting views; use compact excerpts, not broadcasts of the whole transcript. Preserve substantive disagreement, avoid duplicating work.
@@ -24,4 +24,4 @@ flowchart TD
 6. **Viewer:** render the real report or planned roster locally using the [visual meeting report](visual-report.md). The offline graphic costs no further inference tokens and is a snapshot, not live monitoring.
 7. **Next action:** separately approve exact scope and execution. [Safe workflows](safe-workflows.md) and [load readiness](load-testing.md) check evidence without starting any operation.
 
-The optional externally billed API council is separately configured and limited to eight enabled participants plus a moderator. It cannot automatically convene 212 providers and has no access to the private repository.
+The optional externally billed API council is separately configured and limited to eight enabled participants plus a moderator. It cannot automatically convene 222 providers and has no access to the private repository.

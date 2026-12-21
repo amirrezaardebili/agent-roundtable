@@ -73,7 +73,7 @@ class CompanionProtocol(unittest.TestCase):
     def test_report_preserves_coverage_unknown_and_escaped_data(self):
         result = invoke(init() + [call(2, {"mode": "report", **REPORT})])[-1]["result"]
         data = result["structuredContent"]
-        self.assertEqual(data["coverage"], {"total": 212, "planned": 2, "recorded": 2, "received": 1, "failed": 1, "not_recorded": 0})
+        self.assertEqual(data["coverage"], {"total": 222, "planned": 2, "recorded": 2, "received": 1, "failed": 1, "not_recorded": 0})
         self.assertEqual(data["usage"]["total_tokens"], {"known_subtotal": 12, "known_records": 1, "all_recorded_total": None})
         self.assertEqual(data["records"][0]["text"], REPORT["records"][0]["text"])
         self.assertIn("host_reported", result["content"][0]["text"])
