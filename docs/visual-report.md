@@ -1,5 +1,7 @@
 # Visual meeting report (offline)
 
+From the unified workspace’s Review step, open the fictional sample or render an explicitly selected private JSON file using the command below. This is a local evidence viewer, not a live meeting dashboard. Use the linked sections for the moderator conclusion, coverage, usage and detailed responses.
+
 The static HTML snapshot shows the meeting flow, a moderator hub surrounded by up to eight representative seats, a complete responsive participant-seat grid, role selection and recorded outcomes, token usage when available, individual opinions and the moderator. Each seat includes text labels (colors are supplemental); all supplied participants remain in the full seat grid. This keeps the visual roundtable readable even for 198 roles. No extra model requests, browser server, JavaScript, packages, internet access or external assets are needed. It is not a live execution dashboard.
 
 ## Try it with fictional data

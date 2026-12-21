@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Optional local desktop UI for an explicitly authorized multi-model panel."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -117,13 +118,78 @@ def run_panel(raw, topic, provider_keys, *, confirmed=False, ask=None):
     return text
 
 
+class ReviewGate:
+    """A preview unlocks execution only for the reviewed panel and topic."""
+    def __init__(self):
+        self.confirming=False
+        self.revision=0
+        self.invalidate()
+
+    @staticmethod
+    def signature(raw,topic):
+        return json.dumps(raw,sort_keys=True,ensure_ascii=False),topic
+
+    def remember(self,raw,topic):
+        self.revision+=1
+        self.pending=self.signature(raw,topic)
+
+    def invalidate(self):
+        self.revision+=1
+        self.pending=None
+
+    def ready(self,raw,topic,topic_confirmed,sharing_confirmed):
+        return (topic_confirmed is True and sharing_confirmed is True and
+                self.pending==self.signature(raw,topic))
+
+    def authorize(self,snapshot,read_keys,read_consents,confirm):
+        """Obtain one exact approved snapshot, or fail closed during a nested modal."""
+        if self.confirming:
+            self.invalidate()
+            raise ValueError("A confirmation is already in progress. Create a fresh preview.")
+        self.confirming=True
+        approved=False
+        keys={}
+        try:
+            raw,topic=snapshot()
+            sig=self.signature(raw,topic)
+            # Copy the configuration and credentials before the modal. The
+            # UI may have a nested event loop; mutable data must not leak through.
+            raw=json.loads(sig[0])
+            keys=dict(read_keys())
+            if not self.ready(raw,topic,*read_consents()):
+                raise ValueError("Create a fresh preview and explicitly approve both statements.")
+            revision=self.revision
+            preflight_panel(raw,topic,keys)
+            if confirm() is not True:
+                return None
+            fresh_raw,fresh_topic=snapshot()
+            fresh_keys=dict(read_keys())
+            try:
+                if (self.revision!=revision or self.signature(fresh_raw,fresh_topic)!=sig
+                        or fresh_keys!=keys or not self.ready(fresh_raw,fresh_topic,*read_consents())):
+                    raise ValueError("Panel, key slots, topic or consent changed during confirmation. Create a fresh preview.")
+                preflight_panel(raw,topic,keys)
+            finally:
+                fresh_keys.clear()
+            self.invalidate()
+            approved=True
+            return raw,topic,keys
+        except Exception:
+            self.invalidate()
+            raise
+        finally:
+            self.confirming=False
+            if not approved: keys.clear()
+
+
 def export_report(report, path):
-    """Write an already sanitized panel result to a new local private path."""
+    """Write sanitized panel data as private JSON or a local inert HTML snapshot."""
     if not isinstance(report,dict) or not isinstance(report.get("records"),list):
         raise ValueError("No report available.")
     path=Path(path).expanduser()
-    if path.suffix.lower()!=".json" or path.is_symlink() or not path.parent.is_dir():
-        raise ValueError("Choose a new JSON path in an existing private directory.")
+    suffix=path.suffix.lower()
+    if suffix not in (".json",".html") or path.is_symlink() or not path.parent.is_dir():
+        raise ValueError("Choose a new JSON or HTML path in an existing private directory.")
     parent=path.parent.resolve()
     # Do not publish reports into a Git checkout (including worktree .git files).
     for directory in (parent,*parent.parents):
@@ -133,7 +199,20 @@ def export_report(report, path):
     safe=sanitize(report,[])
     if safe!=report:
         raise ValueError("Possible credential pattern in report; export refused.")
-    payload=(json.dumps(safe,ensure_ascii=True,indent=2)+"\n").encode()
+    if suffix==".html":
+        # Use the same sibling renderer in a checkout or project installation.
+        # No runtime dependency, browser launch, intermediate report file or request.
+        renderer=Path(__file__).resolve().parents[2]/"roundtable"/"scripts"/"render-report.py"
+        if not renderer.is_file():
+            raise ValueError("The offline renderer is unavailable; use JSON export instead.")
+        spec=importlib.util.spec_from_file_location("_roundtable_offline_renderer",renderer)
+        if spec is None or spec.loader is None:
+            raise ValueError("The offline renderer is unavailable; use JSON export instead.")
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        payload=module.render(safe).encode("utf-8")
+    else:
+        payload=(json.dumps(safe,ensure_ascii=True,indent=2)+"\n").encode("utf-8")
     fd=os.open(parent/path.name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,"O_NOFOLLOW",0),0o600)
     with os.fdopen(fd,"wb") as stream:
         stream.write(payload)
@@ -158,7 +237,8 @@ def launch():
     header=ttk.Frame(root,padding=(14,12))
     header.grid(row=0,column=0,sticky="ew")
     ttk.Label(header,text="Agent Roundtable · Model panel",font=("",16,"bold")).pack(anchor="w")
-    ttk.Label(header,text="Local setup • no stored API keys • explicit review before any provider request").pack(anchor="w")
+    ttk.Label(header,text="Optional API mode · configure locally, review, then choose whether to run once").pack(anchor="w")
+    ttk.Label(header,text="Preview and export use no provider requests. Running may cost money; keys are not stored.").pack(anchor="w")
     notebook=ttk.Notebook(root)
     notebook.grid(row=1,column=0,sticky="nsew",padx=12,pady=4)
     setup_page=ttk.Frame(notebook)
@@ -230,10 +310,10 @@ def launch():
         ttk.Label(key_frame,text=names[p]).grid(row=i,column=0,sticky="w",padx=3,pady=2)
         ttk.Entry(key_frame,textvariable=key_vars[p],show="*").grid(row=i,column=1,sticky="ew",padx=3,pady=2)
     ttk.Label(key_frame,text="Enter keys only for enabled providers and the moderator. No environment, credential file or model list lookup.",wraplength=700).grid(row=5,column=0,columnspan=2,sticky="w")
-    ttk.Button(setup,text="Continue to topic and review",command=lambda:notebook.select(review)).grid(row=4,column=0,sticky="e",pady=8)
+    ttk.Button(setup,text="Continue to topic and review",command=lambda:(notebook.select(review),topic_widget.focus_set())).grid(row=4,column=0,sticky="e",pady=8)
 
     review.columnconfigure(0,weight=1);review.rowconfigure(3,weight=1)
-    ttk.Label(review,text="Non-confidential topic (public/shareable input only)").grid(row=0,column=0,sticky="w")
+    ttk.Label(review,text="Topic · public or otherwise shareable text only").grid(row=0,column=0,sticky="w")
     topic_widget=ScrolledText(review,height=5,wrap="word")
     topic_widget.grid(row=1,column=0,sticky="ew",pady=(3,8))
     preview_area=ScrolledText(review,height=16,state="disabled",wrap="word")
@@ -244,12 +324,13 @@ def launch():
     result_tab.columnconfigure(0,weight=1);result_tab.rowconfigure(0,weight=1)
     result_area=ScrolledText(result_tab,state="disabled",wrap="word")
     result_area.grid(row=0,column=0,sticky="nsew")
-    ttk.Label(result_tab,text="Inert report text. Private JSON export is optional; never share credentials or private results.").grid(row=1,column=0,sticky="w")
+    ttk.Label(result_tab,text="Local report · save JSON for reuse or HTML for offline viewing. Review privacy before exporting.",wraplength=720).grid(row=1,column=0,sticky="w")
     status=tk.StringVar(value="Ready. Configure exact provider/model IDs; nothing is sent during preview.")
     ttk.Label(root,textvariable=status,padding=8,wraplength=950).grid(row=2,column=0,sticky="ew")
-    pending=None
+    gate=ReviewGate()
     current_report=None
     busy=False
+    exporting=False
     done=queue.Queue()
 
     def set_text(widget,value):
@@ -272,57 +353,89 @@ def launch():
              "max_output_tokens":number(tokens,"Output token ceiling"),"max_calls":number(calls,"Maximum requests")}
         return raw,topic_widget.get("1.0","end-1c").strip()
 
-    def signature(raw,topic):
-        return json.dumps(raw,sort_keys=True,ensure_ascii=False),topic
+    def refresh_run_button(*_args):
+        try:
+            raw,topic=snapshot()
+            ready=not busy and not exporting and not gate.confirming and gate.ready(raw,topic,consent_topic.get(),consent_share.get())
+        except (ValueError,TypeError):
+            ready=False
+        run_button.configure(state="normal" if ready else "disabled")
+
+    def invalidate_review(*_args):
+        if busy:return
+        had_preview=gate.pending is not None
+        gate.invalidate();consent_topic.set(False);consent_share.set(False)
+        if had_preview:
+            set_text(preview_area,"Panel, key slots or topic changed. Create a new offline preview and approve it. No requests were made.")
+            status.set("Review changed · create a fresh preview.")
+        refresh_run_button()
+
+    def topic_changed(_event):
+        if topic_widget.edit_modified():
+            topic_widget.edit_modified(False)
+            invalidate_review()
 
     def preview():
-        nonlocal pending
-        if busy:return
-        pending=None;consent_topic.set(False);consent_share.set(False)
+        if busy or exporting or gate.confirming:return
+        invalidate_review()
         try:
             raw,topic=snapshot()
             preflight_panel(raw,topic,{p:v.get() for p,v in key_vars.items()})
             value=preview_panel(raw,topic)
         except (ValueError,TypeError) as error:
-            set_text(preview_area,"Offline preflight refused: "+(str(error) if type(error) is ValueError else "Invalid field.")+" Return to setup; other entered keys remain unchanged. No requests were made.")
-            status.set("Preview refused; no requests were sent.")
+            set_text(preview_area,"Offline preview refused: "+(str(error) if type(error) is ValueError else "Invalid field.")+" Correct the topic or use Edit setup. Your other entered keys have not changed. No requests were made.")
+            status.set("Preview refused; correct the indicated field and preview again. No requests sent.")
+            preview_area.focus_set()
             return
-        set_text(preview_area,value);pending=signature(raw,topic)
+        set_text(preview_area,value);gate.remember(raw,topic)
+        preview_area.focus_set()
         status.set("Offline preview ready; read it and explicitly approve both statements.")
+        refresh_run_button()
 
-    ttk.Button(review,text="Preview exact panel and request ceilings",command=preview).grid(row=2,column=0,sticky="w")
+    review_actions=ttk.Frame(review)
+    review_actions.grid(row=2,column=0,sticky="ew")
+    ttk.Button(review_actions,text="Edit setup",command=lambda:notebook.select(setup_page)).pack(side="left",padx=(0,8))
+    ttk.Button(review_actions,text="Preview exact panel and request ceilings",command=preview).pack(side="left")
 
     def clear_keys():
         for var in key_vars.values(): var.set("")
 
     def poll():
-        nonlocal busy,pending,current_report
+        nonlocal busy,current_report
         try: successful,report,current_report=done.get_nowait()
         except queue.Empty:
             root.after(100,poll);return
-        busy=False;pending=None;clear_keys();consent_share.set(False);consent_topic.set(False)
-        run_button.configure(state="normal")
-        export_button.configure(state="normal" if successful and current_report is not None else "disabled")
+        busy=False;gate.invalidate();clear_keys();consent_share.set(False);consent_topic.set(False)
+        refresh_run_button()
+        for button in export_buttons:
+            button.configure(state="normal" if successful and current_report is not None else "disabled")
         set_text(result_area,report)
         notebook.select(result_tab)
         status.set("Panel returned; inspect actual coverage. Key slots cleared." if successful else "Panel failed or was refused; inspect limitations. Key slots cleared.")
 
     def execute():
-        nonlocal busy,pending,current_report
-        if busy:return
+        nonlocal busy,current_report
+        if gate.confirming:
+            gate.invalidate();refresh_run_button()
+            return
+        if busy or exporting:return
+        def confirm_run():
+            refresh_run_button()
+            return messagebox.askyesno("Start external model panel?","Start exactly the approved panel once? Named providers may receive the topic and peer excerpts, and may charge for usage.",parent=root)
         try:
-            raw,topic=snapshot()
-            if pending!=signature(raw,topic) or not consent_topic.get() or not consent_share.get():
-                raise ValueError("Create a fresh preview and explicitly approve both statements.")
-            preflight_panel(raw,topic,{p:v.get() for p,v in key_vars.items()})
+            approved=gate.authorize(snapshot,lambda:{p:v.get() for p,v in key_vars.items()},
+                                   lambda:(consent_topic.get(),consent_share.get()),confirm_run)
         except (ValueError,TypeError) as error:
+            invalidate_review()
+            set_text(preview_area,"Confirmation refused. Create a fresh preview before running.")
             messagebox.showwarning("Offline preflight", (str(error) if type(error) is ValueError else "Invalid field.")+" No requests were made. Key slots remain unchanged.",parent=root)
             return
-        if not messagebox.askyesno("Start external model panel?","Start exactly the approved panel once? Named providers may receive the topic and peer excerpts, and may charge for usage.",parent=root):
-            return
-        keys={p:v.get() for p,v in key_vars.items()}
-        clear_keys();pending=None;busy=True;current_report=None;run_button.configure(state="disabled")
-        export_button.configure(state="disabled")
+        finally:
+            refresh_run_button()
+        if approved is None:return
+        raw,topic,keys=approved
+        busy=True;clear_keys();current_report=None;run_button.configure(state="disabled")
+        for button in export_buttons: button.configure(state="disabled")
         set_text(result_area,"Running one explicitly approved panel. No automatic retry. Wait for recorded results.")
         notebook.select(result_tab);status.set("Panel running; key slots cleared. This window cannot start a second run.")
         def worker():
@@ -336,23 +449,52 @@ def launch():
         threading.Thread(target=worker,daemon=False).start()
         root.after(100,poll)
 
-    def save_report():
-        if current_report is None or busy: return
-        if not messagebox.askyesno("Private report export","Choose a new private JSON path outside Git checkouts and shared folders. Results may contain confidential content even after key redaction. Export?",parent=root):
-            return
-        target=filedialog.asksaveasfilename(parent=root,title="Choose a new private JSON report",defaultextension=".json",filetypes=[("JSON report","*.json")])
-        if not target:return
+    def save_report(suffix):
+        nonlocal exporting
+        if current_report is None or busy or exporting or gate.confirming: return
+        exporting=True
+        report=current_report
+        refresh_run_button()
+        for button in export_buttons: button.configure(state="disabled")
         try:
-            export_report(current_report,target)
-        except (ValueError,OSError) as error:
+            format_name=suffix[1:].upper()
+            if not messagebox.askyesno("Private report export",f"Save a new private {format_name} report outside Git checkouts and shared folders? Redacted results may still contain confidential content. No provider requests are made.",parent=root):
+                return
+            target=filedialog.asksaveasfilename(parent=root,title=f"Choose a new private {format_name} report",defaultextension=suffix,filetypes=[(f"{format_name} report","*"+suffix)])
+            if not target:return
+            if Path(target).suffix.lower()!=suffix:
+                raise ValueError(f"Choose a new {format_name} filename ending in {suffix}.")
+            export_report(report,target)
+            status.set(f"Private {format_name} report saved locally. No new provider requests made.")
+        except (ValueError,OSError,RecursionError,UnicodeError) as error:
             messagebox.showwarning("Export refused",str(error) if type(error) is ValueError else "Choose a new writable private path; existing files are not overwritten.",parent=root)
-            return
-        status.set("Private JSON report exported. Open it with the offline visual renderer.")
-    export_button=ttk.Button(result_tab,text="Export private report JSON…",command=save_report,state="disabled")
-    export_button.grid(row=2,column=0,sticky="e",pady=6)
-    run_button=ttk.Button(review,text="Run approved panel once",command=execute)
+        finally:
+            exporting=False
+            refresh_run_button()
+            for button in export_buttons:
+                button.configure(state="normal" if current_report is not None and not busy else "disabled")
+    export_actions=ttk.Frame(result_tab)
+    export_actions.grid(row=2,column=0,sticky="e",pady=6)
+    export_buttons=[]
+    for suffix,label in ((".json","Save private JSON…"),(".html","Save private HTML…")):
+        button=ttk.Button(export_actions,text=label,command=lambda suffix=suffix:save_report(suffix),state="disabled")
+        button.pack(side="left",padx=(8,0));export_buttons.append(button)
+    run_button=ttk.Button(review,text="Run approved panel once",command=execute,state="disabled")
     run_button.grid(row=6,column=0,sticky="e",pady=6)
+    # Edits invalidate the review even if subsequently changed back. The Run
+    # button reflects readiness; execute() still repeats all authorization checks.
+    for var in [v for slot in slots for v in slot]+[mod_role,mod_provider,mod_model,mode,rounds,tokens,calls]+list(key_vars.values()):
+        var.trace_add("write",invalidate_review)
+    def consent_changed(*_args):
+        if gate.confirming: gate.invalidate()
+        refresh_run_button()
+    for var in (consent_topic,consent_share): var.trace_add("write",consent_changed)
+    topic_widget.bind("<<Modified>>",topic_changed)
+    topic_widget.edit_modified(False)
     def close():
+        if gate.confirming or exporting:
+            status.set("Finish or cancel the active dialog before closing.")
+            return
         if busy:
             messagebox.showinfo("Panel running","Wait for the current requests to finish. Closing does not silently cancel provider calls.",parent=root)
             return

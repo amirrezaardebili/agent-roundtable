@@ -65,6 +65,69 @@ class RosterUiTests(unittest.TestCase):
         self.assertEqual(plan["budget"]["max_opinion_words"],75)
         self.assertEqual(plan["budget"]["challenge_rounds"],0)
 
+    def test_workspace_navigation_and_safe_handoffs(self):
+        page=ui.render()
+        for target in ("plan", "run", "review"):
+            self.assertIn('href="#'+target+'"',page)
+            self.assertIn('id="'+target+'"',page)
+        for element in ("preset", "apply-preset", "import-policy", "policy-file", "summary",
+                        "copy-prompt", "prompt", "report-command", "api-command", "download-in-preview"):
+            self.assertIn('id="'+element+'"',page)
+        self.assertIn("No model or network calls",page)
+        self.assertIn("$roundtable",page)
+        self.assertIn("render-report.py --input",page)
+        self.assertIn("panel-ui.py",page)
+        self.assertIn('dir="auto"',page)
+        self.assertIn("position:sticky",page)
+
+    @unittest.skipUnless(shutil.which("node"),"Node is optional for offline JS compatibility test")
+    def test_explicit_presets_select_only_known_roles(self):
+        names=roster.catalog_roles()
+        script=ui.JS+"\nconst all="+json.dumps(names)+";process.stdout.write(JSON.stringify(Object.fromEntries(['product','engineering','security','quality','database','all'].map(name=>[name,presetRoles(all,name)]))));"
+        result=subprocess.run(["node","-e",script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        values=json.loads(result.stdout)
+        self.assertEqual(values["all"],names)
+        self.assertEqual(len(values["product"]),len(set(values["product"])))
+        self.assertTrue({"roundtable_product_designer","roundtable_ux_writer","roundtable_accessibility_reviewer"}.issubset(values["product"]))
+        self.assertTrue({"roundtable_database_architect","roundtable_performance_reviewer","roundtable_load_tester"}.issubset(values["database"]))
+        for team in ("product","engineering","security","quality","database"):
+            self.assertTrue(set(values[team])<set(names))
+            self.assertEqual(values[team],[name for name in names if name in values[team]])
+            self.assertTrue(5<=len(values[team])<=8)
+
+    @unittest.skipUnless(shutil.which("node"),"Node is optional for offline JS compatibility test")
+    def test_policy_import_roundtrip_and_invalid_rejection(self):
+        names=roster.catalog_roles()
+        original={"mode":"all","disable":names[:2],"max_participants":8,
+                  "max_opinion_words":75,"challenge_rounds":0}
+        canonical_defaults={"mode":"all","disable":[],"max_opinion_words":120,"challenge_rounds":1}
+        malformed=['{"mode":"all","mode":"all"}', '{"m\\u006fde":"all","mode":"all"}',
+                   '{"mode":"smart","shortlist":[]}', '{"mode":"manual","only":[]}',
+                   '{"enable":[]}', '{"available":[]}', '{"unknown":true}',
+                   '{"disable":["roundtable_nonexistent"]}', json.dumps({"disable":[names[0],names[0]]}),
+                   '{"max_participants":2.0}', '{"max_opinion_words":7.5e1}',
+                   '{"max_participants":true}', '{"max_participants":199}',
+                   '{"max_opinion_words":24}', '{"challenge_rounds":3}', '{"disable":null}',
+                   "[]", '{"disable":[]', " "*65536+"{}"]
+        js=ui.JS+"""
+const all=%s, original=%s, malformed=%s;
+const state=parseImportedPolicy(all,JSON.stringify(original));
+const actual=buildPolicy(all,state.checked,state.cap,state.words,state.rounds);
+const defaults=parseImportedPolicy(all,'{}');
+const before=JSON.stringify(state);
+const rejected=malformed.map(raw=>{try{parseImportedPolicy(all,raw);return false;}catch{return true;}});
+process.stdout.write(JSON.stringify({actual,defaults:buildPolicy(all,defaults.checked,defaults.cap,defaults.words,defaults.rounds),rejected,before,after:JSON.stringify(state)}));
+"""%(json.dumps(names),json.dumps(original),json.dumps(malformed))
+        result=subprocess.run(["node","-e",js],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        got=json.loads(result.stdout)
+        self.assertEqual(got["actual"],original)
+        self.assertEqual(roster.plan(got["actual"],names),roster.plan(original,names))
+        self.assertEqual(got["defaults"],canonical_defaults)
+        self.assertTrue(all(got["rejected"]),got["rejected"])
+        self.assertEqual(got["before"],got["after"])
+
     def test_private_new_output(self):
         with tempfile.TemporaryDirectory() as d:
             output=pathlib.Path(d)/"ui.html"

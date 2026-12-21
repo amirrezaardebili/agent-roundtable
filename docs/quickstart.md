@@ -4,7 +4,25 @@
 
 Agent Roundtable helps you discuss a software or product decision with relevant specialist agents before changing anything. Use it when you want independent opinions, a challenge round, and a clear recommendation with risks and tests—not a team of agents automatically editing your repository.
 
-Version 0.7 includes **198 role definitions and 18 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+Version 0.8 includes **198 role definitions and 18 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+
+## Start with the unified workspace (v0.8)
+
+Open the [offline workspace example](../examples/roster-ui.example.html) in your local browser, or generate a fresh file from the reviewed package checkout:
+
+```sh
+python3 plugins/agent-roundtable/skills/roundtable/scripts/roster-ui.py --output /private/path/roundtable-workspace.html
+```
+
+Replace the example path with a new file in an existing private directory. The workspace guides you through:
+1. **Plan:** all 198 roles are enabled initially. Choose a team preset only if you intend to replace that selection; search and adjust roles and request ceilings. Download the planner JSON, or import a previously exported all-mode policy. Policies outside the supported UI subset are refused rather than changed.
+2. **Run:** copy the read-only Codex prompt, replace its policy path and question, then paste it in a fresh trusted project chat; the page itself never dispatches agents or makes model calls. The separate optional desktop API panel requires explicit consent and may incur provider charges.
+3. **Review:** open the [fictional example report](../examples/visual-report.example.html), or render an explicitly selected private meeting JSON with `render-report.py` (see [report guide](visual-report.md)). Read the actual recorded answers, missing roles, disagreements and reported usage; planned counts are not actual participation or a monetary spending limit.
+
+No server, account for the workspace, extra model requests, browser storage or remote assets are needed. See [workspace controls](roster-ui.md) and [optional API setup](api-panel-ui.md).
+
+
+The optional API panel also offers explicit private JSON and HTML report export, with no additional model requests.
 
 ## 1. Choose how to install
 

@@ -61,6 +61,18 @@ The moderator selects roles, requests independent first-round opinions, challeng
 
 Use your own API keys for OpenAI, Claude, Gemini, Grok and DeepSeek. Choose a model per role, four meeting modes, challenge rounds, and a moderator. The native Codex-only mode remains the default; remote calls require explicit opt-in with non-confidential input. [Setup and examples](docs/multi-model.md).
 
+## v0.8 — one local workspace, three clear steps
+
+[Open the offline workspace example](examples/roster-ui.example.html) from a reviewed local checkout or generate a new private file:
+
+```sh
+python3 plugins/agent-roundtable/skills/roundtable/scripts/roster-ui.py --output /private/path/roundtable-workspace.html
+```
+
+**Plan → Run → Review.** Start with every role enabled; optionally replace the selection with a curated team preset. Search, adjust the roles and request ceilings, then export the policy or import a supported previously exported policy. Copy the native Codex instruction and take it to a trusted project chat; the browser never runs an agent. Review actual meeting evidence in the offline renderer, or inspect the [fictional visual report](examples/visual-report.example.html) first. [Workspace guide](docs/roster-ui.md) · [Visual reports](docs/visual-report.md) · [Optional local API panel](docs/api-panel-ui.md).
+
+All controls work locally. No server, account for the workspace, browser storage, external assets or extra model calls. Native host usage and separately approved external-provider calls retain their own limits and costs. Neither planned participation nor request ceilings are actual responses, token usage or spending limits.
+
 ## v0.7 — control the roundtable and its cost
 
 | Task | How |

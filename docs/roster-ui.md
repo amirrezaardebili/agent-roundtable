@@ -1,20 +1,21 @@
-# Graphical roster editor — offline
+# Unified local workspace (v0.8)
 
-Open the [generated roster editor](../examples/roster-ui.example.html) locally to see the bundled roles. This self-contained HTML is a lightweight **policy editor**, not a running meeting or a service. All 198 bundled roles begin enabled. Search names or remits; filter by enablement; toggle individual checkboxes, enable all, enable/disable visible results, or restore defaults.
+Open the [generated workspace example](../examples/roster-ui.example.html) from a reviewed local checkout. This is a self-contained **offline policy editor and hand-off guide**, not a running meeting or hosted service.
 
-Set an optional participant cap, an opinion-word budget, and maximum challenge rounds. The displayed estimates count maximum planned specialist invitations/calls under the policy, not actual agents, tokens or cost. A cap applies in bundled catalog order. Runtime availability and actual replies remain unknown until host verification and an authorized meeting.
+- **Plan**: all 198 roles start enabled. Use search, enable/disable visible results, restore defaults, or explicitly replace the selection using a team preset. Teams are curated starting points, not predictions of relevance. Set an optional participant cap, opinion-word budget, and maximum challenge rounds. The cap follows bundled catalog order, not relevance ranking. Actual host availability remains unknown.
+- **Import/export**: download planner JSON with role selection and numeric limits; import a previously exported policy in the supported all-mode subset. Unsupported policies are refused rather than silently rewritten; the existing Python CLI planner still supports manual/smart and other documented fields. Recheck selection and ceilings before applying an imported policy. The page does not save files automatically or change project configuration.
+- **Run**: copy the provided native Codex instruction, replace its path/question, and paste it in a fresh trusted project chat. The generated page never starts agents, invokes providers or grants implementation approval. Separate API-backed roles remain optional, bounded and require their own explicit authorization.
+- **Review**: follow the explicit report generation command, or open the [fictional demo](../examples/visual-report.example.html). The report shows a supplied evidence snapshot and clearly distinguishes reported results from missing roles. No live monitoring.
 
-## Generate a fresh editor
+## Generate a fresh workspace
 
-From a reviewed kit checkout run:
+From a reviewed kit checkout:
 
 ```sh
-python3 plugins/agent-roundtable/skills/roundtable/scripts/roster-ui.py --output /private/path/roster-editor.html
+python3 plugins/agent-roundtable/skills/roundtable/scripts/roster-ui.py --output /private/path/roundtable-workspace.html
 ```
 
-Choose an explicit new file in an existing private directory, then open it in a browser. Local JavaScript is needed for the controls and JSON download. No server, dependencies, external assets, network requests, telemetry, model calls, local storage or API keys. The generated editor is mode 0600 on POSIX; verify platform permissions before sharing.
-
-The **Download policy JSON** button exports only role choices and numeric planning limits. Review the preview first. Your browser may use its normal download folder: move the file to a private path if necessary. The editor never writes project configuration or executes the policy.
+Replace the path with an explicit new file inside a private directory you control. Open the HTML locally. Local JavaScript is required for editing and import/export. The generated editor is mode 0600 on POSIX; verify platform permissions before sharing. No server, dependencies, external assets, model requests, telemetry, local storage or API keys.
 
 ## Use the exported JSON
 
@@ -22,6 +23,8 @@ The **Download policy JSON** button exports only role choices and numeric planni
 python3 plugins/agent-roundtable/skills/roundtable/scripts/roster.py --policy /private/path/roundtable-roster.json --output /private/path/roster-plan.json
 ```
 
-The planner creates a preview only—verify host role availability, authorization and budget before starting any actual meeting. In the trusted project chat, say `$roundtable — use my reviewed roster policy at /private/path/roundtable-roster.json and evaluate this decision: ...` (or the configured `Roundtable:` prefix). The moderator reads only that explicitly authorized file, validates the policy, previews the actual host roster and asks for substantial-session approval before dispatch. The settings file is not automatically executed. See the [visual report guide](visual-report.md) for a separate graphical **session snapshot** with actual independent responses and unavailable or failed attempts. Neither editor nor report incurs extra model tokens.
+The planner outputs a preview only. Review it, and in the trusted project chat use `$roundtable — use my reviewed roster policy at /private/path/roundtable-roster.json and evaluate this decision: ...` (or the configured `Roundtable:` prefix). The moderator validates the exact policy, previews actual available roles and seeks substantial-session consent before dispatch. Browser downloads may use your default download folder; relocate the policy to a private path.
 
-The generated HTML, CSP script hash, catalog IDs, output permissions and JavaScript policy-builder compatibility with the actual Python planner are tested offline. This does not claim that every browser or native host has been exercised end to end.
+See the [visual report guide](visual-report.md) for recorded evidence and the [optional local desktop API panel](api-panel-ui.md). Planner ceilings count maximum planned specialist invitations/calls, not token consumption, actual agents or spending limits.
+
+The test suite verifies the actual planner, generated HTML, CSP and validation paths; platform and interactive verification limits are reported separately.

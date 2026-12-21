@@ -1,0 +1,13 @@
+# v0.8 — Local, unified Roundtable workspace
+
+Approved scope: improve the public free toolkit’s visual workflow, without moving execution to a browser or server. Preserve native Codex and optional local Tk API panel; never infer availability from roster or dispatch a model from the HTML.
+
+## User journey and approach
+- The existing generated standalone roster HTML becomes the single offline start page: **Plan → Run → Review**. This avoids a second source of policy truth and a web server/SPA (rejected: dependencies, security and token overhead). Standalone old commands and report generation remain supported.
+- Plan: use current catalog (all 198 enabled by default; canonical order unchanged), optional explicit small team presets, search/bulk controls, clear counters and validation, import/download compatible planner JSON with explicit review. No local storage. Import refuses malformed, unknown/duplicate IDs, inconsistent modes, noninteger bounds, oversized files, and preserves existing state on error. No hidden changes to policy.
+- Run: produce a copyable Codex prompt, explicitly point to the downloaded policy file and state the scope; no agent dispatch from the page. An optional API route explains Tk, named providers, separate approvals and possible costs. Never persist, export, request, or transfer credentials.
+- Review: explicit local command to render a provided private snapshot (no scanning), navigation to actual report sections, truthful coverage and known/unknown token usage, keyboard-accessible and mobile-friendly. Report labels distinguish selected vs recorded; no fake live execution.
+- Visual goals: responsive coherent hierarchy, selection summary and export readily reachable, readable empty/error feedback, dark/light theme, accessible focus/keyboard, direction-aware content (RTL). No external fonts/assets/network.
+- Non-goals: new agent definitions, native orchestration, provider APIs, live progress/history or multi-user, pricing claims, automatically executing tests/actions, production or external scanning.
+- Compatibility: Python 3.11+, plain HTML/CSS/vanilla JS with hash-pinned CSP, Tk optional. English + Persian, Arabic, simplified Chinese and Hindi guides; browser/OS behavior beyond actual tests disclosed.
+- Acceptance: unchanged IDs, default and budget semantics, roundtrip UI→Python planner parity, malicious/invalid input refusals, no autosave/requests/model calls, 97 baseline tests plus focused new tests. Responsive/keyboard checks in real browser if installed; preserve report escaping and privacy. No public push or release until maintainer confirms final tested branch.

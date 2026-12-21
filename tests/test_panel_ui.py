@@ -85,3 +85,130 @@ class PanelUiTests(unittest.TestCase):
             self.assertIn("Disabled",html)
             self.assertIn("First",html)
             self.assertIn("3 / 3",html)
+
+
+    def test_private_html_export_offline_inert_and_redacted(self):
+        keys={"openai":"test-key-1","anthropic":"test-key-2"}
+        calls=[]
+        def fake(role,*args):
+            calls.append(role["role"])
+            return "<script>bad()</script> https://example.invalid test-key-1"
+        _,result=ui.run_panel_result(raw(),"Synthetic",keys,confirmed=True,ask=fake)
+        with tempfile.TemporaryDirectory() as d:
+            output=pathlib.Path(d)/"report.html"
+            with patch.object(ui.council,"ask_provider",side_effect=AssertionError("network forbidden during export")):
+                try:
+                    ui.export_report(result,output)
+                except ValueError as error:
+                    self.fail("Private HTML export should accept a valid result: "+str(error))
+            html=output.read_text()
+            self.assertEqual(calls,["First","Second","Chair"])
+            self.assertIn("Content-Security-Policy",html)
+            self.assertIn("default-src 'none'",html)
+            self.assertIn("&lt;script&gt;bad()&lt;/script&gt;",html)
+            self.assertNotIn("<script>bad()</script>",html)
+            self.assertNotIn('href="https://example.invalid"',html)
+            self.assertNotIn("test-key-1",html)
+            self.assertIn("[REDACTED]",html)
+            self.assertIn("First",html)
+            self.assertIn("3 / 3",html)
+            if os.name=="posix": self.assertEqual(output.stat().st_mode & 0o777,0o600)
+            with self.assertRaises((ValueError,OSError)): ui.export_report(result,output)
+            self.assertEqual(output.read_text(),html)
+
+    def test_html_export_refuses_unsafe_destinations_and_credential_patterns(self):
+        keys={"openai":"test-key-1","anthropic":"test-key-2"}
+        _,result=ui.run_panel_result(raw(),"Synthetic",keys,confirmed=True,ask=lambda *a:"Fictional opinion")
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            repo=root/"repo";repo.mkdir();(repo/".git").mkdir();(repo/".git"/"HEAD").write_text("ref: refs/heads/main")
+            for path in (repo/"result.html",root/"missing"/"result.html",root/"result.txt"):
+                with self.assertRaises(ValueError): ui.export_report(result,path)
+                self.assertFalse(path.exists())
+            target=root/"existing.html";target.write_text("unchanged")
+            if os.name=="posix":
+                link=root/"linked.html";link.symlink_to(target)
+                with self.assertRaises((ValueError,OSError)): ui.export_report(result,link)
+                self.assertEqual(target.read_text(),"unchanged")
+            report={**result,"verdict":"sk-"+"A"*32}
+            unsafe=root/"unsafe.html"
+            with self.assertRaises(ValueError):ui.export_report(report,unsafe)
+            self.assertFalse(unsafe.exists())
+
+
+    def test_review_gate_needs_current_preview_and_both_consents(self):
+        gate=ui.ReviewGate()
+        config=raw()
+        gate.remember(config,"Fictional choice")
+        self.assertTrue(gate.ready(config,"Fictional choice",True,True))
+        self.assertFalse(gate.ready(config,"Other choice",True,True))
+        self.assertFalse(gate.ready({**config,"rounds":1},"Fictional choice",True,True))
+        self.assertFalse(gate.ready(config,"Fictional choice",False,True))
+        self.assertFalse(gate.ready(config,"Fictional choice",True,False))
+        gate.invalidate()
+        self.assertFalse(gate.ready(config,"Fictional choice",True,True))
+        gate.remember(config,"Fictional choice")
+        self.assertTrue(gate.ready(config,"Fictional choice",True,True))
+
+
+    def test_modal_mutations_refuse_without_provider_requests(self):
+        for mutation in ("topic","panel","key","consent","invalidate_and_remember"):
+            with self.subTest(mutation=mutation):
+                gate=ui.ReviewGate()
+                state={"raw":raw(),"topic":"Synthetic","keys":{"openai":"test-key-1","anthropic":"test-key-2"},"consents":(True,True)}
+                gate.remember(state["raw"],state["topic"])
+                snapshot=lambda:(state["raw"],state["topic"])
+                keys=lambda:state["keys"]
+                consents=lambda:state["consents"]
+                def confirm():
+                    self.assertTrue(gate.confirming)
+                    if mutation=="topic": state["topic"]="Changed"
+                    elif mutation=="panel": state["raw"]["moderator"]["model"]="changed"
+                    elif mutation=="key": state["keys"]["openai"]="replacement"
+                    elif mutation=="consent": state["consents"]=(True,False)
+                    else:
+                        gate.invalidate();gate.remember(state["raw"],state["topic"])
+                    return True
+                with patch.object(ui.council,"ask_provider",side_effect=AssertionError("no requests during confirmation")):
+                    with self.assertRaises(ValueError):
+                        gate.authorize(snapshot,keys,consents,confirm)
+                self.assertFalse(gate.confirming)
+                self.assertIsNone(gate.pending)
+
+    def test_modal_reentrancy_fails_closed(self):
+        gate=ui.ReviewGate(); config=raw()
+        gate.remember(config,"Synthetic")
+        snapshot=lambda:(config,"Synthetic")
+        keys=lambda:{"openai":"test-key-1","anthropic":"test-key-2"}
+        consents=lambda:(True,True)
+        def confirm():
+            with self.assertRaises(ValueError):
+                gate.authorize(snapshot,keys,consents,lambda:self.fail("nested confirmation forbidden"))
+            return True
+        with self.assertRaises(ValueError):
+            gate.authorize(snapshot,keys,consents,confirm)
+        self.assertFalse(gate.confirming)
+        self.assertIsNone(gate.pending)
+
+    def test_modal_one_exact_snapshot_is_consumed_only_when_confirmed(self):
+        gate=ui.ReviewGate();config=raw();entered={"openai":"test-key-1","anthropic":"test-key-2"}
+        gate.remember(config,"Synthetic")
+        snapshot=lambda:(config,"Synthetic")
+        keys=lambda:entered
+        consents=lambda:(True,True)
+        self.assertIsNone(gate.authorize(snapshot,keys,consents,lambda:False))
+        self.assertFalse(gate.confirming)
+        approved=gate.authorize(snapshot,keys,consents,lambda:True)
+        self.assertFalse(gate.confirming)
+        self.assertIsNone(gate.pending)
+        config["moderator"]["model"]="changed";entered["openai"]="replacement"
+        approved_config,approved_topic,approved_keys=approved
+        self.assertEqual(approved_config["moderator"]["model"],"test-c")
+        self.assertEqual(approved_topic,"Synthetic")
+        self.assertEqual(approved_keys["openai"],"test-key-1")
+        calls=[]
+        def fake(role,*args):calls.append(role["role"]);return "Fictional response"
+        ui.run_panel_result(approved_config,approved_topic,approved_keys,confirmed=True,ask=fake)
+        self.assertEqual(calls,["First","Second","Chair"])
+        with self.assertRaises(ValueError):
+            gate.authorize(snapshot,keys,consents,lambda:self.fail("consumed preview cannot start again"))

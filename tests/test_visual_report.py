@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import pathlib
+import re
 import tempfile
 import unittest
 import os
@@ -29,7 +30,8 @@ class VisualReportTests(unittest.TestCase):
         html = viewer.render(sample())
         self.assertIn("&lt;script&gt;bad()&lt;/script&gt;",html)
         self.assertNotIn("<script>",html)
-        self.assertNotIn('<a href=',html)
+        # Only fixed, intra-document navigation anchors may be active.
+        self.assertTrue(all(href.startswith('#') for href in re.findall(r'<a[^>]+href="([^"]+)"', html)))
         self.assertIn("Content-Security-Policy",html)
         for label in ("Enabled","Disabled","Not applicable","Budget deferred","Received","Unavailable"):
             self.assertIn(label,html)
@@ -52,6 +54,59 @@ class VisualReportTests(unittest.TestCase):
         self.assertEqual(grid.count('<li class="seat '),198)
         self.assertIn("R-197",grid)
         self.assertIn("No response record",grid)
+    def test_decision_first_and_usable_internal_navigation(self):
+        report=sample(); report["verdict"]="تصمیم <b>آزمایشی</b>"
+        html=viewer.render(report)
+        self.assertIn('id="conclusion"',html)
+        self.assertLess(html.index('id="conclusion"'),html.index('id="coverage"'))
+        self.assertEqual(html.count('تصمیم &lt;b&gt;آزمایشی&lt;/b&gt;'),1)
+        links=re.findall(r'<a[^>]+href="#([^"]+)"',html)
+        self.assertTrue({"main","conclusion","coverage","usage","flow","meeting","roster","opinions"}.issubset(links))
+        self.assertTrue(all(html.count('id="'+target+'"')==1 for target in links))
+        self.assertIn('aria-label="Report navigation"',html)
+        self.assertIn("script-src 'none'",html)
+
+    def test_missing_usage_remains_visible_unknown_not_zero(self):
+        html=viewer.render(sample())
+        self.assertIn('id="usage"',html)
+        self.assertIn("Overall token usage was not supplied",html)
+        section=html.split('id="usage"',1)[1].split('</section>',1)[0]
+        self.assertEqual(section.count('<strong>unknown</strong>'),3)
+        self.assertNotIn('<strong>0</strong>',section)
+        report=sample()
+        report["token_usage"]={"overall":{"input_tokens":{"known_subtotal":12,"known_calls":1}}}
+        partial=viewer.render(report).split('id="usage"',1)[1].split('</section>',1)[0]
+        self.assertIn("Known subtotal: 12",partial)
+        self.assertIn("1 recorded call",partial)
+        self.assertNotIn("Known subtotal: unknown",partial)
+
+    def test_role_evidence_grouping_and_narrow_direction_aware_table(self):
+        report={"roster":[{"role":f"R-{i:03d}","enabled":True,"state":"eligible","reason":""} for i in range(198)],
+                "records":[{"role":"R-000","stage":"independent","status":"ok","text":"سلام"},
+                           {"role":"R-001","stage":"independent","status":"failed","error":"failed"}]}
+        html=viewer.render(report)
+        self.assertIn('<details class="role-group"',html)
+        self.assertIn('Recorded responses (1)',html)
+        self.assertIn('Unsuccessful attempts (1)',html)
+        self.assertIn('No recorded attempts (196)',html)
+        roster=html.split('id="roster"',1)[1].split('</section>',1)[0]
+        self.assertEqual(roster.count('<th scope="row"'),198)
+        self.assertIn('role="region"',roster)
+        self.assertIn('tabindex="0"',roster)
+        self.assertIn('Scroll this table horizontally on small screens.',roster)
+        self.assertIn('overflow-x:auto',html)
+        self.assertIn(':focus-visible',html)
+        self.assertIn('text-align:start',html)
+        self.assertIn('<pre dir="auto">سلام</pre>',html)
+
+    def test_untrusted_role_cannot_create_navigation(self):
+        report={"records":[{"role":'x" onclick="alert(1)',"stage":"independent","status":"ok","text":"<a href=https://attacker.invalid>Click</a>"}]}
+        html=viewer.render(report)
+        self.assertIn('x&quot; onclick=&quot;alert(1)',html)
+        self.assertIn('&lt;a href=https://attacker.invalid&gt;Click&lt;/a&gt;',html)
+        self.assertNotIn('<a href=https://attacker.invalid>',html)
+        self.assertIn('dir="auto"',html)
+
     def test_missing_and_malformed(self):
         for report in [[], {"records":"bad"}, {"roster":[{"role":"A","enabled":"true","state":"eligible","reason":""}]},
                        {"records":[{"role":"x","stage":"independent","status":"ok","text":{}}]}]:
