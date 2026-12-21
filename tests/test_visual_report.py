@@ -158,6 +158,78 @@ class VisualReportTests(unittest.TestCase):
                 self.assertIn("script-src 'none'",page)
                 if lang!="en": self.assertNotIn('<h2 id="coverage">Coverage</h2>',page)
 
+
+    def test_timeline_preserves_supplied_order_and_explicit_outcomes(self):
+        report=sample()
+        report.update(planned_calls=6, attempted_calls=4)
+        report["records"][0]["truncated"]=True
+        report["records"].insert(2,{"role":"Another","stage":"independent","status":"failed","error":"synthetic"})
+        report["roster"].append({"role":"Pending","enabled":True,"state":"not_attempted","reason":"Not scheduled"})
+        page=viewer.render(report)
+        flow=page.split('id="flow"',1)[1].split('</section>',1)[0]
+        self.assertIn("Supplied record order",flow)
+        self.assertIn("Recorded sequence",flow)
+        sequence=flow.split('<ol class="timeline">',1)[1].split('</ol>',1)[0]
+        self.assertEqual(sequence.count('<li class="timeline-event '),4)
+        self.assertLess(sequence.index("Builder"),sequence.index("Another"))
+        self.assertLess(sequence.index("Another"),sequence.index("Chair"))
+        self.assertIn("Unavailable",sequence)
+        self.assertIn("Failed",sequence)
+        self.assertIn("Received",sequence)
+        self.assertIn("Response size limit reached; text truncated.",sequence)
+        self.assertIn("Reported total tokens: 15",sequence)
+        self.assertIn("Reported total tokens: unknown",sequence)
+        self.assertIn("Record gap against supplied plan: 2",flow)
+        self.assertIn("No recorded attempts",flow)
+        self.assertIn("Pending",flow)
+        self.assertIn("Not attempted",flow)
+        self.assertIn("Budget deferred",flow)
+        self.assertNotIn("Synthetic example only.",sequence)
+
+    def test_timeline_never_infers_missing_plan_or_fabricates_timestamp(self):
+        report={"records":[{"role":"X<script>","stage":"future<script>","status":"ok","text":"",
+                            "usage":{"total_tokens":0}}]}
+        flow=viewer.render(report).split('id="flow"',1)[1].split('</section>',1)[0]
+        self.assertIn("Record gap against supplied plan: unknown",flow)
+        self.assertIn("No answer text provided",flow)
+        self.assertIn("Reported total tokens: 0",flow)
+        self.assertIn("future&lt;script&gt;",flow)
+        self.assertNotIn("<script>",flow)
+        self.assertNotIn("<time",flow)
+        self.assertIn("Other recorded stages",flow)
+        self.assertIn("0 / 1",flow)
+
+    def test_timeline_localized_heading_and_unknown_on_roster_only(self):
+        report={"roster":[{"role":"A","enabled":True,"state":"selected"}],"records":[]}
+        titles={"en":"Recorded sequence","fa":"ترتیب ثبت‌شده","ar":"التسلسل المسجل","zh-CN":"记录顺序","hi":"दर्ज क्रम"}
+        for lang,title in titles.items():
+            flow=viewer.render(report,lang).split('id="flow"',1)[1].split('</section>',1)[0]
+            self.assertIn(title,flow)
+            self.assertNotIn('<li class="timeline-event ',flow)
+            self.assertIn("unknown" if lang=="en" else viewer.translate("unknown",lang),flow)
+
+
+    def test_timeline_supplied_budget_state_and_stop_remain_distinct(self):
+        report=sample()
+        report.update(reported_token_ceiling_state="reached",stop_reason=None)
+        flow=viewer.render(report).split('id="flow"',1)[1].split('</section>',1)[0]
+        self.assertIn("Supplied budget evidence",flow)
+        self.assertIn("Reported ceiling state: Reached",flow)
+        self.assertIn("Stop reason: None supplied",flow)
+        self.assertNotIn("Collection stopped",flow)
+        report.update(reported_token_ceiling_state="unknown",
+                      stop_reason="reported_token_usage_unknown")
+        flow=viewer.render(report).split('id="flow"',1)[1].split('</section>',1)[0]
+        self.assertIn("Reported ceiling state: Unknown",flow)
+        self.assertIn("Collection stopped because reported token usage was unknown",flow)
+        self.assertIn("not a hard spending cap",flow)
+        report["stop_reason"]="<script>invalid()</script>"
+        flow=viewer.render(report).split('id="flow"',1)[1].split('</section>',1)[0]
+        self.assertIn("Unrecognized supplied stop reason",flow)
+        self.assertNotIn("<script>",flow)
+        self.assertNotIn("Collection stopped",flow)
+        self.assertNotIn("Supplied budget evidence",viewer.render(sample()))
+
     def test_missing_and_malformed(self):
         for report in [[], {"records":"bad"}, {"roster":[{"role":"A","enabled":"true","state":"eligible","reason":""}]},
                        {"records":[{"role":"x","stage":"independent","status":"ok","text":{}}]}]:

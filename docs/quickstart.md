@@ -4,10 +4,12 @@
 
 Agent Roundtable helps you discuss a software or product decision with relevant specialist agents before changing anything. Use it when you want independent opinions, a challenge round, and a clear recommendation with risks and tests—not a team of agents automatically editing your repository.
 
-Version 0.11 includes **222 role definitions and 20 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+Version 0.12 includes **222 role definitions and 20 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
 
 
-**New in 0.11:** [Developer venture readiness](venture-readiness.md) adds finance/management review profiles and an advisory offline evidence checklist. Introduced in 0.10: The offline workspace and graphical reports support English, Persian, Arabic, Simplified Chinese and Hindi, with right-to-left layouts where appropriate. [Portable host setup](host-compatibility.md) provides explicit, reviewable exports for additional clients; availability and real native execution depend on the host. [Optional cloud architecture](cloud-architecture.md) is a design, not a deployed service. No extra local model calls.
+**New in 0.12:** [Project profile](project-profile.md), [private session history](session-history.md), [optional API review policies](multi-model.md) and [offline meeting timeline](visual-report.md) add practical review controls without extra model calls for planning or rendering. Previously in 0.11: [Developer venture readiness](venture-readiness.md) adds finance/management review profiles and an advisory offline evidence checklist. Introduced in 0.10: The offline workspace and graphical reports support English, Persian, Arabic, Simplified Chinese and Hindi, with right-to-left layouts where appropriate. [Portable host setup](host-compatibility.md) provides explicit, reviewable exports for additional clients; availability and real native execution depend on the host. [Optional cloud architecture](cloud-architecture.md) is a design, not a deployed service. No extra local model calls.
+
+Project profiling uses only bounded, recognized local file markers: it suggests a team rather than analyzing the full architecture or changing default role selection. Blind critique hides peer metadata, not guaranteed identity. Structured evidence is unverified. The optional threshold is checked between calls; unknown/conflicting usage stops later calls, but an in-flight call may overshoot. It is not a hard cost cap. Private history on supported POSIX systems stores selected report metadata only; continuation is manual. The timeline shows supplied record order, not live execution.
 
 [Product feature and UX copy review](product-copy-gate.md) provides a scoped checklist and two focused roster presets.
 
@@ -17,7 +19,10 @@ Version 0.11 includes **222 role definitions and 20 workflow skills**. You do no
 
 [English workspace screenshot](assets/roster-ui.png) · [Persian RTL workspace](assets/roster-ui.fa.png) · [Fictional report](assets/visual-report.png).
 
-## Start with the unified workspace (v0.11)
+
+**Release notifications:** [Subscribe to GitHub Releases or run the offline version notice](update-notifications.md). Optional explicit online check only; no automatic polling or update.
+
+## Start with the unified workspace (v0.12)
 
 Open the [offline workspace example](../examples/roster-ui.example.html) in your local browser, or generate a fresh file from the reviewed package checkout:
 

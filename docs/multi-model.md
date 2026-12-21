@@ -41,6 +41,24 @@ Output includes independent responses, the actual provider/model labels, challen
 
 Each configured participant defaults to enabled. Set `"enabled": false` on a participant to exclude it without reading its API key or making a request. Configs may contain up to 198 labels but must have 2–8 enabled participants; moderator remains separate. That optional API-panel guard is independent of the 222 native role definitions, and no role-catalog expansion increases the paid panel limit. Specify `"challenge_roles": ["Critic"]` using exact enabled role labels to restrict critique, or `[]`/`"rounds": 0` to skip critiques. If omitted, challenges use all enabled participants for compatibility. Default generation cap is 512 per request (explicitly configurable, 256–2048); existing explicit limits are honored. Peer excerpts are capped to reduce repeated input, with truncation disclosed. Every role in one critique round receives the same frozen prior-round evidence; opinions from that critique round are only shared in a subsequent round or moderator synthesis. Preview planned calls and maximum requested output tokens; these are not exact total tokens, billing or a hard ceiling on input. No silent retries or new provider requests to estimate token usage. Active provider calls require explicit consent.
 
+## Optional review and budget controls (v0.12)
+
+Add one or more fields to a reviewed private panel JSON; omit them to retain the previous behavior.
+
+~~~json
+{
+  "blind_peer_review": true,
+  "structured_evidence": true,
+  "max_reported_tokens": 12000
+}
+~~~
+
+This is a policy fragment, not a complete panel configuration. Blind critique replaces peer role/provider/model metadata with opaque session seat labels in challenge prompts; peer text can still disclose identity. The moderator and report retain attributed responses. Structured evidence requests provider claims/references, inferences, assumptions, unknowns and acceptance tests in the same request. Parsing validates shape, not truth, source authenticity or evidence quality; a missing or invalid structured response remains explicit. The additional instructions and response structure can increase input or output tokens even without extra requests. No token or cost reduction is measured.
+
+The optional positive integer ceiling checks comparable actual provider token totals between requests. It stops further calls when the reported total reaches or exceeds the threshold or when attempted usage is unknown/conflicting. A request already in flight, including its input tokens, can exceed the threshold; this is not a hard cost, input or invoice limit. No automatic retry, extra model call or fallback. A stopped or missing stage must remain unattempted; never fabricate a recommendation or mark it complete. A completed final call can reach or exceed the threshold without another stage to stop. The optional reported_token_ceiling_state distinguishes below, reached and unknown; stop_reason describes only an actually prevented subsequent call. Original responses are retained only when safe, subject to privacy filtering and excerpt limits. Use provider account spending controls where available for financial limits.
+
+The local panel preview and consent include these controls. The HTML report is a snapshot; for voluntary minimal metadata snapshots and review-only continuation plans, see [session history](session-history.md). No automatic paid-session resume.
+
 ## Token usage
 
 A live report includes `records[].usage` for each attempted call and `token_usage` for the whole attempted panel, by role, by provider and by provider/model. Markdown displays the same coverage and counts. We never use word counts as token estimates, ask the provider model to guess its own usage, or call a separate counting API. Preview displays requested limits, not actual consumption.

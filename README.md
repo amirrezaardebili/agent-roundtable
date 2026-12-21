@@ -22,6 +22,17 @@
 
 [Workspace guide](docs/roster-ui.md) · [Role selection](docs/roster.md) · [Visual report](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md).
 
+## New in v0.12
+
+- [Project profile](docs/project-profile.md): identify allowlisted project markers locally and recommend a compact smart-mode team. The full roster remains enabled.
+- [Optional API policies](docs/multi-model.md): blind critique metadata, structured unverified evidence and a reported-token stopping threshold between calls.
+- [Private local history](docs/session-history.md): save minimal selected-report metadata and prepare a manual continuation plan on supported POSIX systems.
+- [Visual meeting timeline](docs/visual-report.md): show supplied record order, missing or failed stages and usage coverage, without additional requests.
+
+Planning, local history and rendering make no additional model calls. Structured evidence instructions can increase input or output tokens even without extra requests; no token or cost savings are measured. An approved panel or native review can still consume model tokens. None authorizes implementation.
+
+**Stay informed:** [Subscribe to release-only notifications or check your installed version manually](docs/update-notifications.md). The optional check uses one explicit public GitHub request; nothing is polled, downloaded or installed automatically.
+
 ## Choose how to install
 
 | You want… | Choose… |
@@ -47,7 +58,7 @@ Or register/select **agent-roundtable-community** in your compatible desktop Plu
 
 ### Project installation (Codex)
 
-Requires Git or a downloaded reviewed release archive and Python 3.11+. The **kit checkout** and your actual **project root** are separate directories.
+Requires Git or a downloaded reviewed release archive and Python 3.11+. For a version-bound installation, choose a published, reviewed tag from Releases and verify the corresponding commit before installing. The **kit checkout** and your actual **project root** are separate directories.
 
 ```sh
 git clone https://github.com/amirrezaardebili/agent-roundtable.git
@@ -163,7 +174,7 @@ python3 checks/release_evidence.py
 
 The release evidence harness also requires Git and Node for the declared compatibility tests. Inspect actual CI jobs for the exact release; the source is not an enforcement sandbox, production validation or real-host compatibility certification.
 
-For current v0.11 changes, see [release notes](docs/v0.11-release-notes.md) and [all releases](https://github.com/amirrezaardebili/agent-roundtable/releases). Earlier milestones include the [v0.10 multilingual workspace and portable exports](docs/v0.10-release-notes.md), [v0.9 offline quality evidence and MCP](docs/v0.9-release-notes.md), and [v0.8 local workspace](docs/v0.8-release-notes.md).
+For current v0.12 changes, see [release notes](docs/v0.12-release-notes.md), [v0.11.1 decision-first Markdown](docs/v0.11.1-release-notes.md), [v0.11 venture and copy gates](docs/v0.11-release-notes.md) and [all releases](https://github.com/amirrezaardebili/agent-roundtable/releases). Earlier milestones include the [v0.10 multilingual workspace and portable exports](docs/v0.10-release-notes.md), [v0.9 offline quality evidence and MCP](docs/v0.9-release-notes.md), and [v0.8 local workspace](docs/v0.8-release-notes.md).
 
 ## Independent companion projects
 

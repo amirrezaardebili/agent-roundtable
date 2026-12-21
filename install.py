@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import runpy
 import stat
 from pathlib import Path
 import sys
@@ -200,17 +201,33 @@ def main():
     p.add_argument("--remove",action="store_true")
     p.add_argument("--enable-routing",action="store_true",help="opt in to simple Roundtable prefixes; create AGENTS.md only on a fresh install if absent")
 
+    p.add_argument("--profile",action="store_true",help="optional read-only project marker profile; no installation or modification")
     a=p.parse_args()
     try:
+        if a.profile:
+            if a.apply or a.remove or a.enable_routing:
+                raise ValueError("--profile cannot be combined with installation or removal flags")
+            script = BASE/"plugins/agent-roundtable/skills/roundtable/scripts/project-profile.py"
+            # Use the same fixed reviewed kit script as the installed skill.
+            script = checked(BASE, script.relative_to(BASE).as_posix())
+            info = script.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ValueError("unsafe bundled profile script")
+            return runpy.run_path(str(script))["main"](["--project",str(a.project)])
         if a.remove and a.enable_routing:
             raise ValueError("--enable-routing and --remove cannot be combined")
         run(a.project,a.apply,a.remove,a.enable_routing)
     except (OSError,ValueError,TypeError,RecursionError) as error:
-        print(f"Refused: {error}",file=sys.stderr)
+        if a.profile:
+            print("Profile refused: unavailable or unsafe project/kit metadata",file=sys.stderr)
+        else:
+            print(f"Refused: {error}",file=sys.stderr)
         return 2
     print("Done." if a.apply else "Dry run; no writes.")
     if not a.remove:
         print("In a fresh trusted Codex session: $roundtable  |  Roundtable: ...  |  میزگرد: ... (prefixes need the optional routing guidance).")
+        if a.apply:
+            print("Optional first-run advice: repeat this command with --profile instead of --apply (read-only recommendation, no scan ran automatically).", file=sys.stderr)
     return 0
 
 if __name__ == "__main__":
