@@ -1,0 +1,5 @@
+# Quality harness design
+
+Existing 198 roles and 18 skills already cover security, release, testing, reliability and docs. Add evidence validation instead of more role labels.
+
+Release harness records actual fixed checks and PASS/FAIL/SKIP/BLOCKED with source/version/checksum. CI uses full SHA-pinned actions, read-only permissions, no provider keys. Unverified platforms never pass. Security and capability checks use bounded strict supplied evidence, never install, run scanners, access network or production. Missing/stale evidence is incomplete. Docs check canonical count/version, common commands, links and examples across five locales. Report integrity validates structure and arithmetic without claiming supplied content authentic; missing usage stays unknown. Historical renderer remains tolerant of incomplete records, but rejects ambiguous JSON. No new runtime dependencies; no automatic publication.

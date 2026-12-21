@@ -8,6 +8,19 @@ class InstallTests(unittest.TestCase):
         self.root.mkdir()
     def run_installer(self,*args):
         return subprocess.run([sys.executable,str(ROOT/"install.py"),"--project",str(self.root),*args],capture_output=True,text=True)
+    def test_quality_checks_install_remove_preserves_owner(self):
+        names=("evidence_common.py","security_evidence.py","capability_doctor.py","report_evidence.py")
+        self.assertEqual(self.run_installer("--apply").returncode,0)
+        for name in names:
+            self.assertTrue((self.root/".agent-roundtable/checks"/name).is_file())
+        for name in ("docs_gate.py","release_evidence.py"):
+            self.assertFalse((self.root/".agent-roundtable/checks"/name).exists())
+        self.assertEqual(self.run_installer("--apply").returncode,0)
+        result=subprocess.run([sys.executable,str(self.root/".agent-roundtable/checks/security_evidence.py")],input="{}",capture_output=True,text=True)
+        self.assertEqual(result.returncode,2)
+        self.assertIn("UNKNOWN",result.stdout)
+        self.assertEqual(self.run_installer("--remove","--apply").returncode,0)
+        self.assertTrue(all(not (self.root/".agent-roundtable/checks"/name).exists() for name in names))
     def test_dry_run_does_not_write(self):
         self.assertEqual(self.run_installer().returncode,0)
         self.assertEqual(list(self.root.iterdir()),[])

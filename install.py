@@ -26,7 +26,9 @@ def inventory():
             continue
         if p.is_file():
             skills[f".agents/skills/{relative.as_posix()}"] = p
-    return {**roles, **skills, "ROUND_TABLE_RULES.md": BASE/"project/ROUND_TABLE_RULES.md", ".agent-roundtable/checks/scope.py": BASE/"checks/scope.py"}
+    check_names = ("scope.py", "evidence_common.py", "security_evidence.py", "capability_doctor.py", "report_evidence.py")
+    checks = {f".agent-roundtable/checks/{name}": BASE/"checks"/name for name in check_names}
+    return {**roles, **skills, **checks, "ROUND_TABLE_RULES.md": BASE/"project/ROUND_TABLE_RULES.md"}
 
 def checked(root, relative):
     path = root

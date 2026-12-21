@@ -90,7 +90,8 @@ class ReportTests(unittest.TestCase):
                 report_path = Path(d)/"private-report.md"
                 with patch("sys.stdin", io.StringIO("Synthetic topic")), contextlib.redirect_stderr(io.StringIO()):
                     self.assertEqual(council.main(args + ["--format", "markdown", "--output", str(report_path)]), 0)
-                self.assertEqual(stat.S_IMODE(report_path.stat().st_mode), 0o600)
+                if os.name == "posix":
+                    self.assertEqual(stat.S_IMODE(report_path.stat().st_mode), 0o600)
                 content = report_path.read_text()
                 self.assertTrue(content.startswith("# Agent Roundtable report"))
                 calls = ask.call_count

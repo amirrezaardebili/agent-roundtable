@@ -71,6 +71,12 @@ The moderator selects roles, requests independent first-round opinions, challeng
 
 Use your own API keys for OpenAI, Claude, Gemini, Grok and DeepSeek. Choose a model per role, four meeting modes, challenge rounds, and a moderator. The native Codex-only mode remains the default; remote calls require explicit opt-in with non-confidential input. [Setup and examples](docs/multi-model.md).
 
+## v0.9 — verifiable quality and optional in-chat viewing
+
+- [Offline release evidence](docs/release-evidence.md): fixed checks, versioned receipts, checksums, synthetic installer lifecycle and a pinned multi-platform CI matrix.
+- [Security evidence](docs/security-evidence.md), [report validation](docs/report-evidence.md), [capability doctor](docs/capability-doctor.md), and [documentation gate](docs/docs-gate.md): bounded, read-only checks that preserve missing evidence instead of claiming it passed.
+- [Optional local MCP companion](docs/mcp-companion.md): text and graphical snapshots of explicitly supplied plans/reports for compatible hosts. No extra provider calls, keys, project access, or live dispatch. Inline UI in real Codex and Claude hosts still requires verification.
+
 ## v0.8 — one local workspace, three clear steps
 
 [Open the offline workspace example](examples/roster-ui.example.html) from a reviewed local checkout or generate a new private file:

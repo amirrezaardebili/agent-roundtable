@@ -4,9 +4,12 @@
 
 Agent Roundtable helps you discuss a software or product decision with relevant specialist agents before changing anything. Use it when you want independent opinions, a challenge round, and a clear recommendation with risks and tests—not a team of agents automatically editing your repository.
 
-Version 0.8 includes **198 role definitions and 18 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+Version 0.9 includes **198 role definitions and 18 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
 
-## Start with the unified workspace (v0.8)
+
+**New in 0.9:** [offline release evidence](release-evidence.md), [security evidence](security-evidence.md), [report validation](report-evidence.md), [capability doctor](capability-doctor.md), [documentation gate](docs-gate.md), and the [optional local MCP snapshot viewer](mcp-companion.md). The viewer renders a supplied plan or report; it does not execute agents. Host compatibility is tested at protocol/fixture level, not in real Codex or Claude desktop clients.
+
+## Start with the unified workspace (v0.9)
 
 Open the [offline workspace example](../examples/roster-ui.example.html) in your local browser, or generate a fresh file from the reviewed package checkout:
 

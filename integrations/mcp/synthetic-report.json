@@ -1,0 +1,24 @@
+{
+  "mode": "report",
+  "source": "synthetic",
+  "policy": {
+    "mode": "manual",
+    "only": ["roundtable_backend", "roundtable_api_tester"],
+    "challenge_rounds": 0
+  },
+  "records": [
+    {
+      "role": "roundtable_backend",
+      "stage": "independent",
+      "status": "ok",
+      "text": "Fictional example: review response pagination before adding a cache.",
+      "usage": {"input_tokens": 100, "output_tokens": 20, "total_tokens": 120}
+    },
+    {
+      "role": "roundtable_api_tester",
+      "stage": "independent",
+      "status": "failed",
+      "text": "Fictional unavailable response; no counters supplied."
+    }
+  ]
+}

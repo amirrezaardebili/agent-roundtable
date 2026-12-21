@@ -4,6 +4,7 @@ import argparse
 from collections import defaultdict
 import html
 import json
+import math
 import os
 from pathlib import Path
 import stat
@@ -128,6 +129,26 @@ def badge(value, style=""):
     return '<span class="badge '+style+'" dir="auto">'+value+'</span>'
 
 
+def unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            fail()
+        result[key] = value
+    return result
+
+
+def reject_constant(_):
+    fail()
+
+
+def finite_float(value):
+    result = float(value)
+    if not math.isfinite(result):
+        fail()
+    return result
+
+
 def load_report(path):
     path = Path(path)
     if path.is_symlink() or not path.is_file():
@@ -142,7 +163,7 @@ def load_report(path):
         if len(raw) > MAX_BYTES:
             fail()
     try:
-        return json.loads(raw)
+        return json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=reject_constant, parse_float=finite_float)
     except (ValueError, UnicodeError, RecursionError):
         fail()
 
