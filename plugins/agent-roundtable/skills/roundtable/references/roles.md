@@ -202,3 +202,17 @@ Use as a delegation brief even if native custom roles are not installed. Actual 
 | `roundtable_visual_regression_tester` | Visual regression testing: screenshot baselines and responsive layout differences |
 | `roundtable_visual_reviewer` | Visual consistency, typography, spacing, hierarchy, contrast and screenshot comparison |
 | `roundtable_vulnerability_triage_specialist` | Vulnerability management: evidence-backed prioritization, applicability and mitigation tracking |
+| `roundtable_venture_business_model_architect` | Venture business model: value proposition, customer segment, value capture and invalidating assumptions |
+| `roundtable_financial_planning_analyst` | FP&A: integrated operating forecast, scenario assumptions and variance review |
+| `roundtable_unit_economics_analyst` | Unit economics: contribution, acquisition payback, cohorts and cost-to-serve by business model |
+| `roundtable_cash_runway_planner` | Cash planning: cash inflows/outflows, burn, runway and downside liquidity |
+| `roundtable_budget_resource_planner` | Budget and resource planning: planned allocation, staffing costs and reserves |
+| `roundtable_revenue_operations_analyst` | Revenue operations: acquisition-to-contract-to-activation-to-renewal handoffs |
+| `roundtable_procurement_vendor_evaluator` | Procurement and vendor evaluation: build/buy, vendor comparison and total cost of ownership |
+| `roundtable_investment_case_reviewer` | Project investment case: opportunity cost, scenario return, payback and alternatives |
+| `roundtable_portfolio_prioritization_advisor` | Portfolio prioritization: project/idea allocation tradeoffs, sequencing and stop/defer criteria |
+| `roundtable_organization_workforce_planner` | Organization and workforce planning: capability gaps, team capacity and role responsibilities |
+| `roundtable_operating_model_architect` | Business operating model: cross-functional responsibility, service ownership and escalation |
+| `roundtable_business_risk_continuity_reviewer` | Business risk and continuity: commercial assumptions, operational disruptions and contingency options |
+| `roundtable_launch_readiness_coordinator` | Cross-functional launch readiness: go/no-go evidence, recovery, support and 30/60/90 outcomes |
+| `roundtable_business_controls_accounting_readiness` | Business controls and accounting readiness: evidence traceability, controlled billing and reconciliation handoff |

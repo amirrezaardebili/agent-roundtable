@@ -23,9 +23,9 @@ class RosterTests(unittest.TestCase):
 
     def test_all_default(self):
         result = roster.plan()
-        self.assertEqual(len(result["roster"]), 198)
-        self.assertEqual(result["planned_initial_calls"], 198)
-        self.assertEqual(result["counts"]["enabled"], 198)
+        self.assertEqual(len(result["roster"]), 212)
+        self.assertEqual(result["planned_initial_calls"], 212)
+        self.assertEqual(result["counts"]["enabled"], 212)
         self.assertTrue(all(x["enabled"] and x["state"] == "planned" for x in result["roster"]))
         self.assertEqual(result["availability"], "unknown")
         self.assertEqual(result["status"], "planned")
@@ -33,31 +33,31 @@ class RosterTests(unittest.TestCase):
     def test_toggle(self):
         result = roster.plan({"disable": [self.a]})
         self.assertEqual(result["counts"]["disabled"], 1)
-        self.assertEqual(result["planned_initial_calls"], 197)
+        self.assertEqual(result["planned_initial_calls"], 211)
         self.assertFalse(result["roster"][0]["enabled"])
 
     def test_manual(self):
         r = roster.plan({"mode": "manual", "only": [self.b], "enable": [self.a]})
         self.assertEqual(r["planned_order"], [self.b, self.a])
-        self.assertEqual(r["counts"]["disabled"], 196)
+        self.assertEqual(r["counts"]["disabled"], 210)
 
     def test_smart_budget(self):
         r = roster.plan({"mode": "smart", "shortlist": [self.c, self.a, self.b],
                          "max_participants": 1})
         self.assertEqual(r["planned_order"], [self.c])
-        self.assertEqual(r["counts"]["not_applicable"], 195)
+        self.assertEqual(r["counts"]["not_applicable"], 209)
         self.assertEqual(r["counts"]["budget_deferred"], 2)
 
     def test_availability(self):
         r = roster.plan({"available": [self.b], "disable": [self.a]})
         self.assertEqual(r["availability"], "supplied")
         self.assertEqual(r["planned_order"], [self.b])
-        self.assertEqual(r["counts"]["unavailable"], 196)
+        self.assertEqual(r["counts"]["unavailable"], 210)
         self.assertEqual(r["budget"]["max_challenge_calls"], 1)
 
     def test_caps_zero(self):
         r = roster.plan({"max_participants": 0, "challenge_rounds": 0})
-        self.assertEqual(r["counts"]["budget_deferred"], 198)
+        self.assertEqual(r["counts"]["budget_deferred"], 212)
         self.assertEqual(r["budget"]["max_specialist_calls"], 0)
 
     def test_invalid(self):

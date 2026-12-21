@@ -1,7 +1,7 @@
 {
   "name": "agent-roundtable",
-  "version": "0.10.0",
-  "description": "Local-first multilingual decision-review toolkit, portable coding-agent workspace exports, optional API councils and read-only MCP snapshots, specialist role profiles, independent evidence reports and quality gates.",
+  "version": "0.11.0",
+  "description": "Local-first multilingual decision review with portable hosts, advisory developer venture readiness, optional API councils, MCP snapshots and quality gates.",
   "author": {
     "name": "Agent Roundtable contributors"
   },

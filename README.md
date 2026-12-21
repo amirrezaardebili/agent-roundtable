@@ -2,11 +2,11 @@
 
 <img src="docs/assets/roundtable-logo.png" alt="Agent Roundtable: moderator hub with six specialist seats" width="104" height="104">
 
-**A multidisciplinary decision review kit for software and product teams.** 198 original role definitions, 18 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
+**A multidisciplinary decision review kit for software and product teams.** 212 original role definitions, 19 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
 
 **Read the guide:** [English](docs/quickstart.md) · [فارسی](docs/guide.fa.md) · [العربية](docs/guide.ar.md) · [简体中文](docs/guide.zh-CN.md) · [हिन्दी](docs/guide.hi.md)
 
-[Start here](docs/quickstart.md) · [Choose agents](docs/roster.md) · [Visual meeting](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md) · [Meeting prompts](examples/meeting-prompts.md) · [Sample report](examples/report.example.md) · [198 roles](plugins/agent-roundtable/skills/roundtable/references/roles.md) · [Optional multi-model setup](docs/multi-model.md)
+[Start here](docs/quickstart.md) · [Choose agents](docs/roster.md) · [Visual meeting](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md) · [Meeting prompts](examples/meeting-prompts.md) · [Sample report](examples/report.example.md) · [212 roles](plugins/agent-roundtable/skills/roundtable/references/roles.md) · [Optional multi-model setup](docs/multi-model.md)
 
 | Choose | What you get |
 |---|---|
@@ -14,6 +14,10 @@
 | Project install | Workflow skills, native custom role files, scope checker and optional project routing |
 | Portable host export | Reviewable local bundles for 11 target surfaces; compatibility depends on actual host |
 | Optional API council | A bounded panel of separately chosen providers; user-supplied keys and explicit consent |
+
+## v0.11 — developer venture readiness
+
+Fourteen distinct read-only finance and management roles complement existing software, product and marketing specialists. The Venture preset and a bounded [venture-readiness workflow](docs/venture-readiness.md) support idea validation, business model, scenario economics, cash runway, budget, staffing, launch evidence and 30/60/90-day review. No financial transactions, regulated investment, legal/accounting advice, private accounts or automatic launch.
 
 ## v0.10 — portable, multilingual and local-first
 
@@ -34,7 +38,7 @@ No model request, host setup, global settings edit or external provider connecti
 
 Plan a review, hand it off to Codex, and inspect the recorded evidence without additional model calls for the UI.
 
-![Agent Roundtable v0.10 local workspace, displaying enabled role profiles, team controls and language selection](docs/assets/roster-ui.png)
+![Agent Roundtable local workspace, displaying enabled role profiles, team controls and language selection](docs/assets/roster-ui.png)
 
 [Persian RTL workspace](docs/assets/roster-ui.fa.png) · [Report overview](docs/assets/visual-report.png) · [Persian RTL report](docs/assets/visual-report.fa.png) · [v0.8 meeting room example](docs/assets/meeting-room.png). The report screenshots use a fictional fixture, not live agent activity or measured token usage.
 
@@ -77,7 +81,7 @@ In a fresh trusted project session, call the installed skill directly with `$rou
 >
 > Roundtable full: Evaluate the database migration plan.
 
-Default and full mode plan all 198 enabled roles, subject to availability, explicit budget and substantial-session confirmation. Focused/smart mode is opt-in and uses an explicit relevant shortlist. Manual mode and enable/disable choices are supported. The prefix triggers a read-only decision review, not code execution or implementation. No ordinary request activates it automatically. [Quick-start and troubleshooting](docs/quickstart.md) · [More meeting prompts](examples/meeting-prompts.md).
+Default and full mode plan all 212 enabled roles, subject to availability, explicit budget and substantial-session confirmation. Focused/smart mode is opt-in and uses an explicit relevant shortlist. Manual mode and enable/disable choices are supported. The prefix triggers a read-only decision review, not code execution or implementation. No ordinary request activates it automatically. [Quick-start and troubleshooting](docs/quickstart.md) · [More meeting prompts](examples/meeting-prompts.md).
 
 > $roundtable -- topic: Should our fictional service cache order summaries for 60 seconds? Full mode. Read-only review. No code changes. Compare impact, security, failure modes, and give acceptance tests.
 
@@ -116,7 +120,7 @@ All controls work locally. No server, account for the workspace, browser storage
 | Avoid common mistakes | [Public safe workflows](docs/safe-workflows.md) and offline change-readiness checklist |
 | Prepare high-scale project testing | [Load-readiness guide](docs/load-testing.md); project-specific plan, explicit isolated target and separate owner consent before any execution |
 
-**198 planned does not mean 198 responded.** The default includes every enabled role, but actual availability, explicit budget, failures and runtime limits are disclosed. The optional API council allows at most eight enabled participants and has its own explicit paid-call approval; it never automatically dispatches 198 external calls.
+**212 planned does not mean 212 responded.** The default includes every enabled role, but actual availability, explicit budget, failures and runtime limits are disclosed. The optional API council allows at most eight enabled participants and has its own explicit paid-call approval; it never automatically dispatches 212 external calls.
 
 ## Specialized teams and QA (v0.6)
 

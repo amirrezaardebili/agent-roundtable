@@ -15,14 +15,14 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = ROOT / "host-setup.py"
 TARGETS = {
-    "codex": (".agents/skills", ".codex/agents", 198),
-    "claude-code": (".claude/skills", ".claude/agents", 198),
+    "codex": (".agents/skills", ".codex/agents", 212),
+    "claude-code": (".claude/skills", ".claude/agents", 212),
     "claude-desktop": (None, None, 0),
-    "gemini-cli": (".agents/skills", ".gemini/agents", 198),
+    "gemini-cli": (".agents/skills", ".gemini/agents", 212),
     "cursor": (".agents/skills", None, 0),
     "grok-build": (".agents/skills", None, 0),
     "grok-terminal": (".grok/skills", None, 0),
-    "antigravity": (".agents/skills", ".agents/agents", 198),
+    "antigravity": (".agents/skills", ".agents/agents", 212),
     "generic": (".agents/skills", None, 0),
     "copilot-vscode": (".agents/skills", None, 0),
     "opencode": (".opencode/skills", None, 0),
@@ -70,14 +70,14 @@ class Hosts(unittest.TestCase):
                     if k != "roundtable-export.json"
                 })
                 mapping = json.loads(data["roundtable-role-map.json"])
-                self.assertEqual(len(mapping["roles"]), 198)
-                self.assertEqual(len({r["canonical_id"] for r in mapping["roles"]}), 198)
+                self.assertEqual(len(mapping["roles"]), 212)
+                self.assertEqual(len({r["canonical_id"] for r in mapping["roles"]}), 212)
                 aliases = [r["native_name"] for r in mapping["roles"] if r["native_name"] is not None]
                 self.assertEqual(len(aliases), count)
                 self.assertEqual(len(set(aliases)), count)
                 self.assertEqual(len(list((out / agents).glob("*"))) if agents else 0, count)
                 if skills:
-                    self.assertEqual(len(list((out / skills).glob("*/SKILL.md"))), 18)
+                    self.assertEqual(len(list((out / skills).glob("*/SKILL.md"))), 19)
                     for skill in (out / skills).glob("*/SKILL.md"):
                         self.assertIn(f"name: {skill.parent.name}", skill.read_text())
                 else:
