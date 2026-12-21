@@ -8,6 +8,7 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -38,26 +39,114 @@ def command(args, timeout=180):
 
 
 def git(*args):
-    result = command(['git', *args], timeout=20)
+    result = command(['git', '--no-replace-objects', *args], timeout=20)
     if result.returncode:
         raise ValueError('Git provenance unavailable')
     return result.stdout
 
 
+def tracked_file(name):
+    # Resolve each descendant without traversing symlinked directories or
+    # Windows reparse points. ROOT itself is the resolved, trusted checkout.
+    if ('\\' in name or any(part in ('', '.', '..') for part in name.split('/'))
+            or Path(name).is_absolute() or Path(name).drive):
+        raise ValueError('Unsafe tracked path; provenance blocked')
+    current = ROOT
+    parts = name.split('/')
+    for i, part in enumerate(parts):
+        if Path(part).drive or (os.name == 'nt' and ':' in part):
+            raise ValueError('Unsafe tracked path; provenance blocked')
+        current = current / part
+        info = current.lstat()
+        reparse = getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)
+        expected = stat.S_ISREG if i == len(parts) - 1 else stat.S_ISDIR
+        if reparse or not expected(info.st_mode):
+            raise ValueError('Non-regular tracked path; provenance blocked')
+    return current, info
+
+
+def digest_blob(name, size, oid, mode, capture=False):
+    target, info = tracked_file(name)
+    if info.st_size != size:
+        # Do not read a modified file whose size may be arbitrarily large.
+        raise ValueError('Tracked file size differs from HEAD')
+    content = hashlib.sha256()
+    blob = hashlib.new('sha1' if len(oid) == 40 else 'sha256', usedforsecurity=False)
+    blob.update(f'blob {size}\0'.encode('ascii'))
+    data = bytearray() if capture else None
+    with target.open('rb') as file:
+        opened = os.fstat(file.fileno())
+        if (not stat.S_ISREG(opened.st_mode) or opened.st_size != size
+                or (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino)):
+            raise ValueError('Tracked file changed during provenance')
+        remaining = size
+        while remaining:
+            chunk = file.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError('Tracked file changed during provenance')
+            remaining -= len(chunk)
+            content.update(chunk)
+            blob.update(chunk)
+            if data is not None:
+                data.extend(chunk)
+        if file.read(1):
+            raise ValueError('Tracked file grew during provenance')
+        after = os.fstat(file.fileno())
+        if (after.st_size, after.st_mtime_ns, after.st_ctime_ns, after.st_mode) != (
+                opened.st_size, opened.st_mtime_ns, opened.st_ctime_ns, opened.st_mode):
+            raise ValueError('Tracked file changed during provenance')
+    # POSIX worktrees expose Git's owner executable bit; Windows does not.
+    # The index mode is checked on all platforms independently below.
+    exact_mode = os.name == 'nt' or bool(info.st_mode & stat.S_IXUSR) == (mode == b'100755')
+    return content.hexdigest(), blob.hexdigest() == oid and exact_mode, data
+
+
 def provenance():
     commit = git('rev-parse', 'HEAD').decode('ascii').strip()
-    clean = not git('status', '--porcelain=v1', '-z', '--untracked-files=all')
-    files = []
-    # Only tracked release files; never enumerate ignored/untracked private files.
-    for raw in sorted(git('ls-files', '-z').split(b'\0')):
+    if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit):
+        raise ValueError('Invalid HEAD')
+    top = git('rev-parse', '--show-toplevel').decode('utf-8').rstrip('\r\n')
+    if Path(top).resolve() != ROOT:
+        raise ValueError('Not a release checkout root')
+
+    # Git status can hide modified files (assume-unchanged, skip-worktree,
+    # filemode=false or filters). Compare the actual HEAD object's blobs and
+    # the complete staged index independently. Git replacement refs are off.
+    tree = {}
+    for raw in git('ls-tree', '-r', '-l', '-z', '--full-tree', commit).split(b'\0'):
         if not raw:
             continue
+        metadata, sep, path = raw.partition(b'\t')
+        mode, kind, oid, size = metadata.split()
+        if (not sep or not path or path in tree or kind != b'blob'
+                or mode not in (b'100644', b'100755') or not size.isdigit()
+                or len(oid) != len(commit) or not re.fullmatch(rb'[0-9a-f]+', oid)):
+            raise ValueError('Unsupported HEAD tree entry')
+        tree[path] = (mode, oid, int(size))
+    expected_index = sorted(mode + b' ' + oid + b' 0\t' + path
+                            for path, (mode, oid, _) in tree.items())
+    index = sorted(raw for raw in git('ls-files', '--stage', '-z').split(b'\0') if raw)
+    clean = index == expected_index and not git('ls-files', '--others', '--exclude-standard', '-z')
+
+    files = []
+    plugin_path = b'plugins/agent-roundtable/.codex-plugin/plugin.json'
+    plugin_bytes = None
+    # Enumerate only HEAD's tracked paths; never open ignored, staged-only
+    # or untracked files, even if their names appear in the Git index/status.
+    for raw, (mode, oid, size) in sorted(tree.items()):
         name = raw.decode('utf-8')
-        target = ROOT / name
-        if target.is_symlink() or not target.is_file() or ROOT not in target.resolve().parents:
-            raise ValueError('Non-regular tracked file; provenance blocked')
-        files.append({'path':name, 'sha256':sha(target.read_bytes())})
-    version = json.loads((ROOT/'plugins/agent-roundtable/.codex-plugin/plugin.json').read_text(encoding='utf-8'))['version']
+        digest, matches, data = digest_blob(name, size, oid.decode('ascii'), mode, raw == plugin_path)
+        clean = clean and matches
+        files.append({'path':name, 'sha256':digest})
+        if raw == plugin_path:
+            plugin_bytes = data
+    if plugin_bytes is None:
+        raise ValueError('Tracked plugin metadata missing')
+    metadata = json.loads(plugin_bytes.decode('utf-8'))
+    version = metadata.get('version') if isinstance(metadata, dict) else None
+    if not isinstance(version, str) or not re.fullmatch(r'\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?', version):
+        raise ValueError('Invalid plugin metadata')
+    clean = clean and git('rev-parse', 'HEAD').decode('ascii').strip() == commit
     return {'commit':commit, 'clean':clean, 'tree_sha256':sha(canonical(files)),
             'version':version, 'tracked_files':len(files)}
 
@@ -282,6 +371,8 @@ def main():
             ok = verify(report,source)
             print('PASS: receipt structurally matches source and required checks; not execution attestation' if ok else 'BLOCKED: stale or incomplete receipt')
             return 0 if ok else 1
+        if not source['clean']:
+            raise ValueError('Checkout does not exactly match HEAD')
         rows, versions = checks(args.browser)
         if provenance() != source:
             source = {**source,'clean':False}
