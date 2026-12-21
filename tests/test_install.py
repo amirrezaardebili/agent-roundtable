@@ -1,4 +1,4 @@
-import pathlib, subprocess, sys, tempfile, unittest, json
+import pathlib, subprocess, sys, tempfile, unittest, json, hashlib
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 class InstallTests(unittest.TestCase):
     def setUp(self):
@@ -106,4 +106,36 @@ class InstallTests(unittest.TestCase):
         p=self.root/".codex/agents/roundtable_cto.toml";p.write_text("modified")
         self.assertNotEqual(self.run_installer("--remove","--apply").returncode,0)
         self.assertEqual(p.read_text(),"modified")
+    def test_state_cannot_claim_edited_owned_file(self):
+        self.assertEqual(self.run_installer("--apply").returncode,0)
+        agent=self.root/".codex/agents/roundtable_cto.toml"
+        other=self.root/".codex/agents/roundtable_backend.toml"
+        custom=b"synthetic owner customization"
+        agent.write_bytes(custom)
+        state=self.root/".agent-roundtable/installed.json"
+        record=json.loads(state.read_text())
+        record["files"][".codex/agents/roundtable_cto.toml"]=hashlib.sha256(custom).hexdigest()
+        state.write_text(json.dumps(record))
+        self.assertNotEqual(self.run_installer("--remove","--apply").returncode,0)
+        self.assertEqual(agent.read_bytes(),custom)
+        self.assertTrue(other.is_file())
+        self.assertTrue(state.is_file())
+    def test_duplicate_state_keys_refused_without_writes(self):
+        self.assertEqual(self.run_installer("--apply").returncode,0)
+        state=self.root/".agent-roundtable/installed.json"
+        record=json.loads(state.read_text())
+        state.write_text('{"format":1,"files":{},"files":'+json.dumps(record["files"])+'}')
+        agent=self.root/".codex/agents/roundtable_cto.toml"
+        self.assertNotEqual(self.run_installer("--remove","--apply").returncode,0)
+        self.assertTrue(agent.is_file())
+        self.assertTrue(state.is_file())
+    def test_oversized_state_refused_without_writes(self):
+        self.assertEqual(self.run_installer("--apply").returncode,0)
+        state=self.root/".agent-roundtable/installed.json"
+        with state.open("a") as out:
+            out.write(" "*(1024*1024+1))
+        agent=self.root/".codex/agents/roundtable_cto.toml"
+        self.assertNotEqual(self.run_installer("--remove","--apply").returncode,0)
+        self.assertTrue(agent.is_file())
+        self.assertTrue(state.is_file())
 if __name__=="__main__":unittest.main()

@@ -8,6 +8,7 @@ import sys
 
 BASE = Path(__file__).resolve().parent
 STATE = ".agent-roundtable/installed.json"
+MAX_STATE_BYTES = 1024 * 1024
 ROUTING_NAME = "AGENTS.md"
 ROUTING_SOURCE = BASE/"project/AGENTS.md"
 
@@ -54,16 +55,33 @@ def run(project, apply, remove, enable_routing=False):
     state = checked(root, STATE)
     owned = {}
     if state.exists():
-        raw = json.loads(state.read_text(encoding="utf-8"))
-        if not isinstance(raw, dict) or raw.get("format") != 1 or not isinstance(raw.get("files"), dict):
+        def unique_pairs(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate installation record key")
+                result[key] = value
+            return result
+        with state.open("rb") as stream:
+            encoded = stream.read(MAX_STATE_BYTES + 1)
+        if len(encoded) > MAX_STATE_BYTES:
+            raise ValueError("oversized installation record")
+        raw = json.loads(encoded.decode("utf-8"), object_pairs_hook=unique_pairs)
+        if (not isinstance(raw, dict) or set(raw) != {"format", "files"}
+                or type(raw["format"]) is not int or raw["format"] != 1
+                or not isinstance(raw["files"], dict)):
             raise ValueError("invalid installation record")
         owned = raw["files"]
         if ROUTING_NAME in owned:
-            if owned[ROUTING_NAME] != digest(ROUTING_SOURCE.read_bytes()):
-                raise ValueError("unrecognized optional routing ownership record")
             files[ROUTING_NAME] = ROUTING_SOURCE
-        if any(k not in files or not isinstance(v,str) or len(v) != 64 for k,v in owned.items()):
-            raise ValueError("unknown ownership record; use matching kit version")
+        # State is a local ownership assertion, not authenticated provenance.
+        # Never permit it to authorize removing locally modified/custom bytes.
+        # A matching kit may remove only known, byte-identical bundled files.
+        for name, recorded in owned.items():
+            source = files.get(name)
+            if (source is None or source.is_symlink() or not source.is_file()
+                    or not isinstance(recorded, str) or recorded != digest(source.read_bytes())):
+                raise ValueError("unknown ownership record; use matching kit version")
     elif remove:
         print("No installation record; nothing removed.")
         return
@@ -146,7 +164,7 @@ def main():
         if a.remove and a.enable_routing:
             raise ValueError("--enable-routing and --remove cannot be combined")
         run(a.project,a.apply,a.remove,a.enable_routing)
-    except (OSError,ValueError,TypeError) as error:
+    except (OSError,ValueError,TypeError,RecursionError) as error:
         print(f"Refused: {error}",file=sys.stderr)
         return 2
     print("Done." if a.apply else "Dry run; no writes.")

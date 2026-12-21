@@ -1,4 +1,4 @@
-import sys, pathlib, unittest, json, subprocess
+import sys, pathlib, unittest, json, subprocess, io, os, contextlib, tempfile
 from unittest.mock import patch, MagicMock
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"plugins/agent-roundtable/skills/multi-model-council/scripts"))
@@ -118,3 +118,47 @@ class CouncilTests(unittest.TestCase):
         refused=subprocess.run([sys.executable,str(script),"--config",str(config),"--run"],input="synthetic",capture_output=True,text=True)
         self.assertNotEqual(refused.returncode,0)
         self.assertIn("confirm-public-input",refused.stderr)
+    def test_cli_rejects_overlong_topic_before_any_requests(self):
+        # A whitespace boundary used to conceal the extra character from
+        # strip(), silently dropping a real condition after the prefix.
+        wire="q"*council.MAX_PROMPT+" "+"fictional trailing condition"
+        output,errors=io.StringIO(),io.StringIO()
+        with patch.object(council,"load_config",return_value=panel()), patch.dict(os.environ,{"OPENAI_API_KEY":"mock-openai","ANTHROPIC_API_KEY":"mock-anthropic","GEMINI_API_KEY":"mock-gemini"},clear=True), patch.object(sys,"stdin",io.StringIO(wire)), patch.object(council,"ask_provider",return_value="fictional answer") as ask, contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+            status=council.main(["--config","unused.json","--run","--confirm-public-input"])
+        self.assertEqual(status,2)
+        ask.assert_not_called()
+        self.assertIn("oversized topic",errors.getvalue())
+    def test_cli_accepts_exact_topic_limit(self):
+        wire="q"*council.MAX_PROMPT
+        with patch.object(council,"load_config",return_value=panel()), patch.dict(os.environ,{"OPENAI_API_KEY":"mock-openai","ANTHROPIC_API_KEY":"mock-anthropic","GEMINI_API_KEY":"mock-gemini"},clear=True), patch.object(sys,"stdin",io.StringIO(wire)), patch.object(council,"ask_provider",return_value="fictional answer") as ask, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            status=council.main(["--config","unused.json","--run","--confirm-public-input"])
+        self.assertEqual(status,0)
+        self.assertEqual(ask.call_count,5)
+        self.assertEqual(ask.call_args_list[0].args[2],wire)
+    def test_provider_decoder_recursion_refused_without_details(self):
+        role=panel()["participants"][0]
+        with patch.object(council.http.client,"HTTPSConnection") as connect, patch.object(council.json,"loads",side_effect=RecursionError("synthetic decoder private marker")):
+            conn=connect.return_value
+            response=conn.getresponse.return_value
+            response.status=200
+            response.read.return_value=b"{}"
+            with self.assertRaises(council.ProviderError) as refused:
+                council.ask_provider(role,"system","topic",256,{role["key_env"]:"mock-key"})
+            self.assertNotIn("private marker",str(refused.exception))
+            conn.close.assert_called_once()
+    def test_cli_config_decoder_recursion_refused_without_details(self):
+        errors=io.StringIO()
+        with patch.object(council,"load_config",side_effect=RecursionError("synthetic decoder private marker")), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
+            status=council.main(["--config","unused.json"])
+        self.assertEqual(status,2)
+        self.assertNotIn("private marker",errors.getvalue())
+    def test_duplicate_config_keys_are_not_silently_overridden(self):
+        # Preserve the reviewer's ability to know which topic budget was selected.
+        with tempfile.TemporaryDirectory() as temporary:
+            path=pathlib.Path(temporary)/"panel.json"
+            example=json.loads((ROOT/"examples/panel.example.json").read_text())
+            example.pop("rounds",None)
+            raw=json.dumps(example)[:-1]+',"rounds":0,"rounds":1}'
+            path.write_text(raw)
+            with self.assertRaises(ValueError):
+                council.load_config(path)

@@ -303,7 +303,7 @@ def ask_provider(role,system,prompt,limit,keys):
             return ProviderAnswer(extract_text(role["provider"],data),usage)
         except ProviderError as error:
             raise ProviderError(str(error),usage=usage) from None
-    except (OSError,http.client.HTTPException,UnicodeError,json.JSONDecodeError,ValueError):
+    except (OSError,http.client.HTTPException,UnicodeError,json.JSONDecodeError,ValueError,RecursionError):
         raise ProviderError("network or invalid response") from None
     finally:
         conn.close()
@@ -498,10 +498,21 @@ def render_markdown(config, result):
     return "\n".join(lines)+"\n"
 
 def load_config(path):
-    # Only reads the explicit panel file. Reject oversized config and special files.
-    if not path.is_file() or path.is_symlink() or path.stat().st_size>32768:
+    # Only reads the explicit panel file. Reject oversized config, duplicate keys and special files.
+    if not path.is_file() or path.is_symlink():
         raise ValueError("choose a normal panel JSON file under 32 KiB")
-    return validate_config(json.loads(path.read_text(encoding="utf-8")))
+    with path.open("rb") as stream:
+        raw=stream.read(32768+1)
+    if len(raw)>32768:
+        raise ValueError("choose a normal panel JSON file under 32 KiB")
+    def unique_pairs(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:
+                raise ValueError("duplicate panel configuration key")
+            result[key]=value
+        return result
+    return validate_config(json.loads(raw.decode("utf-8"),object_pairs_hook=unique_pairs))
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
@@ -536,7 +547,12 @@ def main(argv=None):
                 raise ValueError("missing or invalid credential for "+env)
             keys[env]=value
         print("Remote request plan: "+str(cfg["planned_calls"])+" calls maximum; enter only non-confidential text and finish with EOF.",file=sys.stderr)
-        topic=sys.stdin.read(MAX_PROMPT+1).strip()
+        raw_topic=sys.stdin.read(MAX_PROMPT+1)
+        # Check the actual prefix length before stripping whitespace. A
+        # longer stream must never be silently transmitted as a truncated topic.
+        if len(raw_topic)>MAX_PROMPT:
+            raise ValueError("empty or oversized topic")
+        topic=raw_topic.strip()
         result=deliberate(cfg,topic,lambda role,system,prompt,limit:ask_provider(role,system,prompt,limit,keys),list(keys.values()))
         output=render_markdown(cfg,result) if args.format=="markdown" else json.dumps(result,ensure_ascii=True,indent=2)+"\n"
         if args.output:
@@ -544,7 +560,7 @@ def main(argv=None):
             with os.fdopen(fd,"w",encoding="utf-8") as out: out.write(output)
         else: print(output,end="")
         return 0 if result["status"]=="complete" else 10
-    except (OSError,ValueError,TypeError,EOFError,getpass.GetPassWarning) as error:
+    except (OSError,ValueError,TypeError,EOFError,getpass.GetPassWarning,RecursionError) as error:
         # Only display fixed validation errors; OS/JSON errors could contain private paths or config text.
         message=str(error) if type(error) is ValueError else "invalid input, unavailable terminal or output path"
         print("Refused: "+message,file=sys.stderr)
