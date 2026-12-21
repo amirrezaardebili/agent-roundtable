@@ -1,8 +1,8 @@
 # Public Agent & Tool Inventory
 
-This is a shareable installation catalog for developers. It lists publicly distributed role definitions, skills, optional harnesses and tools; no credentials, local filesystem information, private project details, personal settings or third-party plugin files are included. The core catalog was verified against the public Developer Agent Roundtable v0.11.1 source. External packages are separate upstream products, subject to their own licenses, current versions, permissions and subscription requirements. Their presence in a package catalog is not proof of activation, account connection, security approval or compatibility with every host. Install only those you need.
+This is a shareable installation catalog for developers. It lists publicly distributed role definitions, skills, optional harnesses and tools; no credentials, local filesystem information, private project details, personal settings or third-party plugin files are included. The core catalog was verified against the public Developer Agent Roundtable [v0.11.1 source candidate](https://github.com/amirrezaardebili/agent-roundtable/commit/e951831d862bd439a55ffe5b09c92438a03cb41f), whose role and skill inventory matches v0.11.0. External packages are separate upstream products, subject to their own licenses, current versions, permissions and subscription requirements. Their presence in a package catalog is not proof of activation, account connection, security approval or compatibility with every host. Install only those you need.
 
-**Jump to:** [Install](#1-install-agent-roundtable) · [Roles](#2-all-222-public-native-role-ids) · [Skills](#3-all-20-workflow-skills) · [Harnesses and rules](#4-public-harnesses-rules-and-quality-gates) · [Engineering tools](#5-optional-public-engineering-tools) · [Optional plugins](#6-other-public-plugins-and-skills-optional) · [Safety](#7-installation-safety-checklist)
+**Jump to:** [Install](#1-install-agent-roundtable) · [Token and context tools](#token-and-context-efficiency) · [Roles](#2-all-222-public-native-role-ids) · [Skills](#3-all-20-workflow-skills) · [Harnesses and rules](#4-public-harnesses-rules-and-quality-gates) · [Engineering tools](#5-optional-public-engineering-tools) · [Optional plugins](#6-other-public-plugins-and-skills-optional) · [Safety](#7-installation-safety-checklist)
 
 ## راهنمای سریع فارسی
 
@@ -10,17 +10,17 @@ This is a shareable installation catalog for developers. It lists publicly distr
 
 ۱. ابتدا یک نسخهٔ مشخص و بررسی‌شده از Roundtable دریافت کنید و پیش‌نمایش نصب را در پروژهٔ آزمایشی خودتان اجرا کنید.
 ۲. برای Codex، نصب پلاگین و نصب نقش‌های پروژه دو مرحلهٔ مستقل هستند؛ برای Claude Code، Gemini و Cursor از راهنمای سازگاری استفاده کنید.
-۳. ابزارهای جانبی را جداگانه از ناشر اصلی، متناسب با سیستم و مجوزهای خودتان نصب کنید. هیچ کلید، تنظیمات شخصی یا فایل پروژهٔ فرد دیگری لازم نیست.
+۳. ابزارهای جانبی را جداگانه از ناشر اصلی، متناسب با سیستم و مجوزهای خودتان نصب کنید. کلیدها، تنظیمات و فایل‌های شخصی دیگران لازم نیست؛ بعضی ابزارهای خارجی ممکن است به حساب و کلید خودتان نیاز داشته باشند.
 
 [راهنمای فارسی کامل](guide.fa.md) · [شروع سریع و نصب](quickstart.md) · [سازگاری با میزبان‌ها](host-compatibility.md)
 
 ## 1. Install Agent Roundtable
 
-[Repository](https://github.com/amirrezaardebili/agent-roundtable) · [v0.11.1](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.1) · [Quickstart](quickstart.md) · [Persian guide](guide.fa.md) · [Host compatibility](host-compatibility.md)
+[Repository](https://github.com/amirrezaardebili/agent-roundtable) · [Latest tagged release](https://github.com/amirrezaardebili/agent-roundtable/releases/latest) · [v0.11.0 reviewed baseline](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.0) · [Quickstart](quickstart.md) · [Persian guide](guide.fa.md) · [Host compatibility](host-compatibility.md)
 
-The MIT-licensed package contains **222 read-only specialist role definitions and 20 workflow skills**. The native Codex plugin supplies the skills; install into a trusted project separately for the role definitions. It is not necessary to install all optional third-party tools to use Roundtable.
+The MIT-licensed package contains **222 review-oriented specialist role definitions and 20 workflow skills**. These definitions describe review policy, not enforceable host permissions. The native Codex plugin supplies the skills; install into a trusted project separately for the role definitions. It is not necessary to install all optional third-party tools to use Roundtable.
 
-For a compatible Codex CLI:
+For a compatible Codex CLI, review the publisher, marketplace source and selected version before activation; these commands use the configured marketplace, not a pinned project tag:
 
 ```sh
 codex plugin marketplace add amirrezaardebili/agent-roundtable
@@ -30,21 +30,36 @@ codex plugin add agent-roundtable@agent-roundtable-community
 Then, with Git and Python 3.11+ available, use an explicitly reviewed release (commands run from the kit checkout; replace the sample project path):
 
 ```sh
-git clone --branch v0.11.1 https://github.com/amirrezaardebili/agent-roundtable.git
+git clone --branch v0.11.0 https://github.com/amirrezaardebili/agent-roundtable.git
 cd agent-roundtable
 python3 install.py --project "/absolute/path/to/your/project"
 python3 install.py --project "/absolute/path/to/your/project" --apply
 ```
 
-The reviewed release includes the [decision-first Markdown renderer](https://github.com/amirrezaardebili/agent-roundtable/commit/326f814636ed18a8308d4b90779021d1283d1153).
+The example uses a previously published reviewed baseline. To install a newer reviewed stable version, replace v0.11.0 with its published tag from Releases. The [decision-first Markdown renderer](https://github.com/amirrezaardebili/agent-roundtable/commit/326f814636ed18a8308d4b90779021d1283d1153) is in the v0.11.1 candidate source; use its stable tag once published.
 
-Preview first. Default installation protects existing differing files. The project installer does not change existing AGENTS.md, install dependencies, contact production or set API keys. Review `--enable-routing` in the quickstart before opting in. Restart/open a fresh trusted Codex session to allow host discovery. On Windows use `py -3` if needed. For Claude Code, Cursor, Gemini, Antigravity and other clients follow the official [portable host matrix](host-compatibility.md): exports have different capabilities; not every host supports native independent dispatch. No blanket installation into worktrees, global settings or repositories.
+Preview first. Default installation protects existing differing files. The project installer does not change existing AGENTS.md, install dependencies, contact production or set API keys. Review `--enable-routing` in the quickstart before opting in. Open a fresh trusted Codex session to allow host discovery. On Windows use `py -3` if needed. For Claude Code, Cursor, Gemini, Antigravity and other clients follow the official [portable host matrix](host-compatibility.md): exports have different capabilities; not every host supports native independent dispatch. No blanket installation into worktrees, global settings or repositories.
 
 Start a review-only meeting with `$roundtable`; the graphical workspace is an offline planner, not an agent runner. [Workspace](roster-ui.md) · [API panel](api-panel-ui.md) · [Visual report](visual-report.md) · [Optional MCP viewer](mcp-companion.md). API model calls and connections are optional and require separate credentials/consent; never commit keys or private reports.
 
+## Token and context efficiency
+
+**ابزارهای کاهش مصرف توکن و مدیریت کانتکست:** RTK برای کوتاه‌کردن خروجی دستورات؛ Context Mode برای بازیابی گزینشی خروجی‌های بزرگ؛ Graphify برای جست‌وجوی هدفمند ساختار کد و مستندات؛ Context7 برای مستندات مرتبط با نسخه؛ gstack و ECC برای گردش‌کار و انتخاب محدود اسکیل‌ها. این ابزارها اختیاری هستند؛ بدون اندازه‌گیری در یک سناریوی واقعی نمی‌توان درصد صرفه‌جویی را تضمین کرد.
+
+| Public tool | Official source / install | How it helps |
+|---|---|---|
+| RTK (Rust Token Killer) | [rtk-ai/rtk](https://github.com/rtk-ai/rtk) · [Homebrew](https://formulae.brew.sh/formula/rtk); `brew install rtk` | Condenses supported command output; retain access to raw diagnostic output and review hooks before enabling. |
+| Context Mode | [mksglu/context-mode](https://github.com/mksglu/context-mode) · [Codex installation](https://github.com/mksglu/context-mode/blob/main/docs/install/codex.md); `codex plugin marketplace add mksglu/context-mode` then follow its reviewed installation guide | Keeps large tool outputs outside the conversation for selective retrieval; review local context storage, retention, hooks and permissions. |
+| Graphify | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify); `uv tool install graphifyy` or `pipx install graphifyy` | Structure-first code and document search. After review, on a disposable project use the documented `graphify install --project --platform codex`; it may add project instructions/hooks. Do not publish private indexes. |
+| Context7 | [upstash/context7](https://github.com/upstash/context7) | Retrieve relevant version-specific library docs rather than repeatedly loading entire documents. Follow the host-specific MCP guide and explicit access controls. |
+| gstack | [garrytan/gstack](https://github.com/garrytan/gstack) · [Complete public skill catalog](https://github.com/garrytan/gstack/blob/main/docs/skills.md) | Context-save/restore, scoped product/design/engineering reviews, QA, DX and release workflows. Review upstream host setup, hooks and write/deploy permissions; no auto-ship. |
+| ECC | [Public agents](https://github.com/affaan-m/ECC/tree/main/agents) · [skills](https://github.com/affaan-m/ECC/tree/main/skills) · [rules](https://github.com/affaan-m/ECC/tree/main/rules) · [hooks](https://github.com/affaan-m/ECC/tree/main/hooks) | Selective skills, context-aware workflows and harnesses. Follow the reviewed host adapter; avoid indiscriminate hook activation. |
+
+**With Roundtable itself:** use a focused roster or explicit roles and a participant cap, limit challenge rounds, and avoid repeated model calls for local planning/rendering. Track actual reported input/output, unknown usage, and the task outcome. A compact report is not a measured API token reduction. Compare on the same synthetic task and host/model/settings, verify equivalent correctness, and keep raw evidence available.
+
 ## 2. All 222 public native role IDs
 
-Each definition is reviewed in its own public TOML file. Listed IDs are exact; these are role definitions, not 222 background processes or a proof of actual host discovery. Use relevant specialists and budget limits.
+Each definition is available in its own public TOML file. Listed IDs are exact; these are role definitions, not 222 background processes or a proof of actual host discovery. Use relevant specialists and budget limits.
 - [`roundtable_accessibility_reviewer`](../roles/roundtable_accessibility_reviewer.toml)
 - [`roundtable_accessibility_tester`](../roles/roundtable_accessibility_tester.toml)
 - [`roundtable_accessible_plain_language_reviewer`](../roles/roundtable_accessible_plain_language_reviewer.toml)
@@ -319,8 +334,16 @@ This installs the CLI tools only; it does not authorize scanning or run a check 
 | SQLFluff | SQL lint/format | [Docs](https://docs.sqlfluff.com/) · [Homebrew](https://formulae.brew.sh/formula/sqlfluff) |
 | pgFormatter | PostgreSQL formatting | [Upstream](https://github.com/darold/pgFormatter) · [Homebrew](https://formulae.brew.sh/formula/pgformatter) |
 | tbls | Database documentation and ERD | [Upstream](https://github.com/k1LoW/tbls) · [Homebrew](https://formulae.brew.sh/formula/tbls) |
+| Git Worktree Runner (git-gtr) | Isolated Git worktrees | [Official project and installation](https://github.com/coderabbitai/git-worktree-runner) |
+| k6 | Authorized performance test scenarios | [Official docs](https://grafana.com/docs/k6/latest/) · [Homebrew](https://formulae.brew.sh/formula/k6) |
+| ShellCheck | Shell lint | [Upstream](https://github.com/koalaman/shellcheck) · [Homebrew](https://formulae.brew.sh/formula/shellcheck) |
+| uv | Python tool/environment management | [Official docs](https://docs.astral.sh/uv/) · [Homebrew](https://formulae.brew.sh/formula/uv) |
 
 Database credentials and production data are not needed for offline synthetic examples. Never execute schema changes, scan external hosts, or send source/credentials merely because a role suggests it. Check the public upstream release and pin a reviewed compatible version. Individual machine-specific version details are intentionally omitted. Vulnerability database freshness and OS support must be checked at use time.
+
+### Common public development prerequisites and supporting tools
+
+These are general developer tools, not Roundtable agents. Install only the components your host/project requires from their official sources: [Git](https://git-scm.com/), [GitHub CLI](https://cli.github.com/), [Python](https://www.python.org/), [Node.js](https://nodejs.org/), [FFmpeg](https://ffmpeg.org/), [ImageMagick](https://imagemagick.org/), [MySQL](https://dev.mysql.com/doc/), and [Redis](https://redis.io/docs/). Do not start a database or service, access its data, or alter existing version pinning merely to try an AI skill.
 
 ## 6. Other public plugins and skills (optional)
 
@@ -328,6 +351,9 @@ The public distribution metadata was matched with vendor repositories or officia
 
 | Package | Public upstream / official install guide | Notes |
 |---|---|---|
+| gstack | [garrytan/gstack](https://github.com/garrytan/gstack) · [Complete skill directory](https://github.com/garrytan/gstack/blob/main/docs/skills.md) | Product/CEO, engineering, design, DX, QA, release and review workflows; review hooks, browser, deployment and write permissions. |
+| Graphify | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Knowledge graph for code/docs; review indexing and keep project data private. |
+| Playwright | [Official docs](https://playwright.dev/) · [microsoft/playwright](https://github.com/microsoft/playwright) | Browser testing with synthetic fixtures; protect signed-in sessions. |
 | Superpowers | [obra/superpowers](https://github.com/obra/superpowers) | Test-first engineering, planning, independent review, verification. |
 | ECC | [affaan-m/ECC](https://github.com/affaan-m/ECC) | Agent roles, skills, hooks and harness; review per-host adapters and automation. |
 | Context Mode | [mksglu/context-mode installation](https://github.com/mksglu/context-mode/blob/main/docs/install/README.md) | Context management; hooks and MCP integration depend on host. |
@@ -360,7 +386,7 @@ The public distribution metadata was matched with vendor repositories or officia
 
 ### Public vendor marketplace packages
 
-[Anthropic knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) publishes public role/workflow packages for design, product-management, engineering, marketing, brand-voice, customer-support, enterprise-search, data, finance, human-resources, operations, productivity, sales, and cowork-plugin-management. Check the exact package in the current public marketplace before installing it. The following is the vendor's installation approach for a compatible Claude Code client (the second command is one example, not a blanket install):
+[Anthropic knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) publishes public role/workflow packages for design, product-management, engineering, marketing, brand-voice, customer-support, enterprise-search, data, finance, human-resources, operations, productivity, sales, and cowork-plugin-management. Other public marketplace packages include bio-research, legal, common-room, small-business, pdf-viewer, daloopa, blackrock-advisor-center-plugin, informatica-for-claude-platform, claude-for-financial-advisors, and intuit-quickbooks, as listed in the [official marketplace manifest](https://github.com/anthropics/knowledge-work-plugins/blob/main/.claude-plugin/marketplace.json). These are separate upstream products, not Roundtable role sets or a claim of active account connections. Check the exact package in the current public marketplace before installing it. The following is the vendor's installation approach for a compatible Claude Code client (the second command is one example, not a blanket install):
 
 ```sh
 claude plugin marketplace add anthropics/knowledge-work-plugins
@@ -378,4 +404,4 @@ For supported ChatGPT/Codex clients, browse the [official Plugins Directory quic
 5. Verify that the intended skills and roles are actually discovered by your trusted host. Run an offline fixture first; role count/planning status is not a response receipt.
 6. Run the project's own tests and release checks. No test here guarantees a secure or bug-free project, or real-world throughput.
 
-Only the public Developer Roundtable is covered here. Private custom configurations and unverified packages are intentionally out of scope. External packages remain maintained and licensed by their original publishers.
+This catalog covers the public Developer Roundtable release and separately sourced public tools. Private custom configurations and unverified packages are intentionally out of scope. External packages remain maintained and licensed by their original publishers.
