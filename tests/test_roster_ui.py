@@ -36,7 +36,7 @@ class Checks(HTMLParser):
 class RosterUiTests(unittest.TestCase):
     def test_exact_default_enabled_ids_and_csp(self):
         html=ui.render(); parser=Checks();parser.feed(html)
-        self.assertEqual(parser.roles,[(name,True) for name in roster.catalog_roles()])
+        self.assertEqual(sorted(parser.roles),sorted((name,True) for name in roster.catalog_roles()))
         self.assertEqual(len(parser.roles),198)
         self.assertEqual(parser.scripts,[{}])
         script=re.search(r"<script>(.*?)</script>",html,re.S).group(1)
@@ -127,6 +127,46 @@ process.stdout.write(JSON.stringify({actual,defaults:buildPolicy(all,defaults.ch
         self.assertEqual(got["defaults"],canonical_defaults)
         self.assertTrue(all(got["rejected"]),got["rejected"])
         self.assertEqual(got["before"],got["after"])
+
+    def test_locale_catalog_keys_and_placeholders(self):
+        self.assertEqual(set(ui.LANGUAGES),{"en","fa","ar","zh-CN","hi"})
+        for key,values in ui.MESSAGES.items():
+            with self.subTest(key=key):
+                self.assertEqual(len(values),5)
+                self.assertTrue(all(isinstance(v,str) and v.strip() for v in values))
+                placeholders=set(re.findall(r"\{([a-z]+)\}",values[0]))
+                self.assertTrue(all(set(re.findall(r"\{([a-z]+)\}",v))==placeholders for v in values))
+        page=ui.render(lang="en")
+        ids=re.findall(r'data-i18n(?:-placeholder|-aria-label)?="([^"]+)"',page)
+        self.assertTrue(set(ids)<=set(ui.MESSAGES))
+
+    def test_five_locales_rtl_and_canonical_catalog(self):
+        for lang,direction in (("en","ltr"),("fa","rtl"),("ar","rtl"),("zh-CN","ltr"),("hi","ltr")):
+            with self.subTest(lang=lang):
+                page=ui.render(lang=lang); parser=Checks();parser.feed(page)
+                self.assertIn(f'<html lang="{lang}" dir="{direction}">',page)
+                self.assertIn('id="language"',page)
+                self.assertIn('id="clear-filters"',page)
+                self.assertIn('data-team=',page)
+                self.assertEqual(sorted(parser.roles),sorted((name,True) for name in roster.catalog_roles()))
+                script=re.search(r"<script>(.*?)</script>",page,re.S).group(1)
+                self.assertIn("sha256-"+base64.b64encode(hashlib.sha256(script.encode()).digest()).decode(),page)
+                self.assertIn("connect-src 'none'",page)
+
+    @unittest.skipUnless(shutil.which("node"),"Node is optional for offline JS compatibility test")
+    def test_localized_digits_and_invalid_cap_never_expand(self):
+        names=roster.catalog_roles()
+        script=ui.JS+'''
+const all=["roundtable_a","roundtable_b","roundtable_c"];
+const values=["۲","٢","२","２","2"];
+const policies=values.map(n=>buildPolicy(all,all,n,"۱۲۰","١"));
+let invalid=0;for(const n of ["-","۲x","۲.۰","＋２","۲ ۱"]){try{buildPolicy(all,all,n,"120","1")}catch{invalid++;}}
+process.stdout.write(JSON.stringify({policies,invalid}));
+'''
+        result=subprocess.run(["node","-"],input=script,capture_output=True,text=True,check=True)
+        actual=json.loads(result.stdout)
+        self.assertTrue(all(p["max_participants"]==2 and p["max_opinion_words"]==120 and p["challenge_rounds"]==1 for p in actual["policies"]))
+        self.assertEqual(actual["invalid"],5)
 
     def test_private_new_output(self):
         with tempfile.TemporaryDirectory() as d:

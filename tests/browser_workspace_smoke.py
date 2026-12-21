@@ -140,6 +140,32 @@ ASSERTIONS = r"""
         assert((id("prompt").value || id("prompt").textContent).includes("$roundtable"),"native handoff prompt");
         id("copy-prompt").focus();
         assert(document.activeElement===id("copy-prompt"),"copy prompt keyboard-focusable");
+        id("restore").click();
+        const group=document.querySelector("[data-team]");
+        assert(group && !group.open,"compact groups initially collapsed");
+        group.open=true;
+        group.querySelector('[data-team-action="disable"]').click();
+        assert([...group.querySelectorAll(".seat input")].every(c=>!c.checked),"team disabled");
+        group.querySelector('[data-team-action="enable"]').click();
+        assert([...group.querySelectorAll(".seat input")].every(c=>c.checked),"team restored");
+        input("search","database"); id("clear-filters").click();
+        assert(id("search").value==="" && id("filter").value==="all","clear filters");
+        for(const [lang,dir,digit] of [["en","ltr","2"],["fa","rtl","۲"],["ar","rtl","٢"],["zh-CN","ltr","２"],["hi","ltr","२"]]){
+            pick("language",lang);
+            assert(document.documentElement.lang===lang && document.documentElement.dir===dir,"locale and direction "+lang);
+            assert(id("plan-heading").textContent===t("choose"),"localized static label "+lang);
+            input("cap",digit);
+            assert(policy().max_participants===2,"normalized localized number "+lang);
+            input("cap",digit+"x");
+            assert(id("download").disabled && id("copy-prompt").disabled && id("preview").value==="","invalid cap never expands "+lang);
+            input("cap",digit);
+            assert(id("summary-enabled").textContent===t("enabled_count",{enabled:198,total:198}),"localized dynamic state "+lang);
+            input("decision-topic","Synthetic test");
+            input("policy-path","/private/fixture.json");
+            assert(id("prompt").value.includes("Synthetic test")&&id("prompt").value.includes("/private/fixture.json"),"local handoff preview "+lang);
+            assert(document.documentElement.scrollWidth<=window.innerWidth+1,"localized layout overflow "+lang);
+        }
+        pick("language","en");
         // Pure JS exhaustive edge cases also run in the unit suite.
         // No API calls, links, persistent policy storage, or external assets are used.
         const resources=performance.getEntriesByType("resource").filter(x=>/^https?:/.test(x.name));

@@ -4,12 +4,15 @@ import argparse
 import base64
 import hashlib
 import html
+import json
 import os
 from pathlib import Path
 import re
 import sys
 
 CATALOG = Path(__file__).resolve().parents[1] / "references" / "roles.md"
+LANGUAGES = ("en","fa","ar","zh-CN","hi")
+MESSAGES = json.loads(Path(__file__).with_name("roster-locales.json").read_text(encoding="utf-8"))
 ROLE_PATTERN = re.compile(r"^\| `(roundtable_[a-z0-9_]+)` \| (.*?) \|\s*$", re.MULTILINE)
 
 CSS = """
@@ -68,25 +71,53 @@ textarea{min-height:8rem;font-family:ui-monospace,monospace;font-size:.85rem}
 .summary-actions button{flex:1 1 12rem}main{padding:1rem}.nav a{flex:1;text-align:center}.preset-row button{width:100%}}
 @media(prefers-color-scheme:dark){:root{--bg:#121c2a;--paper:#202d40;--text:#ebf1fa;
 --muted:#c0ccdc;--edge:#46566c;--green:#8ce4c5;--blue:#a5c9ff;--amber:#ffd0a1}}
+/* compact, coherent workspace; no remote assets */
+main{max-width:1400px;padding:1.5rem clamp(1rem,3vw,2.5rem)}
+header{padding-bottom:.65rem;margin-bottom:.9rem}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.language{display:flex;gap:.5rem;align-items:center;white-space:nowrap}.language select{width:auto}
+h1{font-size:clamp(1.7rem,3vw,2.35rem);letter-spacing:normal;margin:.25rem 0}.workspace-intro{max-width:92ch}
+.nav{padding:.3rem 0;margin:0}.notice{padding:.4rem .75rem}.notice summary{padding:.2rem 0}
+section{margin:.9rem 0}.grid.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:.6rem 0}
+.stat{padding:.55rem .75rem;line-height:1.25;font-size:.82rem;overflow-wrap:anywhere}
+.stat strong{font-size:1.5rem;margin-bottom:.15rem}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,350px);gap:1rem;align-items:start}
+.roster-main,.rail{min-width:0}.rail{display:grid;gap:.75rem}.rail .budgets{grid-template-columns:1fr;margin:.5rem 0}
+.team{border:1px solid var(--edge);border-radius:12px;background:var(--paper);margin-top:.5rem;padding:.55rem .8rem}
+.team>summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;color:var(--text)}
+.team>summary::before{content:"＋";font-weight:700;color:var(--blue)}.team[open]>summary::before{content:"−"}
+.team-count{color:var(--muted);font-size:.8rem;font-weight:500}
+.role-search{display:block;unicode-bidi:isolate}.role-search code{direction:ltr;overflow-wrap:anywhere}
+.seats{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.4rem;margin:.65rem 0}
+.panel{margin-block-end:.65rem;padding:.85rem}.rail .panel{margin:0}
+input[type=text]{width:100%;padding:.68rem;border:1px solid var(--edge);border-radius:8px;color:var(--text);background:var(--paper);font:inherit;min-width:0}
+[dir=rtl] .eyebrow,[dir=rtl] .stage-label{letter-spacing:normal;text-transform:none}
+#summary{top:.25rem;box-shadow:none}.summary-actions{flex-wrap:wrap}.summary-actions button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1000px){.workspace{grid-template-columns:1fr}.rail{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}#summary{position:static}html{scroll-padding-block-start:1rem}}
+@media(max-width:520px){.grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top{gap:.35rem}.language{width:100%}.nav a{padding:.35rem}.summary-actions{width:100%}.summary-text{flex:1 1 auto}.controls button{flex:1 1 auto}.team summary{font-size:.9rem}}
 """
 
 # The pure policy builder can be tested independently with a JS runtime. The
 # UI remains local to the loaded page and never transmits or persists choices.
-JS = r"""
+JS = "const MESSAGES="+json.dumps(MESSAGES,ensure_ascii=True).replace("<",r"\u003c")+";\n"+"const LANGUAGES="+json.dumps(LANGUAGES)+";\n"+r"""
 "use strict";
+let LANG="en";
+function t(key,args={}) { return MESSAGES[key][LANGUAGES.indexOf(LANG)].replace(/\{([a-z]+)\}/g,(_,k)=>String(args[k]??"")); }
+function normalizedDigits(value){return String(value).replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\uff10-\uff19]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=0xff10?0xff10:c.charCodeAt(0)>=0x966?0x966:c.charCodeAt(0)>=0x6f0?0x6f0:0x660)));}
 function buildPolicy(all, checked, cap, words, rounds) {
   function intValue(raw, low, high, name) {
-    if (!/^[0-9]+$/.test(String(raw))) throw new Error(name + " must be a whole number.");
+    raw=normalizedDigits(raw);
+    if (!/^[0-9]+$/.test(raw)) throw new Error(t("err_number",{name:t(name)}));
     const value = Number(raw);
     if (!Number.isSafeInteger(value) || value < low || value > high)
-      throw new Error(name + " must be between " + low + " and " + high + ".");
+      throw new Error(t("err_range",{name:t(name),low,high}));
     return value;
   }
   const enabled = new Set(checked);
   const policy = {mode:"all", disable: all.filter(id => !enabled.has(id)),
-    max_opinion_words: intValue(words,25,1000,"Word budget"),
-    challenge_rounds: intValue(rounds,0,2,"Challenge rounds")};
-  if (String(cap).trim() !== "") policy.max_participants = intValue(cap,0,all.length,"Participant cap");
+    max_opinion_words: intValue(words,25,1000,"words"),
+    challenge_rounds: intValue(rounds,0,2,"rounds")};
+  if (String(cap).trim() !== "") policy.max_participants = intValue(cap,0,all.length,"cap");
   return policy;
 }
 
@@ -109,9 +140,9 @@ const TEAM_PRESETS = Object.freeze({
 });
 function presetRoles(all, preset) {
   if (preset === "all") return all.slice();
-  if (!Object.hasOwn(TEAM_PRESETS,preset)) throw new Error("Unknown team preset.");
+  if (!Object.hasOwn(TEAM_PRESETS,preset)) throw new Error(t("err_preset"));
   const members=TEAM_PRESETS[preset];
-  if (!members.every(id=>all.includes(id))) throw new Error("This team preset is unavailable in this catalog.");
+  if (!members.every(id=>all.includes(id))) throw new Error(t("err_unavailable"));
   return all.filter(id=>members.includes(id));
 }
 
@@ -119,11 +150,11 @@ function presetRoles(all, preset) {
 // features rather than silently changing selections, ranking or availability.
 function parseImportedPolicy(all, raw) {
   if (typeof raw !== "string" || new TextEncoder().encode(raw).length > 65536)
-    throw new Error("Policy must be at most 64 KiB.");
+    throw new Error(t("err_size"));
   let value;
-  try { value=JSON.parse(raw); } catch { throw new Error("Policy is not valid JSON."); }
+  try { value=JSON.parse(raw); } catch { throw new Error(t("err_json")); }
   if (value===null || Array.isArray(value) || typeof value!=="object")
-    throw new Error("Policy must be a JSON object.");
+    throw new Error(t("err_object"));
   // JSON.parse validates syntax, but accepts duplicate keys and normalizes 2.0.
   // Scan lexemes outside strings to match the Python planner's duplicate-key
   // and integer-type checks. Nested shapes are rejected below.
@@ -133,24 +164,24 @@ function parseImportedPolicy(all, raw) {
     const token=tokens[i];
     if (token.startsWith('"') && tokens[i+1]===":") {
       const key=JSON.parse(token);
-      if (keys.has(key)) throw new Error("Policy contains a duplicate JSON key.");
+      if (keys.has(key)) throw new Error(t("err_duplicate"));
       keys.add(key);
     }
     if (/^-?\d/.test(token) && /[.eE]/.test(token))
-      throw new Error("Policy budgets must be integers, not decimals or exponents.");
+      throw new Error(t("err_integer"));
   }
   const supported=new Set(["mode","disable","max_participants","max_opinion_words","challenge_rounds"]);
   if (Object.keys(value).some(key=>!supported.has(key)) || (Object.hasOwn(value,"mode") && value.mode!=="all"))
-    throw new Error("This editor imports all-mode policies with disable lists and numeric budgets only. Use the CLI for manual, smart, explicit availability or enable lists.");
+    throw new Error(t("err_mode"));
   const disabled=Object.hasOwn(value,"disable") ? value.disable : [];
   if (!Array.isArray(disabled) || disabled.length>all.length ||
       disabled.some(id=>typeof id!=="string" || !all.includes(id)) || new Set(disabled).size!==disabled.length)
-    throw new Error("Policy contains invalid or duplicate role IDs.");
+    throw new Error(t("err_ids"));
   function integer(key, fallback, low, high) {
     if (!Object.hasOwn(value,key)) return fallback;
     const result=value[key];
     if (!Number.isSafeInteger(result) || result<low || result>high)
-      throw new Error("Policy budget is outside the supported whole-number range.");
+      throw new Error(t("err_budget"));
     return String(result);
   }
   const excluded=new Set(disabled);
@@ -161,125 +192,122 @@ function parseImportedPolicy(all, raw) {
 }
 
 function startUI() {
-  const byId = id => document.getElementById(id);
-  const seats = Array.from(document.querySelectorAll(".seat"));
-  const checks = seats.map(seat => seat.querySelector("input"));
-  const all = checks.map(input => input.value);
-  const preset=byId("preset"), fileInput=byId("policy-file");
-  const importButton=byId("import-policy");
-  const search = byId("search"), filter = byId("filter"), cap = byId("cap"),
-    words = byId("words"), rounds = byId("rounds");
-  let current = null;
-  function refresh() {
-    const query = search.value.toLowerCase().trim();
-    let visible = 0;
-    for (let i=0;i<seats.length;i++) {
-      seats[i].querySelector(".state").textContent = checks[i].checked ? "Enabled" : "Disabled";
-      const match = (!query || seats[i].textContent.toLowerCase().includes(query)) &&
-        (filter.value === "all" || (filter.value === "enabled") === checks[i].checked);
-      seats[i].hidden = !match;
-      if (match) visible++;
+  const byId=id=>document.getElementById(id);
+  const seats=Array.from(document.querySelectorAll(".seat")).sort((a,b)=>Number(a.dataset.order)-Number(b.dataset.order));
+  const checks=seats.map(seat=>seat.querySelector("input"));
+  const all=checks.map(input=>input.value);
+  const groups=Array.from(document.querySelectorAll("[data-team]"));
+  const search=byId("search"),filter=byId("filter"),cap=byId("cap"),words=byId("words"),rounds=byId("rounds");
+  const preset=byId("preset"),fileInput=byId("policy-file"),importButton=byId("import-policy");
+  let current=null;
+  function applyLanguage(language, initial=false) {
+    LANG=LANGUAGES.includes(language)?language:"en";
+    document.documentElement.lang=LANG;document.documentElement.dir=["fa","ar"].includes(LANG)?"rtl":"ltr";
+    document.title=t("brand");
+    document.querySelectorAll("[data-i18n]").forEach(el=>{
+      const args=el.dataset.i18n==="intro"?{total:all.length}:{};
+      el.textContent=t(el.dataset.i18n,args);
+    });
+    for(const attr of ["placeholder","aria-label"]) document.querySelectorAll("[data-i18n-"+attr+"]").forEach(el=>el.setAttribute(attr,t(el.getAttribute("data-i18n-"+attr))));
+    byId("action-message").textContent=t(initial?"no_action":"current_review");
+    byId("copy-status").textContent=t("nothing_sent");
+    refresh();
+  }
+  function refreshPrompt() {
+    const path=byId("policy-path").value.trim()||"/private/path/roundtable-roster.json";
+    const topic=byId("decision-topic").value.trim()||t("placeholder_topic");
+    byId("prompt").value=t("prompt_template",{path,topic});
+  }
+  function refresh(){
+    const query=search.value.toLowerCase().trim();
+    let visible=0;
+    for(let i=0;i<seats.length;i++){
+      seats[i].querySelector(".state").textContent=t(checks[i].checked?"enabled":"disabled");
+      const match=(!query||seats[i].querySelector(".role-search").textContent.toLowerCase().includes(query))&&
+        (filter.value==="all"||(filter.value==="enabled")===checks[i].checked);
+      seats[i].hidden=!match;if(match)visible++;
     }
-    const selected = checks.filter(input=>input.checked).map(input=>input.value);
-    byId("enabled").textContent = selected.length;
-    byId("disabled").textContent = all.length - selected.length;
-    byId("visible").textContent = visible + " roles shown";
+    for(const group of groups){
+      const teamSeats=Array.from(group.querySelectorAll(".seat"));
+      const count=teamSeats.filter(seat=>!seat.hidden).length;
+      group.hidden=count===0;
+      group.querySelector(".team-count").textContent=t("group_count",{enabled:teamSeats.filter(seat=>seat.querySelector("input").checked).length,total:teamSeats.length,visible:count});
+      if(query||filter.value!=="all")group.open=count>0;
+    }
+    const selected=checks.filter(input=>input.checked).map(input=>input.value);
+    byId("enabled").textContent=selected.length;byId("disabled").textContent=all.length-selected.length;
+    byId("visible").textContent=t("visible",{count:visible});
     byId("empty").hidden=visible!==0;
-    byId("enable-visible").disabled=visible===0;
-    byId("disable-visible").disabled=visible===0;
-    byId("summary-enabled").textContent=selected.length+" of "+all.length+" roles enabled";
-    try {
-      current = buildPolicy(all, selected, cap.value, words.value, rounds.value);
-      const planned = Math.min(selected.length, current.max_participants ?? all.length);
-      byId("planned").textContent = planned;
-      byId("calls").textContent = planned * (1+current.challenge_rounds);
-      byId("preview").value = JSON.stringify(current,null,2);
-      byId("message").textContent = "";
-      byId("download").disabled = false;
-      byId("download-in-preview").disabled = false;
-      byId("summary-plan").textContent=planned+" initial invitations · up to "+
-        (planned*(1+current.challenge_rounds))+" specialist calls (planning only)";
-    } catch (error) {
-      current=null;
-      byId("planned").textContent = "—";
-      byId("calls").textContent = "—";
-      byId("preview").value = "";
-      byId("message").textContent = error.message;
-      byId("download").disabled = true;
-      byId("download-in-preview").disabled = true;
-      byId("summary-plan").textContent="Invalid budget: review the error beneath the budget fields before exporting.";
+    byId("enable-visible").disabled=visible===0;byId("disable-visible").disabled=visible===0;
+    byId("summary-enabled").textContent=t("enabled_count",{enabled:selected.length,total:all.length});
+    try{
+      current=buildPolicy(all,selected,cap.value,words.value,rounds.value);
+      const planned=Math.min(selected.length,current.max_participants??all.length), calls=planned*(1+current.challenge_rounds);
+      byId("planned").textContent=planned;byId("calls").textContent=calls;
+      byId("preview").value=JSON.stringify(current,null,2);byId("message").textContent="";
+      byId("download").disabled=false;byId("download-in-preview").disabled=false;byId("copy-prompt").disabled=false;
+      byId("summary-plan").textContent=t("plan_count",{planned,calls});
+    }catch(error){
+      current=null;byId("planned").textContent="—";byId("calls").textContent="—";byId("preview").value="";
+      byId("message").textContent=error.message;byId("download").disabled=true;byId("download-in-preview").disabled=true;
+      byId("copy-prompt").disabled=true;byId("summary-plan").textContent=t("invalid_budget");
     }
+    refreshPrompt();
   }
-  for (const input of checks) input.addEventListener("change",refresh);
-  for (const item of [search,cap,words]) item.addEventListener("input",refresh);
-  for (const item of [filter,rounds]) item.addEventListener("change",refresh);
-  function toggleVisible(checked) {
-    for(let i=0;i<seats.length;i++) if(!seats[i].hidden) checks[i].checked=checked;
-    refresh();
-  }
-  function replaceSelected(ids) {
-    const selected=new Set(ids);
-    checks.forEach(input=>{input.checked=selected.has(input.value);});
-    search.value=""; filter.value="all";
-    refresh();
-  }
-  function actionMessage(text) { byId("action-message").textContent=text; }
+  function toggleVisible(checked){for(let i=0;i<seats.length;i++)if(!seats[i].hidden)checks[i].checked=checked;refresh();}
+  function replaceSelected(ids){const selected=new Set(ids);checks.forEach(input=>{input.checked=selected.has(input.value);});search.value="";filter.value="all";refresh();}
+  function actionMessage(text){byId("action-message").textContent=text;}
+  for(const input of checks)input.addEventListener("change",refresh);
+  for(const item of [search,cap,words])item.addEventListener("input",refresh);
+  for(const item of [filter,rounds])item.addEventListener("change",refresh);
+  byId("language").addEventListener("change",e=>applyLanguage(e.target.value));
+  for(const input of [byId("decision-topic"),byId("policy-path")])input.addEventListener("input",refreshPrompt);
+  for(const group of groups)for(const btn of group.querySelectorAll("[data-team-action]"))btn.addEventListener("click",()=>{
+    group.querySelectorAll(".seat input").forEach(input=>{input.checked=btn.dataset.teamAction==="enable";});refresh();
+  });
   byId("apply-preset").addEventListener("click",()=>{
-    try {
-      const ids=presetRoles(all,preset.value);
-      if (!window.confirm("Replace role selections with "+ids.length+" preset roles? Numeric budgets stay unchanged.")) return;
-      replaceSelected(ids);
-      actionMessage("Preset applied. Review role choices before exporting.");
-    } catch (error) { actionMessage(error.message); }
+    try{const ids=presetRoles(all,preset.value);if(!window.confirm(t("confirm_preset",{count:ids.length})))return;
+      replaceSelected(ids);actionMessage(t("preset_done"));
+    }catch(error){actionMessage(error.message);}
   });
   importButton.addEventListener("click",async()=>{
-    const file=fileInput.files && fileInput.files[0];
-    if (!file) { actionMessage("Choose a JSON file first. Current policy unchanged.");return; }
-    if (file.size>65536) { actionMessage("Policy must be at most 64 KiB. Current policy unchanged.");return; }
+    const file=fileInput.files&&fileInput.files[0];
+    if(!file){actionMessage(t("choose_file"));return;}
+    if(file.size>65536){actionMessage(t("err_size")+" "+t("unchanged"));return;}
     importButton.disabled=true;
-    try {
-      const raw=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    try{
+      let raw;try{raw=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());}catch{throw new Error(t("err_json"));}
       const candidate=parseImportedPolicy(all,raw);
-      if (!window.confirm("Replace current choices and budgets with the validated imported policy?")) return;
-      // Validation is complete before any control is changed.
-      cap.value=candidate.cap; words.value=candidate.words; rounds.value=candidate.rounds;
-      replaceSelected(candidate.checked);
-      preset.value="all";
-      actionMessage("Policy imported. Review the selection and budget. Nothing was executed or saved.");
-    } catch (error) { actionMessage("Import refused. "+(error instanceof Error ? error.message : "Invalid policy.")+" Current policy unchanged."); }
-    finally { importButton.disabled=false; }
+      if(!window.confirm(t("confirm_import")))return;
+      cap.value=candidate.cap;words.value=candidate.words;rounds.value=candidate.rounds;replaceSelected(candidate.checked);
+      preset.value="all";actionMessage(t("import_done"));
+    }catch(error){actionMessage(t("import_refused")+" "+(error instanceof Error?error.message:t("err_json"))+" "+t("unchanged"));}
+    finally{importButton.disabled=false;}
   });
   byId("copy-prompt").addEventListener("click",async()=>{
-    const prompt=byId("prompt");
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard unavailable.");
-      await navigator.clipboard.writeText(prompt.value);
-      byId("copy-status").textContent="Prompt copied. Replace the placeholders before pasting into a trusted Codex session.";
-    } catch {
-      prompt.focus();prompt.select();
-      byId("copy-status").textContent="Prompt selected. Use your keyboard's Copy command.";
-    }
+    if(!current)return;const prompt=byId("prompt");
+    try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error();await navigator.clipboard.writeText(prompt.value);
+      byId("copy-status").textContent=t("copied");
+    }catch{prompt.focus();prompt.select();byId("copy-status").textContent=t("copy_fallback");}
   });
   byId("select-all").addEventListener("click",()=>{checks.forEach(input=>{input.checked=true;});refresh();});
   byId("enable-visible").addEventListener("click",()=>toggleVisible(true));
   byId("disable-visible").addEventListener("click",()=>toggleVisible(false));
+  byId("clear-filters").addEventListener("click",()=>{search.value="";filter.value="all";groups.forEach(g=>{g.open=false;});refresh();});
   byId("restore").addEventListener("click",()=>{
-    checks.forEach(input=>{input.checked=true;});
-    search.value="";filter.value="all";cap.value="";words.value="120";rounds.value="1";preset.value="all";refresh();
+    checks.forEach(input=>{input.checked=true;});search.value="";filter.value="all";cap.value="";words.value="120";rounds.value="1";preset.value="all";
+    groups.forEach(g=>{g.open=false;});refresh();
   });
   function downloadPolicy(){
-    if(!current)return;
-    const blob=new Blob([JSON.stringify(current,null,2)+"\n"],{type:"application/json"});
-    const url=URL.createObjectURL(blob), a=document.createElement("a");
-    a.href=url; a.download="roundtable-roster.json";
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    if(!current)return;const blob=new Blob([JSON.stringify(current,null,2)+"\n"],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="roundtable-roster.json";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
   byId("download").addEventListener("click",downloadPolicy);
   byId("download-in-preview").addEventListener("click",downloadPolicy);
-  refresh();
+  applyLanguage(document.documentElement.lang,true);
 }
-if (typeof document !== "undefined") startUI();
+if(typeof document!=="undefined")startUI();
 """.strip()
 
 
@@ -290,77 +318,98 @@ def catalog():
     return rows
 
 
-def render(rows=None):
+def team(name):
+    """Presentation groups only; policy order always follows catalog indices."""
+    if any(k in name for k in ("security","privacy","cryptography","identity_access","secrets","vulnerability","devsecops","compliance")):return "security"
+    if any(k in name for k in ("tester","qa_","test_build","regression","uat","test_")):return "quality"
+    if any(k in name for k in ("database","postgres","mysql","sqlserver","oracle","mongodb","redis","data_","storage","cache","queue","sre","reliability","observability","cloud","network","kubernetes","infrastructure","load","performance","incident","stream","disaster","edge_delivery")):return "data"
+    if any(k in name for k in ("product","ux_","ui_","design","accessibility","usability","user_","interaction","localization","information_architect")):return "product"
+    if any(k in name for k in ("marketing","marketer","market_","brand","seo","content","linkedin","sales","pricing","customer_success","competitor","channel","communications","editorial")):return "marketing"
+    if any(k in name for k in ("delivery","release","scrum","pmo","agile","operations","people","documentation","technical_writer","check_run","finops")):return "delivery"
+    if any(k in name for k in ("senior_","architect","developer","backend","frontend","engineer","api_","code_","integration","language_generalist","cto","ml_","llm_","rag_")):return "engineering"
+    return "other"
+
+
+def render(rows=None, lang="en"):
     rows=catalog() if rows is None else list(rows)
-    if not rows or len(rows)!=len({name for name,_ in rows}):
-        raise ValueError("Invalid bundled catalog")
+    if lang not in LANGUAGES or not rows or len(rows)!=len({name for name,_ in rows}):
+        raise ValueError("Invalid bundled catalog or locale")
+    if any(not re.fullmatch(r"roundtable_[a-z0-9_]+",name) for name,_ in rows):
+        raise ValueError("Invalid bundled role")
+    def tr(key,**kwargs):
+        value=MESSAGES[key][LANGUAGES.index(lang)]
+        for k,v in kwargs.items():value=value.replace("{"+k+"}",str(v))
+        return html.escape(value,quote=True)
+    def i(key,**kwargs):return '<span data-i18n="'+key+'">'+tr(key,**kwargs)+'</span>'
+    def a(attr,key):return ' '+attr+'="'+tr(key)+'" data-i18n-'+attr+'="'+key+'"'
+    def opt(value,key):return '<option value="'+value+'" data-i18n="'+key+'">'+tr(key)+'</option>'
+    def button(id,key,extra=""):return '<button type="button" id="'+id+'" '+extra+'>'+i(key)+'</button>'
+    total=len(rows)
     digest=base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode()
     csp="default-src 'none'; script-src 'sha256-"+digest+"'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
-    parts=['<!doctype html><html lang="en"><head><meta charset="utf-8">',
+    direction="rtl" if lang in ("fa","ar") else "ltr"
+    parts=['<!doctype html><html lang="'+lang+'" dir="'+direction+'"><head><meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
            '<meta http-equiv="Content-Security-Policy" content="'+csp+'">',
-           '<title>Agent Roundtable · Local workspace</title><style>'+CSS+'</style></head><body><a class="skip" href="#plan">Skip to planning</a><main>',
-           '<header><p class="eyebrow">Agent Roundtable / Local workspace</p><h1>Your decision workspace</h1>',
-           '<p class="workspace-intro">Plan who should review your decision, hand off the policy to a trusted Codex session, and review actual recorded evidence. All '+str(len(rows))+' bundled roles start enabled.</p>',
-           '<nav class="nav" aria-label="Workspace stages"><a href="#plan">1. Plan</a><a href="#run">2. Run in Codex</a><a href="#review">3. Review</a></nav>',
-           '<div class="notice"><strong>Local planning only</strong><p>No model or network calls, telemetry, credentials, or automatic saves. This page cannot start a meeting. Native Codex account/runtime limits still apply; the optional provider API panel may incur charges.</p></div></header>',
-           '<noscript><p class="notice">Local JavaScript is needed for interactive editing and export. The bundled role list is still visible.</p></noscript>',
-           '<section id="plan" aria-labelledby="plan-heading"><p class="stage-label">Step 1 / Plan</p><h2 id="plan-heading">Choose roles and limits</h2>',
-           '<div id="summary" aria-label="Planning summary"><div class="summary-text" aria-live="polite"><p><strong id="summary-enabled">'+str(len(rows))+' of '+str(len(rows))+' roles enabled</strong></p><p id="summary-plan">'+str(len(rows))+' initial invitations · up to '+str(len(rows)*2)+' specialist calls (planning only)</p></div>',
-           '<div class="summary-actions"><a href="#policy-preview">Review JSON</a><button class="primary" type="button" id="download" disabled>Download policy JSON</button></div></div>',
-           '<div class="grid" aria-label="Detailed participation plan">',
-           '<div class="stat"><strong id="enabled">'+str(len(rows))+'</strong>Enabled</div>',
-           '<div class="stat"><strong id="disabled">0</strong>Disabled</div>',
-           '<div class="stat"><strong id="planned">'+str(len(rows))+'</strong>Maximum planned initial invitations</div>',
-           '<div class="stat"><strong id="calls">'+str(len(rows)*2)+'</strong>Maximum specialist calls across rounds</div></div>',
-           '<div class="panel"><div class="budgets">',
-           '<label class="field" for="cap">Participant cap (optional)<input id="cap" aria-describedby="message" type="number" min="0" max="'+str(len(rows))+'" step="1" placeholder="All enabled"></label>',
-           '<label class="field" for="words">Maximum opinion words<input id="words" aria-describedby="message" type="number" min="25" max="1000" step="1" value="120" required></label>',
-           '<label class="field" for="rounds">Maximum challenge rounds<select id="rounds" aria-describedby="message"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></label></div>',
-           '<p class="muted">Planner ceilings only; host availability, relevance and authorization must still be checked. Word guidance is not a token estimate or spending limit. The cap follows bundled catalog order, not relevance ranking.</p><p class="error" id="message" role="status" aria-live="polite"></p></div>',
-           '<div class="section-heading"><h3>Team presets &amp; policy import</h3><div class="panel">',
-           '<p>Each team preset is a small, fixed selection of bundled roles. Applying one replaces the role selection only; your numeric limits stay unchanged. Review and edit recommendations as needed.</p>',
-           '<div class="preset-row"><label class="field" for="preset">Preset to apply<select id="preset"><option value="all">All bundled roles (default)</option><option value="product">Product &amp; UX (8 roles)</option><option value="engineering">Engineering (8 roles)</option><option value="security">Security &amp; privacy (7 roles)</option><option value="quality">Quality &amp; release (7 roles)</option><option value="database">Database &amp; performance (8 roles)</option></select></label><button type="button" id="apply-preset">Apply preset</button></div>',
-           '<details><summary>Import an existing policy JSON</summary><p class="muted">Only all-mode policies with disable lists and numeric budgets are supported here. Manual/smart mode, availability and enable lists require the CLI. Imported settings replace your selection and budget only after validation and confirmation; omitted values use planner defaults.</p>',
-           '<label class="field" for="policy-file">Choose a local policy file<input id="policy-file" type="file" accept=".json,application/json" aria-describedby="import-help"></label><p class="muted" id="import-help">Maximum 64 KiB · no upload or storage</p>',
-           '<button type="button" id="import-policy">Validate and import policy</button></details><p id="action-message" role="status" aria-live="polite">No preset or import applied.</p></div></div>',
-           '<div class="section-heading"><h3>Manage roles</h3><div class="panel"><div class="budgets">',
-           '<label for="search" class="field">Search names or remits<input type="search" id="search" placeholder="e.g. database, security, Flutter"></label>',
-           '<label for="filter" class="field">Show roles<select id="filter"><option value="all">All roles</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></label></div>',
-           '<div class="controls"><button type="button" id="select-all">Enable all roles</button><button type="button" id="enable-visible">Enable visible</button><button type="button" id="disable-visible">Disable visible</button><button type="button" id="restore">Restore defaults</button></div>',
-           '<p id="visible" class="muted" aria-live="polite">'+str(len(rows))+' roles shown</p></div><p id="empty" class="empty" hidden>No matching roles. Clear the search or change the filter.</p><details open><summary>Show or hide individual role choices</summary><ul class="seats" aria-label="Bundled role choices">']
-    for name,scope in rows:
-        if not re.fullmatch(r"roundtable_[a-z0-9_]+",name):
-            raise ValueError("Invalid bundled role")
-        role=html.escape(name,quote=True);desc=html.escape(scope,quote=True)
-        title=html.escape(name.removeprefix("roundtable_").replace("_"," ").title(),quote=True)
-        parts.append('<li class="seat"><label><input type="checkbox" value="'+role+'" checked><span><span class="seat-title" dir="auto">'+title+'</span><code>'+role+'</code><small dir="auto">'+desc+'</small><small class="state">Enabled</small></span></label></li>')
-    parts.extend(['</ul></details></div><div class="section-heading" id="policy-preview"><h3>Review the exported policy</h3><div class="panel">',
-                  '<p>Check the JSON and use the summary button above to download it. Move the file to a private path before handing it to Codex.</p>',
-                  '<label class="field" for="preview">Policy preview<textarea id="preview" readonly rows="8" dir="ltr"></textarea></label>',
-                  '<button class="primary" type="button" id="download-in-preview" disabled>Download policy JSON</button>',
-                  '<p class="muted">Downloading a policy does not execute it, create agents, or grant access.</p></div></div></section>',
-                  '<section id="run" aria-labelledby="run-heading"><p class="stage-label">Step 2 / Run</p><h2 id="run-heading">Hand off to your trusted session</h2>',
-                  '<div class="panel handoff"><h3>Native Codex workflow</h3><p>First download and review your policy. Open a trusted project in Codex, then paste the prompt below. Replace the placeholders with your topic and the actual private path to the reviewed JSON.</p>',
-                  '<label class="field" for="prompt">Copy-ready instruction<textarea id="prompt" readonly rows="5" dir="auto">$roundtable — use my reviewed roster policy at /private/path/roundtable-roster.json and evaluate this decision: [your topic]. Verify role availability, preview invitations and budgets, and ask before dispatch. Use read-only review; no implementation or external requests without separate approval.</textarea></label>',
-                  '<div class="controls"><button type="button" id="copy-prompt">Copy Codex prompt</button></div><p id="copy-status" role="status" aria-live="polite" class="muted">Nothing has been sent to Codex.</p></div>',
-                  '<div class="panel" style="margin-block-start:1rem"><h3>Optional provider API panel</h3><p>For explicit provider-backed discussions, the separate local desktop panel requires Python with Tk and your supported provider model IDs. It uses temporary key slots, exact sharing and cost previews, and separate approvals. Provider charges may apply. This browser workspace never reads keys or opens the panel.</p>',
-                  '<pre id="api-command" class="code-block" dir="ltr">python3 plugins/agent-roundtable/skills/multi-model-council/scripts/panel-ui.py</pre><p class="muted">Run commands manually from the reviewed toolkit checkout.</p></div></section>',
-                  '<section id="review" aria-labelledby="review-heading"><p class="stage-label">Step 3 / Review</p><h2 id="review-heading">Review actual recorded evidence</h2>',
-                  '<div class="panel handoff"><p>After a genuinely authorized meeting, supply a private report JSON snapshot from the host or optional local panel. The renderer opens that exact input and writes a new private HTML file. Open it locally; it is not a live dashboard.</p>',
-                  '<pre id="report-command" class="code-block" dir="ltr">python3 plugins/agent-roundtable/skills/roundtable/scripts/render-report.py --input /private/path/report.json --output /private/path/report.html</pre>',
-                  '<p>Replace both paths; the output must be a new file outside shared repositories. Examine observed coverage, missing responses, token counts when available, distinct opinions, and moderator conclusions.</p><p class="muted">Enabled does not mean selected or responded. No reported token count means unknown, not zero. Records are evidence, not execution permission.</p></div></section>',
-                  '<footer class="muted">Offline workspace · bundled role IDs · no external assets, storage, requests or model calls.</footer>',
-                  '<script>'+JS+'</script></main></body></html>'])
+           '<title>'+tr("brand")+'</title><style>'+CSS+'</style></head><body><a class="skip" href="#plan">'+i("skip")+'</a><main>',
+           '<header><div class="top"><p class="eyebrow">'+i("brand")+'</p><label class="language" for="language">'+i("language")+' <select id="language">']
+    for value,label in zip(LANGUAGES,("English","فارسی","العربية","简体中文","हिन्दी")):
+        parts.append('<option value="'+value+'"'+(' selected' if value==lang else '')+' lang="'+value+'">'+label+'</option>')
+    parts.extend(['</select></label></div><h1>'+i("title")+'</h1><p class="workspace-intro">'+i("intro",total=total)+'</p>',
+        '<nav class="nav"'+a("aria-label","nav")+'><a href="#plan">'+i("plan")+'</a><a href="#run">'+i("run")+'</a><a href="#review">'+i("review")+'</a></nav>',
+        '<details class="notice"><summary>'+i("local")+'</summary><p>'+i("notice")+'</p></details></header>',
+        '<noscript><p class="notice">'+i("noscript")+'</p></noscript>',
+        '<section id="plan" aria-labelledby="plan-heading"><h2 id="plan-heading">'+i("choose")+'</h2>',
+        '<div id="summary"'+a("aria-label","summary")+'><div class="summary-text" aria-live="polite"><p><strong id="summary-enabled">'+tr("enabled_count",enabled=total,total=total)+'</strong></p><p id="summary-plan">'+tr("plan_count",planned=total,calls=total*2)+'</p></div>',
+        '<div class="summary-actions"><a href="#policy-preview">'+i("json")+'</a>'+button("download","download",'class="primary" disabled')+'</div></div>',
+        '<div class="grid stats"'+a("aria-label","detail")+'>',
+        '<div class="stat"><strong id="enabled">'+str(total)+'</strong>'+i("enabled")+'</div>',
+        '<div class="stat"><strong id="disabled">0</strong>'+i("disabled")+'</div>',
+        '<div class="stat"><strong id="planned">'+str(total)+'</strong>'+i("planned")+'</div>',
+        '<div class="stat"><strong id="calls">'+str(total*2)+'</strong>'+i("calls")+'</div></div>',
+        '<div class="workspace"><div class="roster-main">',
+        '<div class="panel"><h3>'+i("manage")+'</h3><p class="muted">'+i("role_help")+'</p><div class="budgets">',
+        '<label for="search" class="field">'+i("search")+'<input type="search" id="search"'+a("placeholder","search_hint")+'></label>',
+        '<label for="filter" class="field">'+i("show")+'<select id="filter">'+opt("all","all_roles")+opt("enabled","enabled")+opt("disabled","disabled")+'</select></label></div>',
+        '<div class="controls">'+button("select-all","enable_all")+button("enable-visible","enable_visible")+button("disable-visible","disable_visible")+button("clear-filters","clear")+button("restore","restore")+'</div>',
+        '<p id="visible" class="muted" aria-live="polite">'+tr("visible",count=total)+'</p><p id="empty" class="empty" hidden>'+i("empty")+'</p></div>',
+    ])
+    teams={}
+    for idx,(name,scope) in enumerate(rows):teams.setdefault(team(name),[]).append((idx,name,scope))
+    for group in ("product","engineering","security","quality","data","marketing","delivery","other"):
+        if group not in teams:continue
+        members=teams[group]
+        parts.append('<details class="team" data-team="'+group+'"><summary><span>'+i("g_"+group)+'</span><small class="team-count">'+tr("group_count",enabled=len(members),total=len(members),visible=len(members))+'</small></summary><div class="controls"><button type="button" data-team-action="enable">'+i("group_enable")+'</button><button type="button" data-team-action="disable">'+i("group_disable")+'</button></div><ul class="seats"'+a("aria-label","role_choices")+'>')
+        for idx,name,scope in members:
+            role=html.escape(name,quote=True);desc=html.escape(scope,quote=True)
+            title=html.escape(name.removeprefix("roundtable_").replace("_"," ").title(),quote=True)
+            parts.append('<li class="seat" data-order="'+str(idx)+'"><label><input type="checkbox" value="'+role+'" checked aria-labelledby="title-'+role+'" aria-describedby="desc-'+role+'"><span><span class="role-search" lang="en" dir="ltr"><span class="seat-title" id="title-'+role+'">'+title+'</span><code>'+role+'</code><small id="desc-'+role+'">'+desc+'</small></span><small class="state">'+tr("enabled")+'</small></span></label></li>')
+        parts.append('</ul></details>')
+    parts.extend(['</div><aside class="rail"><div class="panel"><h3>'+i("detail")+'</h3><div class="budgets">',
+        '<label class="field" for="cap">'+i("cap")+'<input id="cap" aria-describedby="message" type="text" inputmode="numeric" maxlength="6" dir="ltr"'+a("placeholder","all_enabled")+'></label>',
+        '<label class="field" for="words">'+i("words")+'<input id="words" aria-describedby="message" type="text" inputmode="numeric" maxlength="6" dir="ltr" value="120" required></label>',
+        '<label class="field" for="rounds">'+i("rounds")+'<select id="rounds" aria-describedby="message"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></label></div>',
+        '<p class="muted">'+i("limits")+'</p><p class="error" id="message" role="status" aria-live="polite"></p></div>',
+        '<div class="panel"><h3>'+i("presets")+'</h3><p class="muted">'+i("preset_help")+'</p><div class="preset-row"><label class="field" for="preset">'+i("preset")+'<select id="preset">'+opt("all","preset_all")+opt("product","p_product")+opt("engineering","p_engineering")+opt("security","p_security")+opt("quality","p_quality")+opt("database","p_database")+'</select></label>'+button("apply-preset","apply")+'</div>',
+        '<details><summary>'+i("import")+'</summary><p class="muted">'+i("import_help")+'</p><label class="field" for="policy-file">'+i("file")+'<input id="policy-file" type="file" accept=".json,application/json" aria-describedby="import-help"></label><p class="muted" id="import-help">'+i("file_limit")+'</p>'+button("import-policy","validate_import")+'</details><p id="action-message" role="status" aria-live="polite">'+tr("no_action")+'</p></div>',
+        '<div class="panel" id="policy-preview"><h3>'+i("review_json")+'</h3><p>'+i("review_help")+'</p><label class="field" for="preview">'+i("policy_preview")+'<textarea id="preview" readonly rows="8" dir="ltr"></textarea></label>'+button("download-in-preview","download",'disabled')+'<p class="muted">'+i("no_execute")+'</p></div></aside></div></section>',
+        '<section id="run" aria-labelledby="run-heading"><h2 id="run-heading">'+i("handoff")+'</h2><div class="panel handoff"><h3>'+i("native")+'</h3><p>'+i("handoff_help")+'</p>',
+        '<div class="budgets"><label for="decision-topic" class="field">'+i("topic")+'<input type="text" id="decision-topic" maxlength="600" dir="auto"></label><label for="policy-path" class="field">'+i("path")+'<input type="text" id="policy-path" maxlength="300" dir="ltr" placeholder="/private/path/roundtable-roster.json"></label></div>',
+        '<label class="field" for="prompt">'+i("prompt")+'<textarea id="prompt" readonly rows="5" dir="auto">'+tr("prompt_template",path="/private/path/roundtable-roster.json",topic=MESSAGES["placeholder_topic"][LANGUAGES.index(lang)])+'</textarea></label>',
+        '<div class="controls">'+button("copy-prompt","copy",'disabled')+'</div><p id="copy-status" role="status" aria-live="polite" class="muted">'+tr("nothing_sent")+'</p></div>',
+        '<div class="panel"><h3>'+i("api")+'</h3><p>'+i("api_help")+'</p><pre id="api-command" class="code-block" dir="ltr">python3 plugins/agent-roundtable/skills/multi-model-council/scripts/panel-ui.py</pre><p class="muted">'+i("manual_commands")+'</p></div></section>',
+        '<section id="review" aria-labelledby="review-heading"><h2 id="review-heading">'+i("review_evidence")+'</h2><div class="panel handoff"><p>'+i("review_evidence_help")+'</p><pre id="report-command" class="code-block" dir="ltr">python3 plugins/agent-roundtable/skills/roundtable/scripts/render-report.py --input /private/path/report.json --output /private/path/report.html</pre><p>'+i("review_paths")+'</p><p class="muted">'+i("unknown")+'</p></div></section>',
+        '<footer class="muted">'+i("footer")+'</footer><script>'+JS+'</script></main></body></html>'])
     return "\n".join(parts)
 
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",required=True,type=Path,help="Explicit new private HTML file")
+    parser.add_argument("--lang",choices=LANGUAGES,default="en",help="Workspace language")
     args=parser.parse_args(argv)
     try:
-        page=render()
+        page=render(lang=args.lang)
         fd=os.open(args.output,os.O_CREAT|os.O_EXCL|os.O_WRONLY|getattr(os,"O_NOFOLLOW",0),0o600)
         with os.fdopen(fd,"w",encoding="utf-8") as file:
             file.write(page)
