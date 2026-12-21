@@ -34,9 +34,9 @@ No model request, host setup, global settings edit or external provider connecti
 
 Plan a review, hand it off to Codex, and inspect the recorded evidence without additional model calls for the UI.
 
-![Agent Roundtable v0.8 local workspace, displaying 198 enabled role profiles and participation planning controls](docs/assets/roster-ui.png)
+![Agent Roundtable v0.10 local workspace, displaying enabled role profiles, team controls and language selection](docs/assets/roster-ui.png)
 
-[Report overview](docs/assets/visual-report.png) · [Meeting room example](docs/assets/meeting-room.png). The report screenshots use a fictional fixture, not live agent activity or measured token usage.
+[Persian RTL workspace](docs/assets/roster-ui.fa.png) · [Report overview](docs/assets/visual-report.png) · [Meeting room example](docs/assets/meeting-room.png). The report screenshots use a fictional fixture, not live agent activity or measured token usage.
 
 ## Install as a Codex plugin
 
@@ -56,7 +56,7 @@ python3 install.py --project /path/to/your/project
 python3 install.py --project /path/to/your/project --apply
 ```
 
-The first command previews. The second installs project-scoped roles in `.codex/agents` and skills in `.agents/skills`, plus the local scope checker in `.agent-roundtable/checks` and optional guidance in `ROUND_TABLE_RULES.md`. Existing files are never overwritten. By default AGENTS.md, project configuration, hooks and global settings are not modified. To opt in to simple bilingual request prefixes, use `--enable-routing` in both preview and apply commands. On a fresh project without AGENTS.md, this creates a small owned instruction file; if AGENTS.md or a prior installation already exists, it preserves it and prints guidance to copy manually. Use a fresh Codex session in the trusted project. Do not run installation alongside concurrent changes to these paths.
+The first command previews. The second installs project-scoped roles in `.codex/agents` and skills in `.agents/skills`, plus the local scope checker in `.agent-roundtable/checks` and optional guidance in `ROUND_TABLE_RULES.md`. Existing files are never overwritten. Use an explicitly reviewed physical project path; symlink, junction and reparse-point ancestors are refused (on macOS, use the reviewed physical path instead of a /tmp or /var alias). By default AGENTS.md, project configuration, hooks and global settings are not modified. To opt in to simple bilingual request prefixes, use `--enable-routing` in both preview and apply commands. On a fresh project without AGENTS.md, this creates a small owned instruction file; if AGENTS.md or a prior installation already exists, it preserves it and prints guidance to copy manually. Use a fresh Codex session in the trusted project. Do not run installation alongside concurrent changes to these paths.
 
 Uninstall (preview first, then apply):
 

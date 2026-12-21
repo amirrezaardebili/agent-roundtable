@@ -1,5 +1,6 @@
 # Local model panel setup (optional desktop UI)
 
+The optional Tk panel includes an in-memory UI language selector for English, Persian, Arabic, Simplified Chinese and Hindi. A language change invalidates prior previews and consent, without changing provider/model IDs or entered keys; review and approve again before calls. Reports remain in their original language. Tk availability and native right-to-left shaping vary by platform.
 This desktop editor is a local Python/Tk window for the **optional API-backed panel**, separate from the native roster editor and graphical session report. Use it when you want to configure several provider/model roles without manually creating JSON or typing secrets in a shell.
 
 ## Start

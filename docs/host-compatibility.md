@@ -6,7 +6,7 @@ Roundtable's planner, gates and export bundles operate locally with Python 3.11+
 
 ## Export a host-specific bundle (new in 0.10)
 
-The established Codex project installer is unchanged. For other environments, export to a **separate** new or empty physical local directory whose parent already exists. Run the first command from the reviewed kit checkout to see exactly what would be written:
+The Codex project installer remains supported with stricter physical-path and ownership checks. For other environments, export to a **separate** new or empty physical local directory whose parent already exists. Run the first command from the reviewed kit checkout to see exactly what would be written:
 
 ```sh
 python3 host-setup.py --target claude-code --output /absolute/physical/path/roundtable-claude
