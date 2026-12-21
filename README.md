@@ -6,6 +6,8 @@
 
 **Read in your language:** [English](docs/quickstart.md) · [فارسی](docs/guide.fa.md) · [العربية](docs/guide.ar.md) · [简体中文](docs/guide.zh-CN.md) · [हिन्दी](docs/guide.hi.md)
 
+**Shareable installation catalog:** [Public agents, skills, harnesses, tools and plugins](docs/public-inventory.md) (English + Persian quick guide).
+
 ## Start in five minutes
 
 **Try the dashboard without installing anything.** Download or clone a reviewed [release](https://github.com/amirrezaardebili/agent-roundtable/releases), then open [the generated offline workspace](examples/roster-ui.example.html) locally in your browser. It does not run a meeting, send a request, read credentials or save a policy automatically.
