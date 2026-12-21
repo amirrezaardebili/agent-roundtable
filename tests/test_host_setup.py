@@ -1,6 +1,11 @@
 """Exercise the public host bundle CLI against isolated synthetic folders."""
 import hashlib
 import json
+import os
+import runpy
+import stat
+from types import SimpleNamespace
+from unittest.mock import Mock
 from pathlib import Path
 import subprocess
 import sys
@@ -121,9 +126,14 @@ class Hosts(unittest.TestCase):
         real = self.path / "real"
         real.mkdir()
         link = self.path / "link"
-        link.symlink_to(real, target_is_directory=True)
-        self.assertNotEqual(launch("generic", link / "out", True).returncode, 0)
-        self.assertEqual(list(real.iterdir()), [])
+        try:
+            link.symlink_to(real, target_is_directory=True)
+        except OSError:
+            if os.name != "nt":
+                raise
+        else:
+            self.assertNotEqual(launch("generic", link / "out", True).returncode, 0)
+            self.assertEqual(list(real.iterdir()), [])
         config = self.path / ".codex"
         config.mkdir()
         self.assertNotEqual(launch("generic", config / "out", True).returncode, 0)
@@ -140,6 +150,34 @@ class Hosts(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)["planned_order"], ["roundtable_backend"])
         manifest = json.loads((out / "roundtable-export.json").read_bytes())
         self.assertIn(".agent-roundtable/checks/report_evidence.py", manifest["files"])
+
+    def test_reparse_point_classification_without_windows_runtime(self):
+        module = runpy.run_path(str(ENTRY))
+        unsafe = module["unsafe_link"]
+        node = Mock()
+        node.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=0x400)
+        self.assertTrue(unsafe(node))
+        node.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=0)
+        self.assertFalse(unsafe(node))
+        node.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFLNK)
+        self.assertTrue(unsafe(node))
+        node.lstat.side_effect = FileNotFoundError
+        self.assertFalse(unsafe(node))
+
+    @unittest.skipUnless(os.name == "nt", "Windows directory-junction fixture")
+    def test_windows_junction_parent_refused(self):
+        real = self.path / "sibling-project"
+        real.mkdir()
+        junction = self.path / "junction"
+        result = subprocess.run(["cmd", "/c", "mklink", "/J", str(junction), str(real)],
+                                capture_output=True, text=True, timeout=10)
+        if result.returncode:
+            self.skipTest("Directory junction unavailable in this Windows fixture")
+        try:
+            self.assertNotEqual(launch("generic", junction / "out", True).returncode, 0)
+            self.assertEqual(list(real.iterdir()), [])
+        finally:
+            os.rmdir(junction)
 
     def test_existing_empty_folder_supported(self):
         out = self.path / "empty"

@@ -10,6 +10,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import sys
+import stat
 import tomllib
 
 BASE = Path(__file__).resolve().parent
@@ -40,6 +41,20 @@ ROLE_RE = re.compile(r"roundtable_[a-z0-9_]+")
 SKILL_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
+def unsafe_link(path):
+    """Reject POSIX symlinks and Windows reparse points, including junctions.
+
+    lstat works on Python 3.11 without Path.is_junction (added in 3.12).
+    A missing entry is safe to create; other inspection failures fail closed.
+    """
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & reparse_flag)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -53,7 +68,7 @@ def read_source(path):
     current = BASE
     for component in relative.parts:
         current = current / component
-        if current.is_symlink():
+        if unsafe_link(current):
             raise ValueError("Unexpected package symlink")
     if not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
         raise ValueError("Unexpected package file")
@@ -61,7 +76,7 @@ def read_source(path):
 
 
 def roles():
-    if ROLE_ROOT.is_symlink() or not ROLE_ROOT.is_dir():
+    if unsafe_link(ROLE_ROOT) or not ROLE_ROOT.is_dir():
         raise ValueError("Unexpected role directory")
     result = {}
     for p in sorted(ROLE_ROOT.glob("roundtable_*.toml")):
@@ -177,10 +192,10 @@ def build(target):
         mappings.append({"canonical_id": name, "native_name": alias if agent_dir else None,
                          "availability": "unverified_definition" if agent_dir else "planning_only"})
     if skill_dir:
-        if SKILLS.is_symlink() or not SKILLS.is_dir():
+        if unsafe_link(SKILLS) or not SKILLS.is_dir():
             raise ValueError("Unexpected skills directory")
         for p in sorted(SKILLS.rglob("*")):
-            if p.is_symlink():
+            if unsafe_link(p):
                 raise ValueError("Unexpected package symlink")
             rel = p.relative_to(SKILLS)
             if "__pycache__" in rel.parts or p.suffix in (".pyc", ".pyo"):
@@ -221,7 +236,7 @@ def check_path(path):
     if any(part.casefold() in DENY_COMPONENTS for part in path.parts):
         raise ValueError("Host or sensitive configuration path refused")
     for ancestor in [path, *path.parents]:
-        if ancestor.is_symlink():
+        if unsafe_link(ancestor):
             raise ValueError("Symlink path refused; choose a physical export path")
     if path == Path(path.anchor) or path == Path.home().resolve() or path == BASE or BASE in path.parents or path in BASE.parents:
         raise ValueError("Choose a separate local export folder")
@@ -239,7 +254,7 @@ def verify_existing(path, out):
         return False
     # Refuse unrelated directories before walking them or reading any user data.
     manifest = path / MANIFEST
-    if (manifest.is_symlink() or not manifest.is_file() or
+    if (unsafe_link(manifest) or not manifest.is_file() or
             manifest.stat().st_size != len(out[MANIFEST]) or manifest.read_bytes() != out[MANIFEST]):
         raise ValueError("Nonempty or modified output collision")
     # Existing exports are no-ops only if the entire expected tree matches.
@@ -250,7 +265,7 @@ def verify_existing(path, out):
     while pending:
         for p in pending.pop().iterdir():
             name = p.relative_to(path).as_posix()
-            if p.is_symlink():
+            if unsafe_link(p):
                 raise ValueError("Unexpected symlink in output")
             if p.is_dir():
                 if name not in dirs:
@@ -268,12 +283,12 @@ def verify_existing(path, out):
 
 
 def target_file(root, name):
-    if root.is_symlink():
+    if unsafe_link(root):
         raise ValueError("Output root symlink refused")
     path = root
     for part in PurePosixPath(name).parts:
         path = path / part
-        if path.is_symlink():
+        if unsafe_link(path):
             raise ValueError("Output symlink refused")
     return path
 
@@ -284,7 +299,7 @@ def write_bundle(path, out):
         if not path.exists():
             path.mkdir()
             created_dirs.append(path)
-        if path.is_symlink() or not path.is_dir() or any(path.iterdir()):
+        if unsafe_link(path) or not path.is_dir() or any(path.iterdir()):
             raise ValueError("Output changed before export")
         for name, data in sorted(out.items(), key=lambda item: (item[0] == MANIFEST, item[0])):
             target = target_file(path, name)
@@ -294,7 +309,7 @@ def write_bundle(path, out):
                 missing.append(parent)
                 parent = parent.parent
             for parent in reversed(missing):
-                if parent.is_symlink():
+                if unsafe_link(parent):
                     raise ValueError("Output parent symlink")
                 parent.mkdir()
                 created_dirs.append(parent)
@@ -312,7 +327,7 @@ def write_bundle(path, out):
                 pass
         for p in reversed(created_dirs):
             try:
-                if not p.is_symlink():
+                if not unsafe_link(p):
                     p.rmdir()
             except OSError:
                 pass
