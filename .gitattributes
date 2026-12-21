@@ -1,0 +1,2 @@
+# Preserve the reviewed role catalog bytes for offline profile verification.
+plugins/agent-roundtable/skills/roundtable/references/roles.md text eol=lf

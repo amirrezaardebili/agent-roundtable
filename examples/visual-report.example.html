@@ -72,6 +72,24 @@ gap:.55rem;margin:1rem 0;list-style:none;padding:0}
 .seat-grid .seat{padding:.52rem}.seat-grid .seat-state{font-size:.74rem;font-weight:700}
 .seat-grid .seat strong{font-size:.82rem}.legend{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0}
 .legend li{margin:0}.legend .badge{margin:0}.seat-state{font-weight:650}
+
+.flow .step{position:relative;border-radius:12px;border-top:3px solid var(--blue);min-width:0}
+.flow .step strong{font-size:1.55rem;font-variant-numeric:tabular-nums;display:block;line-height:1.25;color:var(--text)}
+.flow .step p{margin:0;color:var(--muted);font-size:.83rem}
+.timeline-panel{padding:clamp(.65rem,2vw,1.3rem);background:var(--paper);border:1px solid var(--edge);border-radius:16px}
+.timeline{list-style:none;padding:0;margin:1rem 0 0;border-inline-start:2px solid var(--edge)}
+.timeline-event{position:relative;margin:0 0 .85rem;padding:0 0 0 1.15rem;padding-inline-start:1.15rem;padding-inline-end:0;min-width:0}
+.timeline-event::before{content:"";position:absolute;inset-inline-start:-6px;top:.9rem;width:10px;height:10px;
+border-radius:50%;border:2px solid var(--paper);background:var(--muted)}
+.timeline-event.received::before{background:var(--green)}.timeline-event.attention::before{background:var(--amber)}
+.timeline-card{padding:.8rem;border:1px solid var(--edge);border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;background:var(--bg);align-items:start;min-width:0}
+.timeline-card strong{display:block;line-height:1.3;overflow-wrap:anywhere}
+.timeline-card .timeline-meta{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.timeline-card .timeline-index{color:var(--blue);font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums}
+.timeline-card .timeline-result{max-width:100%;text-align:end}
+.timeline-unrecorded{list-style:none;margin:.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}
+.timeline-unrecorded li{padding:.55rem;border:1px solid var(--edge);border-radius:8px;overflow-wrap:anywhere}
+@media(max-width:480px){.timeline-card{grid-template-columns:minmax(0,1fr)}.timeline-card .timeline-result{text-align:start}}
 @media(max-width:620px){main{padding:1rem}.report-nav{gap:.35rem}.report-nav a{padding:.55rem;font-size:.85rem}
 th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
 .roundtable:before{display:none}.roundtable .hub{grid-area:auto;grid-column:1/-1;padding:.75rem}
@@ -90,8 +108,8 @@ th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2
 </header><nav class="report-nav" aria-label="Report navigation">
 <a href="#conclusion">Conclusion</a>
 <a href="#coverage">Coverage</a>
-<a href="#usage">Token usage</a>
 <a href="#flow">Meeting flow</a>
+<a href="#usage">Token usage</a>
 <a href="#meeting">Room</a>
 <a href="#roster">Role evidence</a>
 <a href="#opinions">Opinions</a>
@@ -108,18 +126,36 @@ th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2
 </div>
 <p class="muted">Enablement totals cover only supplied roster entries.</p>
 <p class="muted">Attempted / planned calls: 4 / 5. Roles may have more than one attempt. A failed stage or missing record is not a vote.</p></section>
+<section aria-labelledby="flow"><h2 id="flow">Meeting flow</h2>
+<p class="muted">Supplied record order; not a live feed or measured duration.</p>
+<div class="flow">
+<div class="step"><h3>Independent</h3><strong>2 / 2</strong><p>Responses / records</p></div>
+<div class="step"><h3>Critique</h3><strong>0 / 1</strong><p>Responses / records</p></div>
+<div class="step"><h3>Moderator</h3><strong>1 / 1</strong><p>Responses / records</p></div>
+</div>
+<p class="muted">Record gap against supplied plan: 1</p>
+<p class="muted">Records with a supplied total token count: 0 / 4</p>
+<details class="timeline-panel" open><summary>Recorded sequence (4)</summary>
+<ol class="timeline">
+<li class="timeline-event received"><div class="timeline-card"><div><span class="timeline-index">#1</span><strong dir="auto">Backend reviewer</strong><span class="timeline-meta" dir="auto">independent</span></div><div class="timeline-result"><span class="badge good" dir="auto">Received</span><p class="timeline-meta">Reported total tokens: unknown</p></div></div></li>
+<li class="timeline-event received"><div class="timeline-card"><div><span class="timeline-index">#2</span><strong dir="auto">Security reviewer</strong><span class="timeline-meta" dir="auto">independent</span></div><div class="timeline-result"><span class="badge good" dir="auto">Received</span><p class="timeline-meta">Reported total tokens: unknown</p></div></div></li>
+<li class="timeline-event attention"><div class="timeline-card"><div><span class="timeline-index">#3</span><strong dir="auto">Backend reviewer</strong><span class="timeline-meta" dir="auto">challenge-1</span></div><div class="timeline-result"><span class="badge warn" dir="auto">Unavailable</span><p class="timeline-meta">Reported total tokens: unknown</p></div></div></li>
+<li class="timeline-event received"><div class="timeline-card"><div><span class="timeline-index">#4</span><strong dir="auto">Chair</strong><span class="timeline-meta" dir="auto">moderator</span></div><div class="timeline-result"><span class="badge good" dir="auto">Received</span><p class="timeline-meta">Reported total tokens: unknown</p></div></div></li>
+</ol>
+</details>
+<details class="role-group" open><summary>No recorded attempts (4)</summary><p class="muted">Roster state only; no event or attempt is inferred.</p><ul class="timeline-unrecorded">
+<li><strong dir="auto">Mobile reviewer</strong><br><span class="badge " dir="auto">Enabled</span><span class="badge " dir="auto">Not applicable</span></li>
+<li><strong dir="auto">Product designer</strong><br><span class="badge " dir="auto">Disabled</span><span class="badge " dir="auto">Disabled</span></li>
+<li><strong dir="auto">Performance reviewer</strong><br><span class="badge " dir="auto">Enabled</span><span class="badge " dir="auto">Budget deferred</span></li>
+<li><strong dir="auto">Database reviewer</strong><br><span class="badge " dir="auto">Enabled</span><span class="badge " dir="auto">Unavailable</span></li>
+</ul></details>
+</section>
 <section aria-labelledby="usage"><h2 id="usage">Token usage</h2>
 <div class="grid">
 <div class="tile"><strong>unknown</strong>Input tokens<p class="muted">Known subtotal: 100 · 1 recorded call · Supplied only; not reconciled against all records.</p></div>
 <div class="tile"><strong>unknown</strong>Output tokens<p class="muted">Known subtotal: 30 · 1 recorded call · Supplied only; not reconciled against all records.</p></div>
 <div class="tile"><strong>unknown</strong>Total tokens<p class="muted">Known subtotal: 130 · 1 recorded call · Supplied only; not reconciled against all records.</p></div>
 </div><p class="muted">Unknown totals are not assumed to be zero. Provider counts may be partial, use different tokenizers, and are not cost estimates.</p></section>
-<section aria-labelledby="flow"><h2 id="flow">Meeting flow</h2><div class="flow">
-<div class="step"><span>STEP 1</span><h3>Selection</h3><p>6 · Roster entries provided</p></div>
-<div class="step"><span>STEP 2</span><h3>Independent</h3><p>2 · Recorded attempts</p></div>
-<div class="step"><span>STEP 3</span><h3>Critique</h3><p>1 · Recorded attempts</p></div>
-<div class="step"><span>STEP 4</span><h3>Moderator</h3><p>1 · Recorded attempts</p></div>
-</div></section>
 <section aria-labelledby="meeting"><h2 id="meeting">Roundtable room</h2><div class="meeting-board">
 <p class="muted">Moderator hub and representative seats. Showing 6 of 6 participant roles around the hub; the complete seat map follows.</p>
 <div class="roundtable" aria-label="Roundtable overview">

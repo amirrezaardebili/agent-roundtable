@@ -1,6 +1,6 @@
 # Public Agent & Tool Inventory
 
-This is a shareable installation catalog for developers. It lists publicly distributed role definitions, skills, optional harnesses and tools; no credentials, local filesystem information, private project details, personal settings or third-party plugin files are included. The core catalog was verified against the public Developer Agent Roundtable [v0.11.1 source candidate](https://github.com/amirrezaardebili/agent-roundtable/commit/e951831d862bd439a55ffe5b09c92438a03cb41f), whose role and skill inventory matches v0.11.0. External packages are separate upstream products, subject to their own licenses, current versions, permissions and subscription requirements. Their presence in a package catalog is not proof of activation, account connection, security approval or compatibility with every host. Install only those you need.
+This is a shareable installation catalog for developers. It lists publicly distributed role definitions, skills, optional harnesses and tools; no credentials, local filesystem information, private project details, personal settings or third-party plugin files are included. The core catalog was verified against the public Developer Agent Roundtable [v0.11.1 reviewed stable release](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.1); its role and skill inventory is retained in v0.12. External packages are separate upstream products, subject to their own licenses, current versions, permissions and subscription requirements. Their presence in a package catalog is not proof of activation, account connection, security approval or compatibility with every host. Install only those you need.
 
 **Jump to:** [Install](#1-install-agent-roundtable) · [Token and context tools](#token-and-context-efficiency) · [Roles](#2-all-222-public-native-role-ids) · [Skills](#3-all-20-workflow-skills) · [Harnesses and rules](#4-public-harnesses-rules-and-quality-gates) · [Engineering tools](#5-optional-public-engineering-tools) · [Optional plugins](#6-other-public-plugins-and-skills-optional) · [Safety](#7-installation-safety-checklist)
 
@@ -16,7 +16,7 @@ This is a shareable installation catalog for developers. It lists publicly distr
 
 ## 1. Install Agent Roundtable
 
-[Repository](https://github.com/amirrezaardebili/agent-roundtable) · [Latest tagged release](https://github.com/amirrezaardebili/agent-roundtable/releases/latest) · [v0.11.0 reviewed baseline](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.0) · [Quickstart](quickstart.md) · [Persian guide](guide.fa.md) · [Host compatibility](host-compatibility.md)
+[Repository](https://github.com/amirrezaardebili/agent-roundtable) · [Latest tagged release](https://github.com/amirrezaardebili/agent-roundtable/releases/latest) · [v0.11.1 reviewed baseline](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.1) · [Quickstart](quickstart.md) · [Persian guide](guide.fa.md) · [Host compatibility](host-compatibility.md)
 
 The MIT-licensed package contains **222 review-oriented specialist role definitions and 20 workflow skills**. These definitions describe review policy, not enforceable host permissions. The native Codex plugin supplies the skills; install into a trusted project separately for the role definitions. It is not necessary to install all optional third-party tools to use Roundtable.
 
@@ -30,17 +30,17 @@ codex plugin add agent-roundtable@agent-roundtable-community
 Then, with Git and Python 3.11+ available, use an explicitly reviewed release (commands run from the kit checkout; replace the sample project path):
 
 ```sh
-git clone --branch v0.11.0 https://github.com/amirrezaardebili/agent-roundtable.git
+git clone --branch v0.11.1 https://github.com/amirrezaardebili/agent-roundtable.git
 cd agent-roundtable
 python3 install.py --project "/absolute/path/to/your/project"
 python3 install.py --project "/absolute/path/to/your/project" --apply
 ```
 
-The example uses a previously published reviewed baseline. To install a newer reviewed stable version, replace v0.11.0 with its published tag from Releases. The [decision-first Markdown renderer](https://github.com/amirrezaardebili/agent-roundtable/commit/326f814636ed18a8308d4b90779021d1283d1153) is in the v0.11.1 candidate source; use its stable tag once published.
+The example uses a reviewed release tag; confirm the published commit before installing. To install a newer reviewed stable version, replace v0.11.1 with its published tag from [Releases](https://github.com/amirrezaardebili/agent-roundtable/releases). The decision-first Markdown renderer is part of v0.11.1.
 
 Preview first. Default installation protects existing differing files. The project installer does not change existing AGENTS.md, install dependencies, contact production or set API keys. Review `--enable-routing` in the quickstart before opting in. Open a fresh trusted Codex session to allow host discovery. On Windows use `py -3` if needed. For Claude Code, Cursor, Gemini, Antigravity and other clients follow the official [portable host matrix](host-compatibility.md): exports have different capabilities; not every host supports native independent dispatch. No blanket installation into worktrees, global settings or repositories.
 
-Start a review-only meeting with `$roundtable`; the graphical workspace is an offline planner, not an agent runner. [Workspace](roster-ui.md) · [API panel](api-panel-ui.md) · [Visual report](visual-report.md) · [Optional MCP viewer](mcp-companion.md). API model calls and connections are optional and require separate credentials/consent; never commit keys or private reports.
+Start a review-only meeting with `$roundtable`; the graphical workspace is an offline planner, not an agent runner. [Workspace](roster-ui.md) · [API panel](api-panel-ui.md) · [Visual report](visual-report.md) · [Optional MCP viewer](mcp-companion.md). API model calls and connections are optional and require separate credentials/consent; never commit keys or private reports. From a v0.12 or newer reviewed kit, [project profile](project-profile.md), [private history](session-history.md), [optional budget and evidence controls](multi-model.md) and [offline timeline](visual-report.md) are also available. The installation example above remains pinned to the prior reviewed stable tag; select the corresponding newer release for these features.
 
 ## Token and context efficiency
 

@@ -25,3 +25,7 @@ flowchart TD
 7. **Next action:** separately approve exact scope and execution. [Safe workflows](safe-workflows.md) and [load readiness](load-testing.md) check evidence without starting any operation.
 
 The optional externally billed API council is separately configured and limited to eight enabled participants plus a moderator. It cannot automatically convene 222 providers and has no access to the private repository.
+
+## Optional local review controls
+
+Use the [project profile](project-profile.md) to suggest a capped team from an explicit trusted project root, without disabling the full roster. For an optional API panel, [blind critique, structured evidence and reported-token stopping](multi-model.md) change only the reviewed request policy. After a session, [private history](session-history.md) records selected metadata and generates a manual continuation plan; it never initiates or retries a model call. The visual timeline displays supplied record order, not live processing.
