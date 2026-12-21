@@ -65,6 +65,8 @@ The role directory now includes 84 additional specialists across distinct discip
 
 [Team selection guide](docs/teams.md) · [Quality engineering and testing](docs/quality.md)
 
+Core principles: current version-matched official evidence, principled architecture, correctness and maintainability, measurable high performance and evidence-led optimization. Each relevant decision must compare risks, costs, alternatives and testable acceptance criteria without sacrificing security, privacy, accessibility or reliability. [Performance review](plugins/agent-roundtable/skills/performance-gate/SKILL.md).
+
 ## Cross-stack specialists and readable reports (v0.5)
 
 Choose the specialists that match the actual languages, frameworks, operating systems and deployment targets of your project. The expanded [role directory](plugins/agent-roundtable/skills/roundtable/references/roles.md) covers native and cross-platform mobile, frontend frameworks, backend and systems languages, data/AI, platform and reliability, quality, accessibility and release disciplines. Focused mode stays small; full mode selects all relevant roles within runtime capacity. An uncovered stack can use a general specialist with verified project-specific evidence. No claim is made that every language has its own specialist or that native independent agents are available in every host.

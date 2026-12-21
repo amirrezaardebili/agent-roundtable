@@ -37,6 +37,19 @@ class CouncilTests(unittest.TestCase):
         self.assertNotIn("FAKESECRET",json.dumps(r))
         self.assertNotIn("FAKESECRET",str(calls))
         self.assertEqual(r["status"],"complete")
+    def test_core_quality_principles_for_every_turn(self):
+        systems=[]
+        def fake(role,system,prompt,limit):
+            systems.append(system)
+            return "Synthetic opinion"
+        council.deliberate(panel(),"Synthetic architecture decision",fake,[])
+        self.assertEqual(len(systems),5)
+        for system in systems:
+            self.assertIn("version-matched official evidence",system)
+            self.assertIn("measured baseline",system)
+            self.assertIn("performance budget",system)
+            self.assertIn("security",system)
+            self.assertIn("Do not claim a speedup",system)
     def test_failure_is_not_fabricated(self):
         def fake(role,system,prompt,limit):
             if role["role"]=="Critic": raise council.ProviderError("unavailable")

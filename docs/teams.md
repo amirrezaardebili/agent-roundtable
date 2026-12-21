@@ -39,3 +39,7 @@ Review only. Do not modify files, execute tests or contact external services.
 ```
 
 Use `$roundtable` when optional request-prefix routing is not enabled. The moderator should ask for separate approval before any changes.
+
+## Shared quality bar
+
+Ask all relevant specialists to compare standards and actual version support, correctness, security, maintainability and measurable performance. Distinguish verified facts from hypotheses. Propose a representative baseline and performance budget; no invented percent improvements or needless upgrades. Treat cost, accessibility, privacy, reliability and rollback as explicit tradeoffs, never optional sacrifices. See the [performance gate](../plugins/agent-roundtable/skills/performance-gate/SKILL.md).
