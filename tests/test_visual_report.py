@@ -74,9 +74,9 @@ class VisualReportTests(unittest.TestCase):
         self.assertEqual(section.count('<strong>unknown</strong>'),3)
         self.assertNotIn('<strong>0</strong>',section)
         report=sample()
-        report["token_usage"]={"overall":{"input_tokens":{"known_subtotal":12,"known_calls":1}}}
+        report["token_usage"]={"overall":{"input_tokens":{"known_subtotal":10,"known_calls":1}}}
         partial=viewer.render(report).split('id="usage"',1)[1].split('</section>',1)[0]
-        self.assertIn("Known subtotal: 12",partial)
+        self.assertIn("Known subtotal: 10",partial)
         self.assertIn("1 recorded call",partial)
         self.assertNotIn("Known subtotal: unknown",partial)
 
@@ -106,6 +106,57 @@ class VisualReportTests(unittest.TestCase):
         self.assertIn('&lt;a href=https://attacker.invalid&gt;Click&lt;/a&gt;',html)
         self.assertNotIn('<a href=https://attacker.invalid>',html)
         self.assertIn('dir="auto"',html)
+
+    def test_contradictory_supplied_report_is_not_certified(self):
+        report=sample();report.update(status="complete",attempted_calls=99,planned_calls=1)
+        report["roster"][0].update(enabled=False,state="disabled")
+        report["token_usage"]={"overall":{key:{"known_calls":3,"known_subtotal":0,"all_attempted_total":0} for key in ("input_tokens","output_tokens","total_tokens")}}
+        page=viewer.render(report)
+        self.assertIn("Supplied status: complete", page)
+        self.assertIn("HOLD", page)
+        self.assertIn("Attempt count differs", page)
+        self.assertIn("Disabled or excluded role", page)
+        usage=page.split('id="usage"',1)[1].split('</section>',1)[0]
+        self.assertEqual(usage.count('<strong>unknown</strong>'),3)
+        self.assertNotIn('<strong>0</strong>',usage)
+
+    def test_missing_evidence_is_unknown(self):
+        page=viewer.render({"status":"complete","records":[]})
+        self.assertIn("UNKNOWN",page)
+        self.assertIn("Supplied status: complete",page)
+
+    def test_unreconciled_aggregate_never_displayed_as_a_total(self):
+        report={"roster":[{"role":"A","enabled":True,"state":"received"}],
+                "records":[{"role":"A","stage":"independent","status":"ok","text":"fictional"}],
+                "status":"complete","verdict":"fictional","planned_calls":1,"attempted_calls":1,
+                "token_usage":{"overall":{"total_tokens":{"known_calls":1,"known_subtotal":0,"all_attempted_total":0}}}}
+        page=viewer.render(report)
+        usage=page.split('id="usage"',1)[1].split('</section>',1)[0]
+        self.assertEqual(usage.count('<strong>unknown</strong>'),3)
+        self.assertIn("Supplied only; not reconciled",usage)
+        self.assertNotIn('<strong>0</strong>',usage)
+
+    def test_reconciled_measured_zero_is_not_erased(self):
+        report={"roster":[{"role":"A","enabled":True,"state":"received"}],
+                "records":[{"role":"A","stage":"independent","status":"ok","text":"fictional","usage":{"input_tokens":0,"output_tokens":0,"total_tokens":0}}],
+                "status":"complete","verdict":"fictional","planned_calls":1,"attempted_calls":1,
+                "token_usage":{"overall":{key:{"known_calls":1,"known_subtotal":0,"all_attempted_total":0} for key in ("input_tokens","output_tokens","total_tokens")}}}
+        page=viewer.render(report)
+        usage=page.split('id="usage"',1)[1].split('</section>',1)[0]
+        self.assertEqual(usage.count('<strong>0</strong>'),3)
+        self.assertNotIn("HOLD",page)
+
+    def test_report_locales_and_literal_evidence(self):
+        report=sample();report["verdict"]="Moderator conclusion / Coverage / Token usage"
+        titles={"en":"Session review","fa":"بازبینی جلسه","ar":"مراجعة الجلسة","zh-CN":"会话审查","hi":"सत्र समीक्षा"}
+        for lang,title in titles.items():
+            with self.subTest(lang=lang):
+                page=viewer.render(report,lang=lang)
+                self.assertIn(f'<html lang="{lang}" dir="{"rtl" if lang in ("fa","ar") else "ltr"}">',page)
+                self.assertIn(title,page)
+                self.assertIn('<pre dir="auto">Moderator conclusion / Coverage / Token usage</pre>',page)
+                self.assertIn("script-src 'none'",page)
+                if lang!="en": self.assertNotIn('<h2 id="coverage">Coverage</h2>',page)
 
     def test_missing_and_malformed(self):
         for report in [[], {"records":"bad"}, {"roster":[{"role":"A","enabled":"true","state":"eligible","reason":""}]},

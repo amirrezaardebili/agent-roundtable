@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Agent Roundtable · Session review</title><style>
@@ -33,6 +33,9 @@ gap:1rem;margin:1rem 0}
 border-radius:99px;padding:.18rem .62rem;margin:.15rem;margin-inline-start:0;color:var(--muted);overflow-wrap:anywhere;max-width:100%}
 .good{color:var(--green)}.warn{color:var(--amber)}.blue{color:var(--blue)}
 .card{margin:.8rem 0}.card p{overflow-wrap:anywhere}
+.notice.warn{border-inline-start:4px solid var(--amber)}.notice ul{padding-inline-start:1.5rem}.notice li{margin:.3rem 0}
+[dir=rtl] h1,[dir=rtl] .eyebrow,[dir=rtl] .tile strong{letter-spacing:normal}
+.tile strong{font-variant-numeric:tabular-nums}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--bg);
 border:1px solid var(--edge);border-radius:8px;padding:.85rem;margin:.65rem 0}
  .table-wrap{overflow-x:auto;max-width:100%;padding:3px;margin:.65rem 0}
@@ -79,8 +82,10 @@ th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2
 </style></head><body><a class="skip-link" href="#main">Skip to report</a><main id="main" tabindex="-1">
 <header><p class="eyebrow">Agent Roundtable / Offline visualization</p><h1>Session review</h1>
 <span class="badge blue" dir="auto">Mode: debate</span>
-<span class="badge blue" dir="auto">Status: incomplete</span>
+<span class="badge blue" dir="auto">Supplied status: incomplete</span>
 <p class="muted">Snapshot from supplied evidence, not live monitoring. The renderer makes no model calls. Advisory text is not verified truth, votes or approval.</p>
+<p class="notice">UNKNOWN · Source records are not independently verified. No completion or approval is inferred.</p>
+<p class="muted">Technical role identifiers and opinion text are preserved in their original form.</p>
 <p class="notice" dir="auto">Fictional demo: all role states, responses and token counters are synthetic. No real model was called.</p>
 </header><nav class="report-nav" aria-label="Report navigation">
 <a href="#conclusion">Conclusion</a>
@@ -105,9 +110,9 @@ th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2
 <p class="muted">Attempted / planned calls: 4 / 5. Roles may have more than one attempt. A failed stage or missing record is not a vote.</p></section>
 <section aria-labelledby="usage"><h2 id="usage">Token usage</h2>
 <div class="grid">
-<div class="tile"><strong>unknown</strong>Input tokens<p class="muted">Known subtotal: 100 · 1 recorded call</p></div>
-<div class="tile"><strong>unknown</strong>Output tokens<p class="muted">Known subtotal: 30 · 1 recorded call</p></div>
-<div class="tile"><strong>unknown</strong>Total tokens<p class="muted">Known subtotal: 130 · 1 recorded call</p></div>
+<div class="tile"><strong>unknown</strong>Input tokens<p class="muted">Known subtotal: 100 · 1 recorded call · Supplied only; not reconciled against all records.</p></div>
+<div class="tile"><strong>unknown</strong>Output tokens<p class="muted">Known subtotal: 30 · 1 recorded call · Supplied only; not reconciled against all records.</p></div>
+<div class="tile"><strong>unknown</strong>Total tokens<p class="muted">Known subtotal: 130 · 1 recorded call · Supplied only; not reconciled against all records.</p></div>
 </div><p class="muted">Unknown totals are not assumed to be zero. Provider counts may be partial, use different tokenizers, and are not cost estimates.</p></section>
 <section aria-labelledby="flow"><h2 id="flow">Meeting flow</h2><div class="flow">
 <div class="step"><span>STEP 1</span><h3>Selection</h3><p>6 · Roster entries provided</p></div>
@@ -144,7 +149,7 @@ th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2
 <div class="table-wrap" role="region" aria-label="Recorded responses table" tabindex="0"><table><thead><tr><th scope="col">Role</th><th scope="col">Enablement</th><th scope="col">Selection state</th><th scope="col">Observed outcome</th></tr></thead><tbody>
 <tr><th scope="row" dir="auto">Backend reviewer</th><td><span class="badge blue" dir="auto">Enabled</span></td><td><span class="badge " dir="auto">Selected</span><p class="muted" dir="auto">Cache architecture</p></td><td><span class="badge good" dir="auto">1 received · 1 unsuccessful</span></td></tr>
 <tr><th scope="row" dir="auto">Security reviewer</th><td><span class="badge blue" dir="auto">Enabled</span></td><td><span class="badge " dir="auto">Selected</span><p class="muted" dir="auto">Tenant isolation</p></td><td><span class="badge good" dir="auto">1 received · 0 unsuccessful</span></td></tr>
-<tr><th scope="row" dir="auto">Chair</th><td><span class="badge " dir="auto">Enablement unknown</span></td><td><span class="badge " dir="auto">Observed</span><p class="muted" dir="auto">Not supplied in roster</p></td><td><span class="badge good" dir="auto">1 received · 0 unsuccessful</span></td></tr>
+<tr><th scope="row" dir="auto">Chair</th><td><span class="badge " dir="auto">Enablement unknown</span></td><td><span class="badge " dir="auto">Observed</span></td><td><span class="badge good" dir="auto">1 received · 0 unsuccessful</span></td></tr>
 </tbody></table></div></details>
 <details class="role-group" open>
 <summary>No recorded attempts (4)</summary>

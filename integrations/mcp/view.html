@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{{CSP}}"><title>Agent Roundtable</title><style>{{CSS}}</style></head>
 <body><main>
-<header><p class="eyebrow">Agent Roundtable · Snapshot</p><h1>Meeting evidence</h1><p id="notice" role="status" aria-live="polite">Waiting for a supplied tool result. No live execution.</p></header>
-<section id="details" hidden><h2>Coverage</h2><div id="counts" class="counts"></div>
-<details open><summary>Roster</summary><label for="filter">Filter by role or state</label><input id="filter" type="search" maxlength="100" placeholder="Search roster"><div id="roster" class="roster"></div></details>
-<details open><summary>Recorded opinions</summary><div id="records"></div></details>
-<details open><summary>Reported token usage</summary><p>Only supplied counters; unknown values are not zero. Not an all-attempted total.</p><div id="usage" class="counts"></div></details>
-<details><summary>Budget and selection guidance</summary><div id="budget"></div><div id="selection"></div></details></section>
+<header><div class="top"><p class="eyebrow">Agent Roundtable</p><label class="locale"><span data-copy="language">Language</span><select id="language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option><option value="ar" lang="ar">العربية</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="hi" lang="hi">हिन्दी</option></select></label></div><h1 id="title">Meeting snapshot</h1><p id="notice" role="status" aria-live="polite">Waiting for a supplied tool result. No live execution.</p></header>
+<section id="details" hidden><h2 data-copy="coverage">Coverage</h2><div id="counts" class="counts"></div>
+<details id="record-section" open><summary data-copy="opinions">Recorded opinions</summary><p data-copy="literal">Original role IDs and opinion text are preserved.</p><div id="records"></div></details>
+<details id="usage-section" open><summary data-copy="usage">Reported token usage</summary><p data-copy="usage_help">Only supplied counters; unknown values are not zero. Not an all-attempted total.</p><div id="usage" class="counts"></div></details>
+<details><summary data-copy="roster">Roster</summary><label for="filter" data-copy="filter">Filter by role or state</label><input id="filter" type="search" maxlength="100" placeholder="Search roster"><div id="roster" class="roster"></div></details>
+<details><summary data-copy="budget">Budget and selection guidance</summary><div id="budget" class="counts"></div><div id="selection" class="counts"></div></details></section>
 </main><script>{{JS}}</script></body></html>

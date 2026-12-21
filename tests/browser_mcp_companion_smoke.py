@@ -28,13 +28,23 @@ window.addEventListener("message", ev => {
    filter.value="roundtable_backend";filter.dispatchEvent(new Event("input"));
    assert(roster.querySelectorAll(".seat").length>0 && roster.querySelectorAll(".seat").length<198,"filter");
    assert(document.documentElement.scrollWidth<=innerWidth+1,"responsive width");
+   assert(innerWidth===1080 || innerWidth===320,"actual iframe width");
+   const picker=document.getElementById("language");
+   assert(picker && picker.options.length===5,"language selector");
+   for(const [lang,dir,title] of [["fa","rtl","شواهد جلسه"],["ar","rtl","أدلة الاجتماع"],["zh-CN","ltr","会议证据"],["hi","ltr","बैठक साक्ष्य"],["en","ltr","Meeting evidence"]]){
+     picker.value=lang;picker.dispatchEvent(new Event("change"));
+     assert(document.documentElement.lang===lang && document.documentElement.dir===dir,"direction "+lang);
+     assert(document.querySelector("h1").textContent===title,"localized heading "+lang);
+     assert(document.getElementById("records").textContent.includes("<img src=x onerror=alert(1)>"),"literal evidence "+lang);
+     assert(document.documentElement.scrollWidth<=innerWidth+1,"localized responsive width "+lang);
+   }
    const before=notice.textContent;
    const invalid={jsonrpc:"2.0",method:"ui/notifications/tool-result",params:{}};
    window.dispatchEvent(new MessageEvent("message",{source:window,origin:ev.origin,data:invalid}));
    assert(notice.textContent===before,"wrong source rejected");
    window.dispatchEvent(new MessageEvent("message",{source:parent,origin:"https://different.invalid",data:invalid}));
    assert(notice.textContent===before,"wrong origin rejected even after opaque init");
-   result={ok:true,roster:198,records:2,synthetic:true,unknown:true,host:"synthetic iframe"};
+   result={ok:true,roster:198,records:2,synthetic:true,unknown:true,host:"synthetic iframe",width:innerWidth};
  } catch(e){result={ok:false,error:e.message};}
  parent.postMessage({testResult:result},"*");
 });
@@ -124,14 +134,15 @@ window.addEventListener("message",ev=>{
 });
 """.replace("PAYLOAD", json.dumps(result).replace("<", "\\u003c"))
     child_js = json.dumps(child).replace("<", "\\u003c")
-    host = ('<!doctype html><meta charset="utf-8"><iframe id="view" sandbox="allow-scripts" width="100%" height="720"></iframe>'
-            '<script>' + host_script + "\nframe.srcdoc=" + child_js + ';</script>')
+
     with tempfile.TemporaryDirectory(prefix="roundtable-mcp-browser-") as temp:
         path = Path(temp)
         fixture = path / "host.html"
-        fixture.write_text(host, encoding="utf-8")
-        for width in (640, 360):
-            print(json.dumps(run_browser(chrome, fixture, path / ("profile-" + str(width)), width)))
+        for width in (1080, 320):
+            host = ('<!doctype html><meta charset="utf-8"><iframe id="view" sandbox="allow-scripts" style="border:0;width:'+str(width)+'px;height:720px"></iframe>'
+                    '<script>' + host_script + "\nframe.srcdoc=" + child_js + ';</script>')
+            fixture.write_text(host, encoding="utf-8")
+            print(json.dumps(run_browser(chrome, fixture, path / ("profile-" + str(width)), max(width+80,600))))
 
 if __name__ == "__main__":
     main()

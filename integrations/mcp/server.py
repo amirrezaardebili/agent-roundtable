@@ -102,6 +102,10 @@ def snapshot(args):
             usage = item.get("usage", {})
             keys(usage, METRICS)
             require(all(type(v) is int and 0 <= v <= MAX_TOKEN for v in usage.values()))
+            total = usage.get("total_tokens")
+            components = [usage[k] for k in ("input_tokens", "output_tokens") if k in usage]
+            require(total is None or (all(v <= total for v in components) and
+                                      (len(components) != 2 or sum(components) == total)))
             records.append({"role": role, "stage": stage, "status": status, "text": text, "usage": usage})
         # No challenge claimed without a successful prior opinion and each prior challenge.
         successes = {(r["role"], r["stage"]) for r in records if r["status"] == "ok"}

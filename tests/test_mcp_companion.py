@@ -79,6 +79,18 @@ class CompanionProtocol(unittest.TestCase):
         self.assertIn("host_reported", result["content"][0]["text"])
         self.assertIn("unknown", result["content"][0]["text"])
 
+    def test_inconsistent_usage_is_rejected_without_echo(self):
+        bad_usage=[{"input_tokens":10,"output_tokens":5,"total_tokens":1},
+                   {"input_tokens":10,"total_tokens":9},
+                   {"output_tokens":9,"total_tokens":3},
+                   {"input_tokens":3,"output_tokens":4,"total_tokens":8}]
+        messages=init()+[call(i+2,{"mode":"report",**REPORT,"records":[{**REPORT["records"][0],"usage":usage}]}) for i,usage in enumerate(bad_usage)]
+        out=invoke(messages)[1:]
+        self.assertTrue(all(x["result"].get("isError") for x in out))
+        self.assertTrue(all("structuredContent" not in x["result"] for x in out))
+        allowed=invoke(init()+[call(2,{"mode":"report",**REPORT,"records":[{**REPORT["records"][0],"usage":{"input_tokens":3,"total_tokens":10}}]})])[-1]["result"]
+        self.assertEqual(allowed["structuredContent"]["usage"]["output_tokens"]["all_recorded_total"],None)
+
     def test_invalid_contract_errors_do_not_echo(self):
         bad = [
             {"mode": "plan", "policy": {"only": ["../PRIVATE"]}},
