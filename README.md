@@ -1,5 +1,7 @@
 # Agent Roundtable
 
+<img src="docs/assets/roundtable-logo.png" alt="Agent Roundtable: moderator hub with six specialist seats" width="104" height="104">
+
 **A multidisciplinary decision review kit for software and product teams.** 198 original role definitions, 18 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
 
 **Read the guide:** [English](docs/quickstart.md) · [فارسی](docs/guide.fa.md) · [العربية](docs/guide.ar.md) · [简体中文](docs/guide.zh-CN.md) · [हिन्दी](docs/guide.hi.md)
@@ -11,6 +13,14 @@
 | Codex plugin | Workflow skills and the role directory |
 | Project install | Workflow skills, native custom role files, scope checker and optional project routing |
 | Optional API council | A bounded panel of separately chosen providers; user-supplied keys and explicit consent |
+
+## See the local workspace
+
+Plan a review, hand it off to Codex, and inspect the recorded evidence without additional model calls for the UI.
+
+![Agent Roundtable v0.8 local workspace, displaying 198 enabled role profiles and participation planning controls](docs/assets/roster-ui.png)
+
+[Report overview](docs/assets/visual-report.png) · [Meeting room example](docs/assets/meeting-room.png). The report screenshots use a fictional fixture, not live agent activity or measured token usage.
 
 ## Install as a Codex plugin
 
