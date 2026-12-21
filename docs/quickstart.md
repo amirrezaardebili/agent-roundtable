@@ -22,6 +22,9 @@ Project profiling uses only bounded, recognized local file markers: it suggests 
 
 **Release notifications:** [Subscribe to GitHub Releases or run the offline version notice](update-notifications.md). Optional explicit online check only; no automatic polling or update.
 
+
+**v0.12.1:** Delivery completion is not decision readiness. Missing structured evidence or an unresolved objection can hold a decision; REVIEW_REQUIRED means a human must review the supplied evidence, not that the proposal is verified. No extra model requests.
+
 ## Start with the unified workspace (v0.12)
 
 Open the [offline workspace example](../examples/roster-ui.example.html) in your local browser, or generate a fresh file from the reviewed package checkout:

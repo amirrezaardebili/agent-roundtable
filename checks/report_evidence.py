@@ -9,8 +9,8 @@ MAX_ROWS=1500
 MAX_NUMBER=10**18
 METRICS=("input_tokens","output_tokens","total_tokens")
 STATES={"selected","eligible","received","failed","disabled","not_applicable","budget_deferred","unavailable","not_attempted","planned"}
-ROW_FIELDS={"role","stage","status","text","error","provider","model","usage","truncated"}
-TOP_FIELDS={"status","mode","roster","records","planned_calls","attempted_calls","distinct_successful_panel_models","verdict","note","token_usage"}
+ROW_FIELDS={"role","stage","status","text","error","provider","model","usage","truncated","evidence","evidence_status","blind_seat"}
+TOP_FIELDS={"status","mode","roster","records","planned_calls","attempted_calls","distinct_successful_panel_models","verdict","note","token_usage","decision_readiness","policy","stop_reason","reported_token_ceiling_state"}
 
 class Hold(ValueError):pass
 
@@ -99,6 +99,110 @@ def aggregate(obj,rows):
         if calls and subtotal is None:unknown=True
     return unknown
 
+EVIDENCE_REQUIRED={"facts","inferences","assumptions","unknowns","acceptance_tests"}
+EVIDENCE_OPTIONAL={"counterpoints","open_objections","recommendation"}
+GAP_REASONS={"structured_evidence_missing_or_invalid","missing_recommendation","missing_counterpoint",
+             "objection_status_not_supplied","missing_acceptance_test","missing_claim_or_inference"}
+
+def evidence_string(value):
+    if not string(value,700).strip():raise ValueError
+
+def checked_evidence(row,structured):
+    status=row.get("evidence_status")
+    if "evidence_status" not in row:
+        if "evidence" in row:raise ValueError
+        if structured and row["status"]=="ok":raise Hold
+        return
+    if not structured or row["status"]!="ok" or status not in ("absent","invalid","parsed_unverified"):raise ValueError
+    if status!="parsed_unverified":
+        if "evidence" in row:raise Hold
+        if status=="absent" and row.get("text","").lstrip().startswith("{"):raise Hold
+        return
+    value=row.get("evidence")
+    fields(value,EVIDENCE_REQUIRED|EVIDENCE_OPTIONAL)
+    if not EVIDENCE_REQUIRED<=set(value) or row.get("truncated") or len(row.get("text",""))>12000:raise Hold
+    for key,items in value.items():
+        if key=="recommendation":evidence_string(items);continue
+        if type(items) is not list or len(items)>12:raise ValueError
+        for item in items:
+            if key=="facts":
+                fields(item,{"claim","source"});evidence_string(item.get("claim"));evidence_string(item.get("source"))
+            else:evidence_string(item)
+    # Compare supplied parsed data to actual stored raw answer; no truth assessment.
+    try:raw=json.loads(row.get("text",""),object_pairs_hook=unique,parse_constant=reject)
+    except (ValueError,TypeError,RecursionError):raise Hold
+    if raw!=value:raise Hold
+
+def checked_decision(report,records,complete):
+    policy=report.get("policy")
+    structured=False;blind=False;ceiling=None
+    if "policy" in report:
+        fields(policy,{"blind_peer_review","structured_evidence","max_reported_tokens"})
+        for key in ("blind_peer_review","structured_evidence"):
+            if type(policy.get(key)) is not bool:raise ValueError
+        structured=policy["structured_evidence"];blind=policy["blind_peer_review"]
+        ceiling=number(policy.get("max_reported_tokens"))
+        if ceiling==0:raise ValueError
+    seats={};owners={}
+    for row in records:
+        checked_evidence(row,structured)
+        seat=row.get("blind_seat")
+        if blind and row["stage"]!="moderator":
+            if not isinstance(seat,str) or not re.fullmatch(r"seat-[0-9a-f]{32}",seat):raise ValueError
+            role=row["role"]
+            if seats.setdefault(role,seat)!=seat or owners.setdefault(seat,role)!=role:raise Hold
+        elif "blind_seat" in row:raise ValueError
+    reason=report.get("stop_reason")
+    if reason not in (None,"reported_token_ceiling_reached","reported_token_usage_unknown"):raise ValueError
+    if ceiling is None:
+        if reason is not None or "reported_token_ceiling_state" in report:raise Hold
+    else:
+        totals=[]
+        for row in records:
+            u=row.get("usage",{})
+            totals.append(None if u.get("conflicting_total") or u.get("total_source") not in ("provider","derived")
+                          else u.get("total_tokens"))
+        expected="unknown" if None in totals else "reached" if sum(totals)>=ceiling else "below"
+        state=report.get("reported_token_ceiling_state")
+        if state not in ("below","reached","unknown"):raise ValueError
+        if state!=expected:raise Hold
+        if reason is not None and (complete or len(records)>=report.get("planned_calls",0) or
+                reason!={"reached":"reported_token_ceiling_reached","unknown":"reported_token_usage_unknown"}.get(state)):raise Hold
+    if "decision_readiness" not in report:return
+    readiness=report["decision_readiness"]
+    fields(readiness,{"status","gaps","open_objections","unknowns"})
+    if readiness.get("status") not in ("HOLD","UNKNOWN","REVIEW_REQUIRED"):raise ValueError
+    for key in ("gaps","open_objections","unknowns"):
+        items=readiness.get(key)
+        if type(items) is not list or len(items)>MAX_ROWS*12:raise ValueError
+        for item in items:
+            if key=="gaps" and item=={"reason":"incomplete_delivery"}:continue
+            fields(item,{"role","stage","reason" if key=="gaps" else "text"})
+            string(item.get("role"),300);string(item.get("stage"),100)
+            if key=="gaps":
+                if item.get("reason") not in GAP_REASONS:raise ValueError
+            else:evidence_string(item.get("text"))
+    # Reconstruct only the deterministic structural ledger from actual unique records.
+    gaps=[] if complete else [{"reason":"incomplete_delivery"}]
+    objections=[];unknowns=[]
+    if structured:
+        for row in records:
+            identity={k:row[k] for k in ("role","stage")}
+            if row.get("evidence_status")!="parsed_unverified":
+                gaps.append({**identity,"reason":"structured_evidence_missing_or_invalid"});continue
+            e=row["evidence"]
+            for condition,code in ((not e.get("recommendation"),"missing_recommendation"),
+                                   (not e.get("counterpoints"),"missing_counterpoint"),
+                                   ("open_objections" not in e,"objection_status_not_supplied"),
+                                   (not e["acceptance_tests"],"missing_acceptance_test"),
+                                   (not (e["facts"] or e["inferences"]),"missing_claim_or_inference")):
+                if condition:gaps.append({**identity,"reason":code})
+            objections.extend({**identity,"text":t} for t in e.get("open_objections",[]))
+            unknowns.extend({**identity,"text":t} for t in e["unknowns"])
+    expected={"status":"HOLD" if gaps or objections or unknowns else "REVIEW_REQUIRED" if structured else "UNKNOWN",
+              "gaps":gaps,"open_objections":objections,"unknowns":unknowns}
+    if readiness!=expected:raise Hold
+
 def validate_report(report):
     fields(report,TOP_FIELDS)
     if "status" in report and report["status"] not in ("complete","incomplete","planned"):raise ValueError
@@ -158,6 +262,7 @@ def validate_report(report):
         count=number(report["distinct_successful_panel_models"])
         if count!=len({(r["provider"],r["model"]) for r in records if r["status"]=="ok" and r["stage"]=="independent" and r.get("provider") and r.get("model")}):raise Hold
         if complete and (attempted!=planned or count<2 or len(moderators)!=1 or moderators[0].get("text")!=report["verdict"]):raise Hold
+    checked_decision(report,records,complete)
     usage=report.get("token_usage")
     if usage is None:unknown=True
     else:

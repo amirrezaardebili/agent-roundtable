@@ -29,6 +29,10 @@ transform:translateY(-180%)}.skip-link:focus{transform:none}
 background:var(--paper);font-size:.9rem;font-weight:600}
 .decision{border:1px solid var(--edge);border-inline-start:4px solid var(--blue);border-radius:12px;padding:1rem;background:var(--paper)}
 .decision pre{margin-bottom:0}
+.readiness{border:1px solid var(--edge);border-inline-start:4px solid var(--amber);border-radius:12px;padding:1rem;background:var(--paper)}
+.readiness .grid{margin:.65rem 0}.readiness .tile{padding:.75rem;min-width:0;background:var(--bg)}
+.readiness ul{padding-inline-start:1.4rem;margin:.5rem 0}.readiness li{margin:.45rem 0;overflow-wrap:anywhere;white-space:pre-wrap;list-style-position:inside}
+.readiness details{margin:.6rem 0}.readiness .identity{color:var(--muted);font-size:.85rem;display:block}
 header{border-bottom:1px solid var(--edge);margin-bottom:1.75rem;padding-bottom:1.2rem}
 h1,h2,h3{line-height:1.25;margin:.35rem 0 .75rem;overflow-wrap:anywhere}
 h1{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.05em}
@@ -640,6 +644,60 @@ TEXT.update({'Supplied budget evidence': ('شواهد بودجه ارائه\u200
                                                                     'प्रदत्त, स्वतंत्र रूप से सत्यापित '
                                                                     'नहीं; यह कठोर खर्च सीमा नहीं है।')})
 
+TEXT.update({
+    'Decision readiness': ('آمادگی تصمیم', 'جاهزية القرار', '决策就绪度', 'निर्णय की तैयारी'),
+    'Evidence gaps': ('خلأهای شواهد', 'فجوات الأدلة', '证据缺口', 'साक्ष्य की कमियाँ'),
+    'Open objections': ('مخالفت‌های حل‌نشده', 'الاعتراضات المفتوحة', '未解决的异议', 'अनसुलझी आपत्तियाँ'),
+    'Unknowns': ('نکات نامشخص', 'المجهولات', '未知事项', 'अज्ञात बातें'),
+    'Await evidence review': ('نیازمند بررسی شواهد', 'بانتظار مراجعة الأدلة', '等待证据审查', 'साक्ष्य समीक्षा की प्रतीक्षा'),
+    'Hold this decision': ('تصمیم فعلاً متوقف است', 'تعليق القرار', '暂缓此决定', 'इस निर्णय को रोकें'),
+    'Decision readiness is unknown': ('آمادگی تصمیم نامشخص است', 'جاهزية القرار غير معروفة', '决策就绪度未知', 'निर्णय की तैयारी अज्ञात है'),
+    'No valid readiness assessment supplied; evidence gaps, objections and unknowns cannot be inferred.': (
+        'ارزیابی معتبر آمادگی ارائه نشده؛ خلأها، مخالفت‌ها و نکات نامشخص را نمی‌توان استنباط کرد.',
+        'لم يُقدّم تقييم صالح للجاهزية؛ لا يمكن استنتاج الفجوات أو الاعتراضات أو المجهولات.',
+        '未提供有效的就绪度评估，无法推断证据缺口、异议和未知事项。',
+        'मान्य तैयारी आकलन नहीं दिया गया; कमियों, आपत्तियों और अज्ञात बातों का अनुमान नहीं लगाया जा सकता।'),
+    'Supplied, not independently verified. Response delivery is separate from decision quality; not authorization or consensus.': (
+        'ارائه‌شده، بدون بررسی مستقل. دریافت پاسخ با کیفیت تصمیم متفاوت است؛ این نه مجوز اجراست و نه اجماع.',
+        'مقدّم دون تحقق مستقل. وصول الردود منفصل عن جودة القرار؛ ليس تفويضًا أو إجماعًا.',
+        '由报告提供，未经独立验证。回复送达与决策质量不同；不代表授权或共识。',
+        'प्रदत्त, स्वतंत्र रूप से सत्यापित नहीं। उत्तर मिलना निर्णय की गुणवत्ता से अलग है; यह अनुमति या सहमति नहीं है।'),
+    'Showing at most the first 20 supplied entries per group. Review the source report for the rest.': (
+        'حداکثر ۲۰ مورد نخست هر گروه نمایش داده می‌شود. برای بقیه، گزارش اصلی را بخوانید.',
+        'يُعرض أول 20 عنصرًا على الأكثر لكل مجموعة. راجع التقرير الأصلي للباقي.',
+        '每组最多显示前 20 项，请查看源报告获取其余内容。',
+        'प्रति समूह पहले 20 प्रदत्त मद तक दिखते हैं। शेष के लिए मूल रिपोर्ट देखें।'),
+    'None supplied; absence is not evidence of closure.': (
+        'موردی ارائه نشده؛ نبودِ ثبت به معنی رفع مشکل نیست.', 'لا عناصر مقدمة؛ الغياب لا يثبت الحل.',
+        '未提供条目；缺失不证明问题已解决。', 'कोई मद नहीं दी गई; अनुपस्थिति समाधान का प्रमाण नहीं है।'),
+})
+
+
+def decision_readiness(report):
+    """Return only a bounded, well-shaped optional assessment, never certify it."""
+    value = report.get("decision_readiness")
+    if not isinstance(value, dict) or set(value) != {"status", "gaps", "open_objections", "unknowns"}:
+        return None
+    if value["status"] not in ("HOLD", "UNKNOWN", "REVIEW_REQUIRED"):
+        return None
+    def valid_text(item, limit):
+        return isinstance(item, str) and 0 < len(item) <= limit and bool(item.strip())
+    for key in ("gaps", "open_objections", "unknowns"):
+        entries = value[key]
+        if not isinstance(entries, list) or len(entries) > MAX_ROWS:
+            return None
+        content = "reason" if key == "gaps" else "text"
+        for entry in entries:
+            if not isinstance(entry, dict): return None
+            keys = set(entry)
+            if keys != {"role", "stage", content} and not (key == "gaps" and keys == {content}):
+                return None
+            if not valid_text(entry[content], 10000): return None
+            if "role" in entry and (not valid_text(entry["role"], 300) or not valid_text(entry["stage"], 100)):
+                return None
+    return value
+
+
 def translate(key,lang):
     if lang=="en" or key not in TEXT: return key
     return TEXT[key][("fa","ar","zh-CN","hi").index(lang)]
@@ -763,10 +821,41 @@ def render(report, lang="en"):
     if report.get("note"):
         emit('<p class="notice" dir="auto">'+esc(string(report["note"]))+'</p>')
     emit(('</header>' + '<nav class="report-nav" aria-label="' + t('Report navigation') + '">'))
-    for target,title in (("conclusion","Conclusion"),("coverage","Coverage"),("flow","Meeting flow"),
+    for target,title in (("readiness","Decision readiness"),("conclusion","Conclusion"),("coverage","Coverage"),("flow","Meeting flow"),
                          ("usage","Token usage"),("meeting","Room"),("roster","Role evidence"),("opinions","Opinions")):
         emit('<a href="#'+target+'">'+t(title)+'</a>')
-    emit(('</nav>' + '<section class="decision" aria-labelledby="conclusion">' + '<h2 id="conclusion">' + t('Moderator conclusion') + '</h2>'))
+    emit('</nav><section class="readiness" aria-labelledby="readiness"><h2 id="readiness">'+t("Decision readiness")+'</h2>')
+    assessment = decision_readiness(report)
+    status = assessment["status"] if assessment else "UNKNOWN"
+    status_titles = {"HOLD":"Hold this decision", "UNKNOWN":"Decision readiness is unknown", "REVIEW_REQUIRED":"Await evidence review"}
+    emit(badge(status,"warn")+' <strong>'+t(status_titles[status])+'</strong>')
+    emit('<p class="muted">'+t('Supplied, not independently verified. Response delivery is separate from decision quality; not authorization or consensus.')+'</p>')
+    if assessment is None:
+        emit('<p class="notice">'+t('No valid readiness assessment supplied; evidence gaps, objections and unknowns cannot be inferred.')+'</p>')
+    else:
+        headings = (("gaps","Evidence gaps"),("open_objections","Open objections"),("unknowns","Unknowns"))
+        emit('<div class="grid">')
+        for key,title in headings:
+            emit('<div class="tile"><strong>'+str(len(assessment[key]))+'</strong>'+t(title)+'</div>')
+        emit('</div>')
+        for key,title in headings:
+            entries = assessment[key]
+            emit('<details'+(' open' if entries and len(entries)<=3 else '')+'><summary>'+t(title)+'</summary>')
+            if not entries:
+                emit('<p class="muted">'+t('None supplied; absence is not evidence of closure.')+'</p>')
+            else:
+                emit('<ul>')
+                for entry in entries[:20]:
+                    emit('<li dir="auto">')
+                    if "role" in entry:
+                        emit('<span class="identity" dir="auto">'+esc(entry["role"])+' / '+esc(entry["stage"])+'</span>')
+                    emit(esc(entry["reason" if key == "gaps" else "text"])+'</li>')
+                emit('</ul>')
+            if len(entries)>20:
+                emit('<p class="muted">'+t('Showing at most the first 20 supplied entries per group. Review the source report for the rest.')+'</p>')
+            emit('</details>')
+    emit('</section>')
+    emit(('<section class="decision" aria-labelledby="conclusion">' + '<h2 id="conclusion">' + t('Moderator conclusion') + '</h2>'))
     verdict=report.get("verdict")
     if verdict is not None:
         emit(('<p class="muted">' + t('Supplied advisory conclusion. This is not verified approval or a counted vote.') + '</p>'))

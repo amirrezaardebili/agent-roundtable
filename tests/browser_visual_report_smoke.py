@@ -19,7 +19,12 @@ try{
  assert(root.lang===EXPECTED_LANG && root.dir===EXPECTED_DIR,"locale and direction");
  assert(document.querySelector("h1").textContent===EXPECTED_TITLE,"localized title");
  assert(root.scrollWidth<=innerWidth+1,"responsive report page");
- assert(document.querySelectorAll("nav a").length===7,"section navigation");
+ assert(document.querySelectorAll("nav a").length===8,"section navigation");
+ const readiness=document.querySelector("#readiness").parentElement;
+ assert(readiness.querySelector(".badge").textContent==="HOLD","substantive hold separate from transport");
+ assert(readiness.querySelectorAll(".tile").length===3,"readiness evidence groups");
+ assert(readiness.textContent.includes("Performance acceptance criteria remain unknown."),"supplied unknown text");
+ assert(readiness.scrollWidth<=readiness.clientWidth+1,"responsive readiness "+readiness.scrollWidth+"/"+readiness.clientWidth+" "+[...readiness.querySelectorAll("*")].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.tagName+":"+e.scrollWidth+"/"+e.clientWidth).join(","));
  const flow=document.querySelector("#flow").parentElement;
  assert(flow.querySelectorAll(".timeline-event").length===4,"actual sequence length");
  const sequence=[...flow.querySelectorAll(".timeline-event strong")].map(x=>x.textContent);

@@ -18,9 +18,9 @@ flowchart TD
 
 1. **User:** supplies the goal and allowed evidence. All 222 roles are enabled and planned by default; disable, manually select or opt into focused smart shortlist with [the roster planner](roster.md).
 2. **Moderator:** verifies real host availability and capacity, previews initial calls and round/word caps, confirms substantial budget. A role marked planned is not a response.
-3. **Specialists:** each available authorized participant contributes independently. Short evidence and recommendation; a legitimate abstention is a response only if actually returned.
-4. **Critique:** a bounded round only for conflicting views; use compact excerpts, not broadcasts of the whole transcript. Preserve substantive disagreement, avoid duplicating work.
-5. **Moderator:** compares evidence, risks, options, acceptance tests and unknowns. Disclose declined, unavailable, deferred and unsuccessful participation. Show actual token metadata if available. A consensus is not truth.
+3. **Specialists:** each available authorized participant contributes independently. Short evidence, recommendation, concrete counterclaim and test that could falsify its position; a legitimate abstention is a response only if actually returned.
+4. **Critique:** a bounded round only for conflicting views; use compact excerpts, not broadcasts of the whole transcript. Keep each material objection attributed, with the evidence/test needed to close it. Agreement alone never closes it; preserve open objections at the round or budget cap. Avoid duplicating work.
+5. **Moderator:** compares evidence, risks, options, acceptance tests and unknowns. Disclose declined, unavailable, deferred and unsuccessful participation. Show actual token metadata if available. Separate delivery coverage and decision readiness: HOLD for missing evidence or unresolved issues, UNKNOWN if not assessable, REVIEW_REQUIRED for adequately structured but unverified advice. Agreement is not truth or closure. No extra round without separate owner approval.
 6. **Viewer:** render the real report or planned roster locally using the [visual meeting report](visual-report.md). The offline graphic costs no further inference tokens and is a snapshot, not live monitoring.
 7. **Next action:** separately approve exact scope and execution. [Safe workflows](safe-workflows.md) and [load readiness](load-testing.md) check evidence without starting any operation.
 

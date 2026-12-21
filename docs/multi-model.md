@@ -55,6 +55,18 @@ Add one or more fields to a reviewed private panel JSON; omit them to retain the
 
 This is a policy fragment, not a complete panel configuration. Blind critique replaces peer role/provider/model metadata with opaque session seat labels in challenge prompts; peer text can still disclose identity. The moderator and report retain attributed responses. Structured evidence requests provider claims/references, inferences, assumptions, unknowns and acceptance tests in the same request. Parsing validates shape, not truth, source authenticity or evidence quality; a missing or invalid structured response remains explicit. The additional instructions and response structure can increase input or output tokens even without extra requests. No token or cost reduction is measured.
 
+### Delivery coverage versus decision readiness
+
+Transport `status` and exit codes stay unchanged: `complete` means delivery coverage, not sound advice. The additive `decision_readiness` object contains `status`, `gaps`, `open_objections` and `unknowns`. The latter two list actual structured responses with role, stage and text; they are unverified, not newly inferred votes or facts.
+
+Structured responses now request `recommendation`, `counterpoints` and `open_objections`, in addition to the existing evidence arrays. The two new arrays use the existing 12-entry / 700-character string limits. Older shapes still parse, but missing substantive fields place readiness on HOLD. The structural gate reports:
+
+- **HOLD:** delivery incomplete, structured evidence absent or invalid, recommendation/counterpoint/acceptance test/claim-or-inference missing, objection status not supplied, or any explicit unknown/open objection.
+- **UNKNOWN:** complete plain-text delivery, without structured assessment.
+- **REVIEW_REQUIRED:** all required structural elements present, no explicit open objections or unknowns. Human review is still required. Nonempty strings do not prove meaningful critique, accurate citations or adequate tests. This is not PASS, consensus, verified resolution, or approval.
+
+The objection ledger is deliberately conservative: a previously explicit objection remains listed even if later participants agree, omit it, or claim closure. Evidence and acceptance criteria must be verified separately to close it. The tool never infers resolution from agreement or adds model calls to meet the structure; the owner may authorize a targeted follow-up after reviewing the report.
+
 The optional positive integer ceiling checks comparable actual provider token totals between requests. It stops further calls when the reported total reaches or exceeds the threshold or when attempted usage is unknown/conflicting. A request already in flight, including its input tokens, can exceed the threshold; this is not a hard cost, input or invoice limit. No automatic retry, extra model call or fallback. A stopped or missing stage must remain unattempted; never fabricate a recommendation or mark it complete. A completed final call can reach or exceed the threshold without another stage to stop. The optional reported_token_ceiling_state distinguishes below, reached and unknown; stop_reason describes only an actually prevented subsequent call. Original responses are retained only when safe, subject to privacy filtering and excerpt limits. Use provider account spending controls where available for financial limits.
 
 The local panel preview and consent include these controls. The HTML report is a snapshot; for voluntary minimal metadata snapshots and review-only continuation plans, see [session history](session-history.md). No automatic paid-session resume.

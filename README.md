@@ -22,6 +22,10 @@
 
 [Workspace guide](docs/roster-ui.md) · [Role selection](docs/roster.md) · [Visual report](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md).
 
+## New in v0.12.1
+
+The optional API report now distinguishes response delivery from substantive readiness. A complete delivery can still have HOLD or UNKNOWN; explicit unresolved objections and missing structured evidence remain visible, and REVIEW_REQUIRED means human evidence review is needed, never verified correctness. Native workflow guidance requires a concrete counterargument and discriminating test before claiming resolution. No additional model requests are introduced by this patch. [Release notes](docs/v0.12.1-release-notes.md).
+
 ## New in v0.12
 
 - [Project profile](docs/project-profile.md): identify allowlisted project markers locally and recommend a compact smart-mode team. The full roster remains enabled.
@@ -174,7 +178,7 @@ python3 checks/release_evidence.py
 
 The release evidence harness also requires Git and Node for the declared compatibility tests. Inspect actual CI jobs for the exact release; the source is not an enforcement sandbox, production validation or real-host compatibility certification.
 
-For current v0.12 changes, see [release notes](docs/v0.12-release-notes.md), [v0.11.1 decision-first Markdown](docs/v0.11.1-release-notes.md), [v0.11 venture and copy gates](docs/v0.11-release-notes.md) and [all releases](https://github.com/amirrezaardebili/agent-roundtable/releases). Earlier milestones include the [v0.10 multilingual workspace and portable exports](docs/v0.10-release-notes.md), [v0.9 offline quality evidence and MCP](docs/v0.9-release-notes.md), and [v0.8 local workspace](docs/v0.8-release-notes.md).
+For current v0.12.1 changes, see [release notes](docs/v0.12.1-release-notes.md), [v0.12 local review controls](docs/v0.12-release-notes.md), [v0.11.1 decision-first Markdown](docs/v0.11.1-release-notes.md), [v0.11 venture and copy gates](docs/v0.11-release-notes.md) and [all releases](https://github.com/amirrezaardebili/agent-roundtable/releases). Earlier milestones include the [v0.10 multilingual workspace and portable exports](docs/v0.10-release-notes.md), [v0.9 offline quality evidence and MCP](docs/v0.9-release-notes.md), and [v0.8 local workspace](docs/v0.8-release-notes.md).
 
 ## Independent companion projects
 

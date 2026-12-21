@@ -135,6 +135,44 @@ class CouncilTests(unittest.TestCase):
                 self.assertNotIn("evidence",r["records"][0])
                 self.assertEqual(r["records"][0]["text"],bad)
 
+    def test_substantive_decision_gate_does_not_reward_shallow_agreement(self):
+        cfg=self.optional_panel(structured_evidence=True)
+        calls=[]
+        r=council.deliberate(cfg,"Synthetic",lambda *args:calls.append(1) or "I agree.",[])
+        self.assertEqual(len(calls),5)
+        self.assertEqual(r["status"],"complete")
+        self.assertEqual(r["decision_readiness"]["status"],"HOLD")
+        self.assertIn("Decision readiness: HOLD",council.render_markdown(cfg,r))
+        r=council.deliberate(panel(),"Synthetic",lambda *args:"I agree.",[])
+        self.assertEqual(r["decision_readiness"]["status"],"UNKNOWN")
+
+    def test_substantive_gate_preserves_open_objections_and_evidence_limits(self):
+        cfg=self.optional_panel(structured_evidence=True,max_reported_tokens=50)
+        base={"facts":[{"claim":"fixture declares one writer","source":"Input"}],
+              "inferences":[],"assumptions":[],"unknowns":[],"acceptance_tests":["Measure duplicates under restart"],
+              "recommendation":"Use a unique constraint", "counterpoints":["A queue serializes writes"],"open_objections":[]}
+        calls=[]
+        def fake(role,system,prompt,limit):
+            calls.append(system)
+            data=dict(base)
+            if len(calls)==1: data["open_objections"]=["Queue replay can duplicate writes"]
+            usage=council.extract_usage("openai",{"usage":{"input_tokens":7,"output_tokens":3,"total_tokens":10}})
+            return council.ProviderAnswer(json.dumps(data),usage)
+        r=council.deliberate(cfg,"Synthetic",fake,[])
+        self.assertEqual(len(calls),5)
+        self.assertEqual(r["decision_readiness"]["status"],"HOLD")
+        self.assertEqual(r["decision_readiness"]["open_objections"][0]["text"],"Queue replay can duplicate writes")
+        self.assertIn("Queue replay can duplicate writes",council.render_markdown(cfg,r))
+        self.assertIn("falsifying",calls[0])
+        self.assertIn("remaining objection",calls[2])
+        self.assertIn("not resolve",calls[-1])
+        r=council.deliberate(cfg,"Synthetic",lambda *args: council.ProviderAnswer(json.dumps(base),council.extract_usage("openai",{"usage":{"input_tokens":7,"output_tokens":3,"total_tokens":10}})),[])
+        self.assertEqual(r["decision_readiness"]["status"],"REVIEW_REQUIRED")
+        cfg=self.optional_panel(structured_evidence=True,max_reported_tokens=10)
+        r=council.deliberate(cfg,"Synthetic",fake,[])
+        self.assertEqual(r["decision_readiness"]["status"],"HOLD")
+        self.assertEqual(r["attempted_calls"],1)
+
     def test_reported_token_ceiling_stops_before_later_call_and_moderator(self):
         cfg=self.optional_panel(max_reported_tokens=40)
         calls=[]

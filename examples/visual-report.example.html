@@ -16,6 +16,10 @@ transform:translateY(-180%)}.skip-link:focus{transform:none}
 background:var(--paper);font-size:.9rem;font-weight:600}
 .decision{border:1px solid var(--edge);border-inline-start:4px solid var(--blue);border-radius:12px;padding:1rem;background:var(--paper)}
 .decision pre{margin-bottom:0}
+.readiness{border:1px solid var(--edge);border-inline-start:4px solid var(--amber);border-radius:12px;padding:1rem;background:var(--paper)}
+.readiness .grid{margin:.65rem 0}.readiness .tile{padding:.75rem;min-width:0;background:var(--bg)}
+.readiness ul{padding-inline-start:1.4rem;margin:.5rem 0}.readiness li{margin:.45rem 0;overflow-wrap:anywhere;white-space:pre-wrap;list-style-position:inside}
+.readiness details{margin:.6rem 0}.readiness .identity{color:var(--muted);font-size:.85rem;display:block}
 header{border-bottom:1px solid var(--edge);margin-bottom:1.75rem;padding-bottom:1.2rem}
 h1,h2,h3{line-height:1.25;margin:.35rem 0 .75rem;overflow-wrap:anywhere}
 h1{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.05em}
@@ -106,6 +110,7 @@ th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2
 <p class="muted">Technical role identifiers and opinion text are preserved in their original form.</p>
 <p class="notice" dir="auto">Fictional demo: all role states, responses and token counters are synthetic. No real model was called.</p>
 </header><nav class="report-nav" aria-label="Report navigation">
+<a href="#readiness">Decision readiness</a>
 <a href="#conclusion">Conclusion</a>
 <a href="#coverage">Coverage</a>
 <a href="#flow">Meeting flow</a>
@@ -113,7 +118,32 @@ th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2
 <a href="#meeting">Room</a>
 <a href="#roster">Role evidence</a>
 <a href="#opinions">Opinions</a>
-</nav><section class="decision" aria-labelledby="conclusion"><h2 id="conclusion">Moderator conclusion</h2>
+</nav><section class="readiness" aria-labelledby="readiness"><h2 id="readiness">Decision readiness</h2>
+<span class="badge warn" dir="auto">HOLD</span> <strong>Hold this decision</strong>
+<p class="muted">Supplied, not independently verified. Response delivery is separate from decision quality; not authorization or consensus.</p>
+<div class="grid">
+<div class="tile"><strong>1</strong>Evidence gaps</div>
+<div class="tile"><strong>0</strong>Open objections</div>
+<div class="tile"><strong>1</strong>Unknowns</div>
+</div>
+<details open><summary>Evidence gaps</summary>
+<ul>
+<li dir="auto">
+Synthetic report has incomplete response delivery.</li>
+</ul>
+</details>
+<details><summary>Open objections</summary>
+<p class="muted">None supplied; absence is not evidence of closure.</p>
+</details>
+<details open><summary>Unknowns</summary>
+<ul>
+<li dir="auto">
+<span class="identity" dir="auto">Chair / moderator</span>
+Performance acceptance criteria remain unknown.</li>
+</ul>
+</details>
+</section>
+<section class="decision" aria-labelledby="conclusion"><h2 id="conclusion">Moderator conclusion</h2>
 <p class="muted">Supplied advisory conclusion. This is not verified approval or a counted vote.</p>
 <pre dir="auto">Synthetic example only. No real provider was called and no token usage was measured.</pre>
 </section>

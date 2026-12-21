@@ -230,6 +230,50 @@ class VisualReportTests(unittest.TestCase):
         self.assertNotIn("Collection stopped",flow)
         self.assertNotIn("Supplied budget evidence",viewer.render(sample()))
 
+    def test_decision_readiness_separate_from_completed_transport(self):
+        report={"status":"complete","verdict":"All agree.","records":[
+            {"role":"A","stage":"independent","status":"ok","text":"All agree."},
+            {"role":"Chair","stage":"moderator","status":"ok","text":"All agree."}]}
+        report["decision_readiness"]={"status":"HOLD","gaps":[{"reason":"No concrete option"}],
+            "open_objections":[{"role":"A","stage":"independent","text":"<script>Concern</script>"}],
+            "unknowns":[{"role":"Chair","stage":"moderator","text":"No acceptance test"}]}
+        page=viewer.render(report)
+        readiness=page.split('id="readiness"',1)[1].split('</section>',1)[0]
+        self.assertIn("Supplied status: complete",page)
+        self.assertLess(page.index('id="readiness"'),page.index('id="conclusion"'))
+        self.assertIn("HOLD",readiness)
+        self.assertIn("No concrete option",readiness)
+        self.assertIn("&lt;script&gt;Concern&lt;/script&gt;",readiness)
+        self.assertNotIn("<script>",readiness)
+        self.assertIn("No acceptance test",readiness)
+        self.assertIn("not independently verified",readiness)
+        self.assertIn("not authorization",readiness)
+
+    def test_decision_readiness_invalid_or_legacy_is_unknown(self):
+        report=sample()
+        for value in (None, {}, {"status":"PASS","gaps":[],"open_objections":[],"unknowns":[]},
+                      {"status":"HOLD","gaps":[{"reason":"bad", "role":"A"}],"open_objections":[],"unknowns":[]},
+                      {"status":"REVIEW_REQUIRED","gaps":[],"open_objections":[{"text":"<img src=x>"}],"unknowns":[]}):
+            report["decision_readiness"]=value
+            readiness=viewer.render(report).split('id="readiness"',1)[1].split('</section>',1)[0]
+            self.assertIn("UNKNOWN",readiness)
+            self.assertNotIn("PASS",readiness)
+            self.assertNotIn("<img",readiness)
+        del report["decision_readiness"]
+        self.assertIn("UNKNOWN",viewer.render(report).split('id="readiness"',1)[1].split('</section>',1)[0])
+
+    def test_decision_readiness_localized_and_bounded(self):
+        report=sample()
+        report["decision_readiness"]={"status":"REVIEW_REQUIRED","gaps":[{"reason":f"g-{i:02}"} for i in range(25)],"open_objections":[],"unknowns":[]}
+        for lang,title in {"en":"Decision readiness","fa":"آمادگی تصمیم","ar":"جاهزية القرار","zh-CN":"决策就绪度","hi":"निर्णय की तैयारी"}.items():
+            page=viewer.render(report,lang)
+            readiness=page.split('id="readiness"',1)[1].split('</section>',1)[0]
+            self.assertIn(title,readiness)
+            self.assertIn("REVIEW_REQUIRED",readiness)
+            self.assertIn("25",readiness)
+            self.assertIn("g-19",readiness)
+            self.assertNotIn("g-20",readiness)
+
     def test_missing_and_malformed(self):
         for report in [[], {"records":"bad"}, {"roster":[{"role":"A","enabled":"true","state":"eligible","reason":""}]},
                        {"records":[{"role":"x","stage":"independent","status":"ok","text":{}}]}]:

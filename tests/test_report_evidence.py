@@ -83,6 +83,34 @@ class ReportEvidence(unittest.TestCase):
         del r["token_usage"]["by_provider"]
         self.assertEqual(self.run_check(r)[0],2)
 
+    def test_actual_structured_blind_and_budget_evidence(self):
+        from test_council import council,panel
+        config=panel()
+        config.update(structured_evidence=True,blind_peer_review=True)
+        fixture={"facts":[{"claim":"A","source":"Fixture"}],"inferences":[],"assumptions":[],"unknowns":[],
+                 "acceptance_tests":["Test A"],"recommendation":"Option A","counterpoints":["Option B"],"open_objections":[]}
+        def answer(text):
+            return lambda *args:council.ProviderAnswer(text,council.extract_usage("openai",{"usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15}}))
+        for text,state in (("I agree.","HOLD"),(json.dumps(fixture),"REVIEW_REQUIRED"),(json.dumps({**fixture,"open_objections":["Open test"]}),"HOLD")):
+            r=council.deliberate(config,"fixture",answer(text),[])
+            self.assertEqual(r["decision_readiness"]["status"],state)
+            self.assertEqual(self.run_check(r)[0],0)
+            r["decision_readiness"]["open_objections"].append({"role":"forged","stage":"moderator","text":"Fake"})
+            self.assertEqual(self.run_check(r)[0],10)
+        config["max_reported_tokens"]=15
+        r=council.deliberate(config,"fixture",answer(json.dumps(fixture)),[])
+        self.assertEqual(self.run_check(r)[0],2)
+        r["reported_token_ceiling_state"]="below"
+        self.assertEqual(self.run_check(r)[0],10)
+        r=council.deliberate(config,"fixture",lambda *args:"I agree.",[])
+        self.assertEqual(r["reported_token_ceiling_state"],"unknown")
+        self.assertEqual(self.run_check(r)[0],2)
+        r["decision_readiness"]["status"]="PASS"
+        self.assertEqual(self.run_check(r)[0],2)
+        r=council.deliberate(config,"fixture",lambda *args:"I agree.",[])
+        r["decision_readiness"]["gaps"][0]["reason"]="not_a_reason"
+        self.assertEqual(self.run_check(r)[0],2)
+
     def test_partial_fixture_not_complete(self):
         path=ROOT/"examples"/"visual-report.example.json"
         code,out=self.run_check(path.read_text());self.assertEqual(code,2);self.assertIn("UNKNOWN",out)

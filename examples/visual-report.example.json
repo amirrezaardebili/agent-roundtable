@@ -91,5 +91,21 @@
     }
   },
   "verdict": "Synthetic example only. No real provider was called and no token usage was measured.",
-  "note": "Fictional demo: all role states, responses and token counters are synthetic. No real model was called."
+  "note": "Fictional demo: all role states, responses and token counters are synthetic. No real model was called.",
+  "decision_readiness": {
+    "status": "HOLD",
+    "gaps": [
+      {
+        "reason": "Synthetic report has incomplete response delivery."
+      }
+    ],
+    "open_objections": [],
+    "unknowns": [
+      {
+        "role": "Chair",
+        "stage": "moderator",
+        "text": "Performance acceptance criteria remain unknown."
+      }
+    ]
+  }
 }

@@ -400,10 +400,13 @@ def deliberation_prompt(topic,history,secrets,*,blind_seats=None):
     return prompt
 
 EVIDENCE_FIELDS=("facts","inferences","assumptions","unknowns","acceptance_tests")
+OPTIONAL_EVIDENCE_LISTS=("counterpoints","open_objections")
 EVIDENCE_INSTRUCTION = (
     "Return one JSON object only, with facts (array of objects with claim and source strings), "
     "inferences, assumptions, unknowns, acceptance_tests (arrays of short strings), and optional "
-    "recommendation (short string). Every fact is an unverified provider claim; source must be an "
+    "recommendation (short string), counterpoints (competing options or concrete counterclaims), "
+    "and open_objections (unresolved material objections; use an explicit empty array if none identified). "
+    "Include these three additional fields for substantive readiness. Every fact is an unverified provider claim; source must be an "
     "explicit reference supplied in the input, never an invented citation. If sources are absent, "
     "put the claim under inferences, assumptions or unknowns instead. Empty arrays are fine. "
     "At most 12 entries per array; at most 700 characters per string. Do not invent votes."
@@ -426,19 +429,54 @@ def parse_evidence(text,secrets):
                 and redact(value,secrets)==value)
     try:
         value=json.loads(text,object_pairs_hook=pairs)
-        if not isinstance(value,dict) or set(value)-set(EVIDENCE_FIELDS+("recommendation",)) or not set(EVIDENCE_FIELDS)<=set(value):
+        if not isinstance(value,dict) or set(value)-set(EVIDENCE_FIELDS+OPTIONAL_EVIDENCE_LISTS+("recommendation",)) or not set(EVIDENCE_FIELDS)<=set(value):
             return "invalid",None
-        if any(not isinstance(value[k],list) or len(value[k])>MAX_EVIDENCE_ITEMS for k in EVIDENCE_FIELDS):
+        if any(not isinstance(value[k],list) or len(value[k])>MAX_EVIDENCE_ITEMS for k in EVIDENCE_FIELDS+tuple(k for k in OPTIONAL_EVIDENCE_LISTS if k in value)):
             return "invalid",None
         if any(not isinstance(item,dict) or set(item)!={"claim","source"} or not all(safe_string(v) for v in item.values()) for item in value["facts"]):
             return "invalid",None
-        if any(not safe_string(item) for k in EVIDENCE_FIELDS[1:] for item in value[k]):
+        if any(not safe_string(item) for k in EVIDENCE_FIELDS[1:]+OPTIONAL_EVIDENCE_LISTS for item in value.get(k,[])):
             return "invalid",None
         if "recommendation" in value and not safe_string(value["recommendation"]):
             return "invalid",None
     except (ValueError,RecursionError):
         return "invalid",None
     return "parsed_unverified",value
+
+
+def decision_readiness(records,complete,structured):
+    """Conservative structural triage, never a semantic verdict or verified closure."""
+    gaps=[]
+    objections=[]
+    unknowns=[]
+    if not complete:
+        gaps.append({"reason":"incomplete_delivery"})
+    if not structured:
+        return {"status":"HOLD" if gaps else "UNKNOWN","gaps":gaps,
+                "open_objections":objections,"unknowns":unknowns}
+    for row in records:
+        identity={k:row[k] for k in ("role","stage")}
+        if row.get("evidence_status")!="parsed_unverified":
+            gaps.append({**identity,"reason":"structured_evidence_missing_or_invalid"})
+            continue
+        evidence=row["evidence"]
+        if not evidence.get("recommendation"):
+            gaps.append({**identity,"reason":"missing_recommendation"})
+        if not evidence.get("counterpoints"):
+            gaps.append({**identity,"reason":"missing_counterpoint"})
+        if "open_objections" not in evidence:
+            gaps.append({**identity,"reason":"objection_status_not_supplied"})
+        if not evidence["acceptance_tests"]:
+            gaps.append({**identity,"reason":"missing_acceptance_test"})
+        if not (evidence["facts"] or evidence["inferences"]):
+            gaps.append({**identity,"reason":"missing_claim_or_inference"})
+        # Never infer closure from a later empty list or moderator agreement.
+        for text in evidence.get("open_objections",[]):
+            objections.append({**identity,"text":text})
+        for text in evidence["unknowns"]:
+            unknowns.append({**identity,"text":text})
+    return {"status":"HOLD" if gaps or objections or unknowns else "REVIEW_REQUIRED",
+            "gaps":gaps,"open_objections":objections,"unknowns":unknowns}
 
 
 def council_policy(config):
@@ -522,7 +560,7 @@ def deliberate(config,topic,ask,secrets):
         return row
     mode=MODES[config["mode"]]
     for role in config["participants"]:
-        row=turn(role,"independent","Role: "+role["role"]+". "+mode+" Give a concise independent view: recommendation, alternative, evidence, uncertainty/confidence, tradeoffs, risks, dissent and a proposed acceptance test. Focus on material differences; state not applicable if warranted. Do not invent votes.",topic)
+        row=turn(role,"independent","Role: "+role["role"]+". "+mode+" Give a concise independent view: recommendation, alternative, evidence, uncertainty/confidence, tradeoffs, risks, dissent and a proposed acceptance test. Name a concrete competing option or objection and falsifying evidence; state what test would change your view. Focus on material differences; state not applicable if warranted. Do not invent votes.",topic)
         if row is None: break
     first=[r for r in records if r["status"]=="ok"]
     distinct={(r["provider"],r["model"]) for r in first}
@@ -535,11 +573,11 @@ def deliberate(config,topic,ask,secrets):
             prior_round_prompt=deliberation_prompt(topic,records,secrets,blind_seats=blind_seats)
             for role in config["participants"]:
                 if role["role"] not in eligible or role["role"] not in config.get("challenge_roles",[p["role"] for p in config["participants"]]): continue
-                row=turn(role,"challenge-"+str(index+1),"Role: "+role["role"]+". "+mode+" Respond to the strongest opposing view; explain what changed and name a discriminating test.",prior_round_prompt)
+                row=turn(role,"challenge-"+str(index+1),"Role: "+role["role"]+". "+mode+" Respond to the strongest opposing material counterclaim; cite its actual claim from the supplied peer context, identify a changed or remaining objection, and name a discriminating test or falsifying evidence. Do not claim closure merely from agreement.",prior_round_prompt)
                 if row is None: break
                 if row["status"]!="ok": eligible.discard(role["role"])
             if stop_reason is not None: break
-        mod=turn(config["moderator"],"moderator","Synthesize options, points of agreement, dissent, contradictory evidence, tradeoffs, unknowns, confidence, next steps and acceptance tests. Never claim consensus without evidence, never hide failures or truncated views. State whether the panel is sufficient.",deliberation_prompt(topic,records,secrets))
+        mod=turn(config["moderator"],"moderator","Synthesize options, points of agreement, dissent, contradictory evidence, tradeoffs, unknowns, confidence, next steps and acceptance tests. Never claim consensus without evidence, never hide failures or truncated views. Agreement alone does not resolve objections; keep unresolved objections and unknowns explicit even at the round or budget cap. Identify evidence or tests needed for closure, not additional calls. State whether the panel is sufficient.",deliberation_prompt(topic,records,secrets))
         if mod is not None and mod["status"]=="ok": verdict=mod["text"]
     complete=stop_reason is None and verdict is not None and len(distinct)>=2 and all(r["status"]=="ok" and not r.get("truncated") for r in records)
     roster=[]
@@ -549,6 +587,7 @@ def deliberate(config,topic,ask,secrets):
         roster.append({"role":person["role"],"enabled":True,"state":state,"reason":"Actual first opinion or moderator outcome; inspect each stage separately" if initial else "No response collected"})
     roster.extend({"role":p["role"],"enabled":False,"state":"disabled","reason":"Disabled by panel configuration"} for p in config.get("disabled_participants",[]))
     result={"roster":roster,"status":"complete" if complete else "incomplete","mode":config["mode"],"distinct_successful_panel_models":len(distinct),"planned_calls":config["planned_calls"],"attempted_calls":len(records),"records":records,"verdict":verdict,"token_usage":summarize_usage(config,records),"note":"Advisory output, not verified truth or permission to implement. Peer excerpts may be capped. Provider billing and retention apply."}
+    result["decision_readiness"]=decision_readiness(records,complete,policy["structured_evidence"])
     if policy["blind_peer_review"] or policy["structured_evidence"] or ceiling is not None:
         result["policy"]=policy
         result["stop_reason"]=stop_reason
@@ -580,7 +619,7 @@ def render_markdown(config, result):
     lines=["# Agent Roundtable report","",
            "Advisory only. Opinions are not verified facts or implementation approval. Review dissent and evidence gaps before acting.","",
            "## Coverage","",
-           "- Status: "+result["status"],
+           "- Status: "+result["status"]+" (delivery coverage only)",
            "- Mode: "+result["mode"],
            "- Participants: "+str(len(config["participants"])),
            "- Distinct successful panel models: "+str(result["distinct_successful_panel_models"]),
@@ -605,6 +644,9 @@ def render_markdown(config, result):
     conclusion=records.get((moderator["role"],moderator["provider"],moderator["model"],"moderator"))
     verdict=result.get("verdict")
     lines.extend(["","## Decision at a glance",""])
+    readiness=result.get("decision_readiness")
+    if readiness:
+        lines.extend(["Decision readiness: "+readiness["status"]+". Delivery is not decision quality; no verification or approval. See the evidence ledger below.",""])
     if (conclusion is None or conclusion["status"]!="ok" or
             not isinstance(verdict,str) or not verdict.strip()):
         lines.append("No moderator conclusion was recorded. No consensus or approval is inferred.")
@@ -699,8 +741,17 @@ def render_markdown(config, result):
     lines.extend(["","## Moderator"])
     identity(config["moderator"])
     stage(config["moderator"],"moderator","Moderator conclusion")
+    if readiness:
+        lines.extend(["","## Decision evidence ledger","",
+                      "HOLD: evidence gaps or open issues. UNKNOWN: substantive readiness not assessed. REVIEW_REQUIRED: structure present, human evidence review required.",
+                      "The structural check cannot verify claims, assess concreteness, close objections or authorize implementation. No additional round is automatic; the owner may separately authorize a targeted investigation.",""])
+        for gap in readiness["gaps"]:
+            lines.extend(literal_lines("Evidence gap: "+gap["reason"]+(" — "+gap["role"]+" / "+gap["stage"] if "role" in gap else "")))
+        for field,label in (("open_objections","Open objection (not independently closed)"),("unknowns","Unknown")):
+            for entry in readiness[field]:
+                lines.extend(literal_lines(label+" — "+entry["role"]+" / "+entry["stage"]+": "+entry["text"]))
     lines.extend(["","## Decision status","",
-                  "Agreement, disagreements, uncertainty and next steps are the moderator's advisory synthesis above, if received. Missing responses remain missing. An incomplete report is not a consensus or clearance to proceed."])
+                  "Agreement, disagreements, uncertainty and next steps are the moderator's advisory synthesis above, if received. Missing responses remain missing. Delivery completion is not consensus, substantive resolution or clearance to proceed."])
     return "\n".join(lines)+"\n"
 
 def load_config(path):

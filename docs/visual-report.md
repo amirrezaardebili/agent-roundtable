@@ -6,6 +6,10 @@ The static HTML snapshot shows a supplied-record-order timeline (not measured el
 
 See [private session history](session-history.md) for optional metadata-only snapshots and review-only continuation plans. The separate history feature is supported on POSIX with fail-closed permissions; the HTML viewer itself remains offline.
 
+## Decision readiness versus delivery
+
+Starting with v0.12.1, the offline report separately displays supplied substantive readiness (HOLD, UNKNOWN or REVIEW_REQUIRED). A transport-complete report can have open objections or insufficient evidence. REVIEW_REQUIRED never equates to validated truth or permission to act. A legacy or malformed readiness field remains unknown; the viewer does not make model requests or infer closure.
+
 ## Try it with fictional data
 
 [Download the generated example HTML](../examples/visual-report.example.html) and open it locally for a preview. This is the actual renderer output from the fictional JSON fixture.
