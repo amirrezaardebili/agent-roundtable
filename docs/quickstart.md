@@ -4,12 +4,12 @@
 
 Agent Roundtable helps you discuss a software or product decision with relevant specialist agents before changing anything. Use it when you want independent opinions, a challenge round, and a clear recommendation with risks and tests—not a team of agents automatically editing your repository.
 
-Version 0.9 includes **198 role definitions and 18 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+Version 0.10 includes **198 role definitions and 18 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
 
 
-**New in 0.9:** [offline release evidence](release-evidence.md), [security evidence](security-evidence.md), [report validation](report-evidence.md), [capability doctor](capability-doctor.md), [documentation gate](docs-gate.md), and the [optional local MCP snapshot viewer](mcp-companion.md). The viewer renders a supplied plan or report; it does not execute agents. Host compatibility is tested at protocol/fixture level, not in real Codex or Claude desktop clients.
+**New in 0.10:** The offline workspace and graphical reports support English, Persian, Arabic, Simplified Chinese and Hindi, with right-to-left layouts where appropriate. [Portable host setup](host-compatibility.md) provides explicit, reviewable exports for additional clients; availability and real native execution depend on the host. [Optional cloud architecture](cloud-architecture.md) is a design, not a deployed service. No extra local model calls.
 
-## Start with the unified workspace (v0.9)
+## Start with the unified workspace (v0.10)
 
 Open the [offline workspace example](../examples/roster-ui.example.html) in your local browser, or generate a fresh file from the reviewed package checkout:
 

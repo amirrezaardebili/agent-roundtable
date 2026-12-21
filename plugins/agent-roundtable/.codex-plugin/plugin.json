@@ -1,7 +1,7 @@
 {
   "name": "agent-roundtable",
-  "version": "0.9.0",
-  "description": "Multidisciplinary review toolkit with optional API-backed multi-model councils, specialized engineering, QA, product, design, marketing, security and operations teams, unified offline workspace, configurable team presets and roster policies, offline visual reports, change and load readiness, separate opinion reports, database and marketing evidence gates, local capability selection and engineering gates.",
+  "version": "0.10.0",
+  "description": "Local-first multilingual decision-review toolkit, portable coding-agent workspace exports, optional API councils and read-only MCP snapshots, specialist role profiles, independent evidence reports and quality gates.",
   "author": {
     "name": "Agent Roundtable contributors"
   },
