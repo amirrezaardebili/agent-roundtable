@@ -46,6 +46,8 @@ python3 install.py --project /path/to/your/project
 python3 install.py --project /path/to/your/project --apply
 ```
 
+استخدم مسار المشروع الفعلي بعد مراجعته؛ تُرفض المسارات التي تتضمن روابط رمزية أو junction أو reparse point، بما فيها أسماء /tmp أو /var المستعارة على macOS.
+
 استبدل المسار بمسار مشروعك الفعلي. يضع المثبّت المهارات في `.agents/skills` والأدوار في `.codex/agents` ومدقق النطاق في `.agent-roundtable/checks` والإرشادات الاختيارية في `ROUND_TABLE_RULES.md`. لا تُستبدل الملفات الموجودة ولا تُعدَّل إعدادات المشروع العامة أو الخطافات أو الإعدادات الشاملة دون إذن.
 
 لتفعيل بادئات الطلبات الاختيارية بالإنجليزية والفارسية:

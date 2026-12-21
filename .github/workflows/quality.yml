@@ -39,3 +39,12 @@ jobs:
       - name: Required browser smoke on Linux
         if: runner.os == 'Linux' && matrix.python == '3.12'
         run: python -B checks/release_evidence.py --browser
+      - name: Localized static visual report and MCP snapshot browser fixtures
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tests/browser_visual_report_smoke.py | tee /tmp/roundtable-visual.log
+          test "$(grep -c '"ok": true' /tmp/roundtable-visual.log)" -eq 10
+          python -B tests/browser_mcp_companion_smoke.py | tee /tmp/roundtable-mcp.log
+          test "$(grep -c '"ok": true' /tmp/roundtable-mcp.log)" -eq 2

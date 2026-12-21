@@ -79,6 +79,8 @@ If the preview is appropriate, apply the installation:
 python3 install.py --project "/path/to/your/project" --apply
 ```
 
+Use an explicitly reviewed physical project path. Symlink, junction and reparse-point ancestors are refused (including macOS /tmp or /var aliases).
+
 The installer copies the following project-local files:
 
 | Path in your project | Its purpose |

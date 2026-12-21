@@ -69,6 +69,8 @@ python3 install.py --project "/path/to/your/project"
 python3 install.py --project "/path/to/your/project" --apply
 ```
 
+请使用明确审查过的物理项目路径；包含符号链接、junction 或 reparse point 的路径将被拒绝（包括 macOS 的 /tmp 或 /var 别名）。
+
 Windows 用户如果没有 `python3` 命令，可以使用 `py -3`。
 
 | 项目中的安装位置 | 用途 |

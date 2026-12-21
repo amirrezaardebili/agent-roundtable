@@ -36,7 +36,7 @@ Plan a review, hand it off to Codex, and inspect the recorded evidence without a
 
 ![Agent Roundtable v0.10 local workspace, displaying enabled role profiles, team controls and language selection](docs/assets/roster-ui.png)
 
-[Persian RTL workspace](docs/assets/roster-ui.fa.png) · [Report overview](docs/assets/visual-report.png) · [Meeting room example](docs/assets/meeting-room.png). The report screenshots use a fictional fixture, not live agent activity or measured token usage.
+[Persian RTL workspace](docs/assets/roster-ui.fa.png) · [Report overview](docs/assets/visual-report.png) · [Persian RTL report](docs/assets/visual-report.fa.png) · [v0.8 meeting room example](docs/assets/meeting-room.png). The report screenshots use a fictional fixture, not live agent activity or measured token usage.
 
 ## Install as a Codex plugin
 

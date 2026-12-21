@@ -73,6 +73,8 @@ python3 install.py --project "/path/to/your/project"
 python3 install.py --project "/path/to/your/project" --apply
 ```
 
+समीक्षा किया हुआ वास्तविक प्रोजेक्ट पथ इस्तेमाल करें। प्रतीकात्मक लिंक, junction या reparse point वाले पथ (macOS के /tmp या /var उपनाम सहित) अस्वीकार होते हैं।
+
 | स्थापित पथ | उपयोग |
 |---|---|
 | `.codex/agents/roundtable_*.toml` | स्थानीय, केवल-पठन विशेषज्ञ भूमिकाएँ |

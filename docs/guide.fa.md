@@ -46,6 +46,8 @@ python3 install.py --project /path/to/your/project
 python3 install.py --project /path/to/your/project --apply
 ```
 
+مسیر فیزیکی و بررسی‌شدهٔ پروژه را مشخص کنید؛ مسیرهای دارای پیوند نمادین، junction یا reparse point (از جمله نام مستعار /tmp یا /var در مک) پذیرفته نمی‌شوند.
+
 مسیر واقعی پروژه را جایگزین کنید. مهارت‌ها در `.agents/skills`، نقش‌ها در `.codex/agents`، بررسی‌کنندهٔ محدوده در `.agent-roundtable/checks` و راهنمای اختیاری در `ROUND_TABLE_RULES.md` قرار می‌گیرند. فایل‌های قبلی بازنویسی نمی‌شوند؛ تنظیمات سراسری، hook یا تنظیمات پروژه بی‌اجازه تغییر نمی‌کنند.
 
 برای فعال‌کردن پیشوندهای سادهٔ فارسی و انگلیسی:
