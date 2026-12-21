@@ -55,7 +55,7 @@ class RosterUiTests(unittest.TestCase):
     def test_real_js_policy_builder_matches_planner(self):
         names=roster.catalog_roles()
         script=ui.JS+"\nprocess.stdout.write(JSON.stringify(buildPolicy("+json.dumps(names)+","+json.dumps(names[1:])+",'12','75','0')));"
-        p=subprocess.run(["node","-e",script],capture_output=True,text=True,check=True)
+        p=subprocess.run(["node","-"],input=script,capture_output=True,text=True,check=True)
         policy=json.loads(p.stdout)
         self.assertEqual(policy["disable"],[names[0]])
         self.assertEqual(policy["max_participants"],12)
@@ -84,7 +84,7 @@ class RosterUiTests(unittest.TestCase):
     def test_explicit_presets_select_only_known_roles(self):
         names=roster.catalog_roles()
         script=ui.JS+"\nconst all="+json.dumps(names)+";process.stdout.write(JSON.stringify(Object.fromEntries(['product','engineering','security','quality','database','all'].map(name=>[name,presetRoles(all,name)]))));"
-        result=subprocess.run(["node","-e",script],capture_output=True,text=True)
+        result=subprocess.run(["node","-"],input=script,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
         values=json.loads(result.stdout)
         self.assertEqual(values["all"],names)
@@ -119,7 +119,7 @@ const before=JSON.stringify(state);
 const rejected=malformed.map(raw=>{try{parseImportedPolicy(all,raw);return false;}catch{return true;}});
 process.stdout.write(JSON.stringify({actual,defaults:buildPolicy(all,defaults.checked,defaults.cap,defaults.words,defaults.rounds),rejected,before,after:JSON.stringify(state)}));
 """%(json.dumps(names),json.dumps(original),json.dumps(malformed))
-        result=subprocess.run(["node","-e",js],capture_output=True,text=True)
+        result=subprocess.run(["node","-"],input=js,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
         got=json.loads(result.stdout)
         self.assertEqual(got["actual"],original)

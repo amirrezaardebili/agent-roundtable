@@ -31,7 +31,9 @@ def chromium():
     explicit = os.environ.get("ROUND_TABLE_CHROME")
     if explicit:
         return explicit
-    for name in ("chromium", "chromium-browser", "google-chrome", "chrome"):
+    # Hosted Ubuntu installs a packaged Google Chrome alongside a raw
+    # Chromium snapshot. Prefer the package with its OS sandbox integration.
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"):
         if shutil.which(name):
             return shutil.which(name)
     mac = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -52,7 +54,15 @@ def run_browser(chrome, fixture, profile, width=640):
            "--disable-sync", "--no-first-run", "--no-default-browser-check",
            "--user-data-dir=" + str(profile), "--window-size=" + str(width) + ",900",
            "--virtual-time-budget=4000", "--dump-dom", fixture.as_uri()]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
+    if proc.returncode:
+        # Keep diagnostics scoped to the synthetic process; do not publish
+        # arbitrary browser stderr or disable any sandbox/permission controls.
+        stderr = proc.stderr.lower()
+        reason = ("sandbox initialization failed" if any(marker in stderr for marker in
+                   ("no usable sandbox", "failed to move to new namespace", "namespace sandbox", "sandbox_linux"))
+                  else "browser process failed")
+        raise AssertionError(f"{Path(chrome).name}: {reason} (exit {proc.returncode})")
     match = re.search(r'<pre id="workspace-smoke-result">([^<]+)</pre>', proc.stdout)
     if not match:
         raise AssertionError("Browser fixture did not return test result")
