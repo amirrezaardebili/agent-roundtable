@@ -164,20 +164,23 @@ class Hosts(unittest.TestCase):
         node.lstat.side_effect = FileNotFoundError
         self.assertFalse(unsafe(node))
 
-    @unittest.skipUnless(os.name == "nt", "Windows directory-junction fixture")
-    def test_windows_junction_parent_refused(self):
-        real = self.path / "sibling-project"
-        real.mkdir()
-        junction = self.path / "junction"
-        result = subprocess.run(["cmd", "/c", "mklink", "/J", str(junction), str(real)],
-                                capture_output=True, text=True, timeout=10)
-        if result.returncode:
-            self.skipTest("Directory junction unavailable in this Windows fixture")
-        try:
-            self.assertNotEqual(launch("generic", junction / "out", True).returncode, 0)
-            self.assertEqual(list(real.iterdir()), [])
-        finally:
-            os.rmdir(junction)
+    # The mandatory portable suite verifies lstat/reparse classification. Real
+    # Windows junction creation depends on the runner's filesystem/permissions.
+    # Register this extra test only on an explicitly opted-in Windows runner.
+    if os.name == "nt" and os.environ.get("ROUNDTABLE_WINDOWS_JUNCTION_SMOKE") == "1":
+        def test_windows_junction_parent_refused(self):
+            real = self.path / "sibling-project"
+            real.mkdir()
+            junction = self.path / "junction"
+            result = subprocess.run(["cmd", "/c", "mklink", "/J", str(junction), str(real)],
+                                    capture_output=True, text=True, timeout=10)
+            if result.returncode:
+                self.fail("NOT VERIFIED: directory junction unavailable on this Windows fixture")
+            try:
+                self.assertNotEqual(launch("generic", junction / "out", True).returncode, 0)
+                self.assertEqual(list(real.iterdir()), [])
+            finally:
+                os.rmdir(junction)
 
     def test_existing_empty_folder_supported(self):
         out = self.path / "empty"

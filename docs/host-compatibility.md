@@ -57,6 +57,8 @@ Examples of opt-in configuration surfaces (not commands executed by the exporter
 - Grok Build / Terminal UI: [Agents Window MCP](https://docs.grok.com/build/agents-window/mcp), [Terminal UI MCP](https://docs.grok.com/build/features/mcp-servers).
 - Others: a compatible local MCP client may call the tool. No inline UI guaranteed.
 
+Windows reparse-point classification is tested with deterministic synthetic stat records on every platform; the actual directory-junction fixture is a separate opt-in Windows check. On a Windows PowerShell runner that permits junction creation, run `$env:ROUNDTABLE_WINDOWS_JUNCTION_SMOKE="1"; python -B -m unittest discover -s tests -p test_host_setup.py`. If junction creation fails, that optional check reports NOT VERIFIED/fails rather than claiming a pass. No actual Windows junction was verified on macOS, and the Windows-only check is not registered in the mandatory portable suite there.
+
 Only synthetic fixtures were used for in-browser protocol tests. The chat host may retain conversation data and use its normal model allowance; only explicitly approved public-safe snapshots should be passed to it.
 
 ## Verification checklist
