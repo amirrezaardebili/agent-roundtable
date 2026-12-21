@@ -1,7 +1,7 @@
 {
   "name": "agent-roundtable",
-  "version": "0.11.1",
-  "description": "Local-first multilingual developer decision review with venture readiness, product feature and UX copy gates, portable hosts, optional API councils, MCP snapshots and quality gates.",
+  "version": "0.12.0",
+  "description": "Local-first multilingual decision review with optional evidence and token guard, private session history, stack profile, portable hosts, MCP snapshots and quality gates.",
   "author": {
     "name": "Agent Roundtable contributors"
   },

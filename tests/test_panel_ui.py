@@ -2,6 +2,7 @@ import importlib.util
 import pathlib
 import sys
 import tempfile
+import textwrap
 import json
 import os
 import unittest
@@ -27,6 +28,22 @@ class PanelUiTests(unittest.TestCase):
         self.assertIn("3",preview)
         self.assertIn("Disabled",preview)
         self.assertIn("Fictional choice",preview)
+
+    def test_optional_policy_fields_and_preview_disclosure(self):
+        self.assertEqual(ui.panel_policy(False,False,""),{})
+        self.assertEqual(ui.panel_policy(True,True,"1200"),
+                         {"blind_peer_review":True,"structured_evidence":True,"max_reported_tokens":1200})
+        for bad in ("0","-1","1.5","１２","a"," "*3+"1", "9"*20):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                ui.panel_policy(True,False,bad)
+        config={**raw(),**ui.panel_policy(True,True,"1200")}
+        with patch.object(ui.council,"validate_config",return_value={**ui.checked_panel(raw(),"Synthetic"),**ui.panel_policy(True,True,"1200")}), patch.object(ui.council,"ask_provider",side_effect=AssertionError("offline")):
+            for lang in ui.LANGUAGES:
+                loc=ui.PanelLanguage(lang);preview=ui.preview_panel(config,"Synthetic",lang=lang)
+                self.assertIn(loc.text("preview_blind",value=loc.text("yes")),preview)
+                self.assertIn(loc.text("preview_evidence",value=loc.text("yes")),preview)
+                self.assertIn(loc.text("preview_reported",tokens="1200"),preview)
+                self.assertIn(loc.text("preview_policy_limits"),preview)
 
     def test_required_consent_and_key_validation(self):
         def forbidden(*args): self.fail("no request allowed")
@@ -327,10 +344,30 @@ class PanelUiTests(unittest.TestCase):
                 preview_button.options["command"]()
                 tester.assertIn("openai / exact-model-one",preview.value)
                 tester.assertIn("anthropic / exact-model-two",preview.value)
-                consents=[w for w in widgets if isinstance(w,classes["Checkbutton"]) and "text" in w.options]
+                consent_labels={textwrap.fill(ui.MESSAGES["en"][k],width=74,break_long_words=False,break_on_hyphens=False)
+                                for k in ("consent_topic","consent_share")}
+                consents=[w for w in widgets if isinstance(w,classes["Checkbutton"]) and w.options.get("text") in consent_labels]
                 tester.assertEqual(len(consents),2)
                 for widget in consents:widget.options["variable"].set(True)
                 tester.assertEqual(run_button.options["state"],"normal")
+                policy_toggle=lambda key:next(w for w in widgets if isinstance(w,classes["Checkbutton"]) and w.options.get("text")==ui.MESSAGES["en"][key])
+                blind=policy_toggle("blind_review")
+                evidence=policy_toggle("structured_evidence")
+                ceiling=next(w.options["textvariable"] for w in normal if w.parent.options.get("text")==ui.MESSAGES["en"]["review_policy"])
+                for var,value in ((blind.options["variable"],True),(evidence.options["variable"],True),(ceiling,"1200")):
+                    var.set(value)
+                    tester.assertEqual(run_button.options["state"],"disabled")
+                    tester.assertTrue(all(w.options["variable"].get() is False for w in consents))
+                    preview_button.options["command"]()
+                    for widget in consents:widget.options["variable"].set(True)
+                    tester.assertEqual(run_button.options["state"],"normal")
+                tester.assertIn("1200",preview.value)
+                run_button.options["command"]()  # Decline the final modal; no provider calls.
+                tester.assertEqual(len(confirmations),1)
+                local=ui.PanelLanguage()
+                tester.assertIn(local.text("preview_blind",value=local.text("yes")),confirmations[0])
+                tester.assertIn(local.text("preview_reported",tokens="1200"),confirmations[0])
+                tester.assertIn(local.text("preview_policy_limits"),confirmations[0])
                 selector=next(w for w in widgets if w.options.get("values")==tuple(ui.LANGUAGES.values()))
                 selector.options["textvariable"].set(ui.LANGUAGES["fa"])
                 selector.bindings["<<ComboboxSelected>>"](None)
@@ -349,7 +386,13 @@ class PanelUiTests(unittest.TestCase):
         ttk=types.ModuleType("tkinter.ttk")
         for name,value in classes.items():setattr(ttk,name,value)
         dialogs=types.ModuleType("tkinter.messagebox");files=types.ModuleType("tkinter.filedialog")
+        confirmations=[]
+        dialogs.askyesno=lambda title,body,**kwargs:confirmations.append(body) or False
         scroll=types.ModuleType("tkinter.scrolledtext");scroll.ScrolledText=Text
         tk.ttk=ttk;tk.messagebox=dialogs;tk.filedialog=files
-        with patch.dict(sys.modules,{"tkinter":tk,"tkinter.ttk":ttk,"tkinter.messagebox":dialogs,"tkinter.filedialog":files,"tkinter.scrolledtext":scroll}), patch.object(ui.council,"ask_provider",side_effect=AssertionError("provider must not be called")):
+        validator=ui.council.validate_config
+        def validate_with_policy(data):
+            base={k:v for k,v in data.items() if k not in {"blind_peer_review","structured_evidence","max_reported_tokens"}}
+            return {**validator(base),**{k:v for k,v in data.items() if k not in base}}
+        with patch.dict(sys.modules,{"tkinter":tk,"tkinter.ttk":ttk,"tkinter.messagebox":dialogs,"tkinter.filedialog":files,"tkinter.scrolledtext":scroll}), patch.object(ui.council,"ask_provider",side_effect=AssertionError("provider must not be called")), patch.object(ui.council,"validate_config",side_effect=validate_with_policy):
             self.assertEqual(ui.launch(),0)

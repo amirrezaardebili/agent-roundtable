@@ -1,0 +1,14 @@
+{
+  "status": "incomplete",
+  "planned_calls": 3,
+  "attempted_calls": 2,
+  "roster": [
+    {"role": "roundtable_backend", "enabled": true, "state": "received"},
+    {"role": "Synthetic custom role", "enabled": true, "state": "not_attempted"},
+    {"role": "roundtable_frontend", "enabled": true, "state": "unavailable"}
+  ],
+  "records": [
+    {"role": "roundtable_backend", "stage": "independent", "status": "ok", "text": "Fictional marker; not a real response."},
+    {"role": "roundtable_frontend", "stage": "independent", "status": "unavailable"}
+  ]
+}

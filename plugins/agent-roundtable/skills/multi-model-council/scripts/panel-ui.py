@@ -14,6 +14,31 @@ from panel_locale import LANGUAGES, MESSAGES, PanelLanguage
 PROVIDERS = tuple(council.PROVIDERS)
 
 
+def panel_policy(blind, evidence, reported_tokens):
+    """Construct optional policy without storing keys or mutating the panel."""
+    if type(blind) is not bool or type(evidence) is not bool or not isinstance(reported_tokens,str):
+        raise ValueError("Invalid review policy.")
+    policy={}
+    if blind: policy["blind_peer_review"]=True
+    if evidence: policy["structured_evidence"]=True
+    if reported_tokens!="":
+        if (not reported_tokens.isascii() or not reported_tokens.isdecimal()
+                or len(reported_tokens)>12 or int(reported_tokens)<1):
+            raise ValueError("Reported-token stop: enter 1–12 ASCII digits and a positive value, or leave blank.")
+        policy["max_reported_tokens"]=int(reported_tokens)
+    return policy
+
+
+def policy_preview(cfg,local):
+    """Same exact opt-in policy and caveats in preview and final confirmation."""
+    on=lambda flag:local("yes" if cfg.get(flag,False) else "no")
+    reported=cfg.get("max_reported_tokens")
+    return [local("preview_blind",value=on("blind_peer_review")),
+            local("preview_evidence",value=on("structured_evidence")),
+            local("preview_reported",tokens=str(reported) if reported is not None else local("policy_disabled")),
+            local("preview_policy_limits")]
+
+
 def checked_panel(raw, topic):
     if not isinstance(topic,str) or not topic.strip() or len(topic)>council.MAX_PROMPT:
         raise ValueError("Enter a nonempty topic within the supported size.")
@@ -40,7 +65,7 @@ def preview_panel(raw, topic, *, lang="en"):
            local("preview_calls",calls=cfg["planned_calls"]),
            local("preview_each",tokens=cfg["max_output_tokens"]),
            local("preview_total",tokens=cfg["planned_calls"]*cfg["max_output_tokens"]),
-           local("preview_cost"), "",local("preview_roles")]
+           local("preview_cost"), "",*policy_preview(cfg,local),"",local("preview_roles")]
     for p in cfg["participants"]:
         lines.append(local("preview_active",role=p["role"],provider=p["provider"],model=p["model"],
                            challenge=local("yes" if p["role"] in cfg["challenge_roles"] else "no")))
@@ -237,6 +262,8 @@ def localized_error(local, error):
         elif name.startswith("Participant "):
             name=local.text("label_participant",number=name[len("Participant "):])
         return local.text("invalid_model",name=name)
+    if message.startswith("Reported-token stop:"):
+        return local.text("invalid_reported_stop")
     if message=="Enter a nonempty topic within the supported size.":
         return local.text("invalid_topic")
     if message.startswith("Possible secret") or message.startswith("Possible credential"):
@@ -357,8 +384,18 @@ def launch():
         ("max_calls",ttk.Spinbox(budget,textvariable=calls,from_=3,to=25,width=12)))):
         local_widget(ttk.Label,budget,label,wraplength=200).grid(row=0,column=col,sticky="w",padx=6)
         widget.grid(row=1,column=col,sticky="ew",padx=6)
+    policy=local_widget(ttk.LabelFrame,setup,"review_policy",padding=7)
+    policy.grid(row=3,column=0,sticky="ew",pady=(0,8))
+    policy.columnconfigure(1,weight=1)
+    blind=tk.BooleanVar(value=False);evidence=tk.BooleanVar(value=False)
+    reported_tokens=tk.StringVar()
+    local_widget(ttk.Checkbutton,policy,"blind_review",variable=blind).grid(row=0,column=0,columnspan=2,sticky="w",padx=4)
+    local_widget(ttk.Checkbutton,policy,"structured_evidence",variable=evidence).grid(row=1,column=0,columnspan=2,sticky="w",padx=4)
+    local_widget(ttk.Label,policy,"reported_stop",wraplength=410).grid(row=2,column=0,sticky="w",padx=4)
+    ttk.Entry(policy,textvariable=reported_tokens,width=16).grid(row=2,column=1,sticky="w",padx=4)
+    local_widget(ttk.Label,policy,"policy_setup_note",wraplength=670).grid(row=3,column=0,columnspan=2,sticky="w",padx=4)
     key_frame=local_widget(ttk.LabelFrame,setup,"key_slots",padding=7)
-    key_frame.grid(row=3,column=0,sticky="ew")
+    key_frame.grid(row=4,column=0,sticky="ew")
     key_frame.columnconfigure(1,weight=1)
     key_vars={}
     names={"openai":"OpenAI","anthropic":"Anthropic","gemini":"Gemini","xai":"xAI / Grok","deepseek":"DeepSeek"}
@@ -367,7 +404,7 @@ def launch():
         ttk.Label(key_frame,text=names[p]).grid(row=i,column=0,sticky="w",padx=3,pady=2)
         ttk.Entry(key_frame,textvariable=key_vars[p],show="*").grid(row=i,column=1,sticky="ew",padx=3,pady=2)
     local_widget(ttk.Label,key_frame,"key_note",wraplength=700).grid(row=5,column=0,columnspan=2,sticky="w")
-    local_widget(ttk.Button,setup,"continue",command=lambda:(notebook.select(review),topic_widget.focus_set())).grid(row=4,column=0,sticky="e",pady=8)
+    local_widget(ttk.Button,setup,"continue",command=lambda:(notebook.select(review),topic_widget.focus_set())).grid(row=5,column=0,sticky="e",pady=8)
 
     review.columnconfigure(0,weight=1);review.rowconfigure(3,weight=1)
     local_widget(ttk.Label,review,"topic_label",wraplength=700).grid(row=0,column=0,sticky="w")
@@ -411,7 +448,8 @@ def launch():
             return int(value)
         raw={"participants":people,"moderator":{"role":mod_role.get().strip(),"provider":mod_provider.get(),"model":mod_model.get().strip()},
              "challenge_roles":challenge,"mode":mode.get(),"rounds":number(rounds,"Challenge rounds"),
-             "max_output_tokens":number(tokens,"Output token ceiling"),"max_calls":number(calls,"Maximum requests")}
+             "max_output_tokens":number(tokens,"Output token ceiling"),"max_calls":number(calls,"Maximum requests"),
+             **panel_policy(blind.get(),evidence.get(),reported_tokens.get())}
         return raw,topic_widget.get("1.0","end-1c").strip()
 
     def refresh_run_button(*_args):
@@ -485,7 +523,9 @@ def launch():
         if busy or exporting:return
         def confirm_run():
             refresh_run_button()
-            return messagebox.askyesno(local.text("confirm_run_title"),local.text("confirm_run_body"),parent=root)
+            current_raw,current_topic=snapshot()
+            policy_info="\n".join(policy_preview(checked_panel(current_raw,current_topic),local.text))
+            return messagebox.askyesno(local.text("confirm_run_title"),local.text("confirm_run_body")+"\n\n"+policy_info,parent=root)
         try:
             approved=gate.authorize(snapshot,lambda:{p:v.get() for p,v in key_vars.items()},
                                    lambda:(consent_topic.get(),consent_share.get()),confirm_run)
@@ -547,7 +587,7 @@ def launch():
     run_button.grid(row=6,column=0,sticky="e",pady=6)
     # Edits invalidate the review even if subsequently changed back. The Run
     # button reflects readiness; execute() still repeats all authorization checks.
-    for var in [v for slot in slots for v in slot]+[mod_role,mod_provider,mod_model,mode,rounds,tokens,calls]+list(key_vars.values()):
+    for var in [v for slot in slots for v in slot]+[mod_role,mod_provider,mod_model,mode,rounds,tokens,calls,blind,evidence,reported_tokens]+list(key_vars.values()):
         var.trace_add("write",invalidate_review)
     def consent_changed(*_args):
         if gate.confirming: gate.invalidate()

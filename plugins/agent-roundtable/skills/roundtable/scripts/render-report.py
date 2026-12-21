@@ -85,6 +85,24 @@ gap:.55rem;margin:1rem 0;list-style:none;padding:0}
 .seat-grid .seat{padding:.52rem}.seat-grid .seat-state{font-size:.74rem;font-weight:700}
 .seat-grid .seat strong{font-size:.82rem}.legend{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0}
 .legend li{margin:0}.legend .badge{margin:0}.seat-state{font-weight:650}
+
+.flow .step{position:relative;border-radius:12px;border-top:3px solid var(--blue);min-width:0}
+.flow .step strong{font-size:1.55rem;font-variant-numeric:tabular-nums;display:block;line-height:1.25;color:var(--text)}
+.flow .step p{margin:0;color:var(--muted);font-size:.83rem}
+.timeline-panel{padding:clamp(.65rem,2vw,1.3rem);background:var(--paper);border:1px solid var(--edge);border-radius:16px}
+.timeline{list-style:none;padding:0;margin:1rem 0 0;border-inline-start:2px solid var(--edge)}
+.timeline-event{position:relative;margin:0 0 .85rem;padding:0 0 0 1.15rem;padding-inline-start:1.15rem;padding-inline-end:0;min-width:0}
+.timeline-event::before{content:"";position:absolute;inset-inline-start:-6px;top:.9rem;width:10px;height:10px;
+border-radius:50%;border:2px solid var(--paper);background:var(--muted)}
+.timeline-event.received::before{background:var(--green)}.timeline-event.attention::before{background:var(--amber)}
+.timeline-card{padding:.8rem;border:1px solid var(--edge);border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;background:var(--bg);align-items:start;min-width:0}
+.timeline-card strong{display:block;line-height:1.3;overflow-wrap:anywhere}
+.timeline-card .timeline-meta{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+.timeline-card .timeline-index{color:var(--blue);font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums}
+.timeline-card .timeline-result{max-width:100%;text-align:end}
+.timeline-unrecorded{list-style:none;margin:.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}
+.timeline-unrecorded li{padding:.55rem;border:1px solid var(--edge);border-radius:8px;overflow-wrap:anywhere}
+@media(max-width:480px){.timeline-card{grid-template-columns:minmax(0,1fr)}.timeline-card .timeline-result{text-align:start}}
 @media(max-width:620px){main{padding:1rem}.report-nav{gap:.35rem}.report-nav a{padding:.55rem;font-size:.85rem}
 th,td{font-size:.88rem;padding:.45rem}.roundtable{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
 .roundtable:before{display:none}.roundtable .hub{grid-area:auto;grid-column:1/-1;padding:.75rem}
@@ -551,6 +569,77 @@ TEXT = {'Critique has no prior successful response.': ('نقد بدون پاسخ
  'unknown': ('نامشخص', 'غير معروف', '未知', 'अज्ञात'),
  'unsuccessful': ('ناموفق', 'فاشل', '失败', 'असफल')}
 
+TEXT.update({'Recorded sequence': ('ترتیب ثبت\u200cشده', 'التسلسل المسجل', '记录顺序', 'दर्ज क्रम'),
+ 'Supplied record order; not a live feed or measured duration.': ('ترتیب سوابق ارائه\u200cشده؛ نه '
+                                                                  'جریان زنده و نه مدت\u200cزمان '
+                                                                  'اندازه\u200cگیری\u200cشده.',
+                                                                  'ترتيب السجلات المعطاة؛ ليس بثًا '
+                                                                  'مباشرًا ولا مدة مقاسة.',
+                                                                  '按所提供的记录排序；不是实时流或实测时长。',
+                                                                  'प्रदत्त रिकॉर्ड का क्रम; लाइव फ़ीड '
+                                                                  'या मापी अवधि नहीं।'),
+ 'Record gap against supplied plan:': ('کسری سوابق نسبت به برنامه ارائه\u200cشده:',
+                                       'فجوة السجلات مقابل الخطة المقدمة:',
+                                       '与所提供计划的记录差额：',
+                                       'प्रदत्त योजना के मुकाबले रिकॉर्ड का अंतर:'),
+ 'Responses / records': ('پاسخ\u200cها / سوابق', 'الردود / السجلات', '回复 / 记录', 'उत्तर / रिकॉर्ड'),
+ 'Reported total tokens:': ('کل توکن\u200cهای گزارش\u200cشده:',
+                            'إجمالي الرموز المبلغ عنه:',
+                            '报告的总令牌：',
+                            'रिपोर्ट किए गए कुल टोकन:'),
+ 'Other recorded stages': ('سایر مراحل ثبت\u200cشده', 'مراحل أخرى مسجلة', '其他已记录阶段', 'अन्य दर्ज चरण'),
+ 'Roster state only; no event or attempt is inferred.': ('فقط وضعیت فهرست؛ هیچ رویداد یا تلاشی استنباط '
+                                                         'نمی\u200cشود.',
+                                                         'حالة القائمة فقط؛ لا استنتاج لحدث أو محاولة.',
+                                                         '仅名单状态；不推断事件或尝试。',
+                                                         'केवल सूची की स्थिति; किसी घटना या प्रयास का '
+                                                         'अनुमान नहीं।'),
+ 'Records with a supplied total token count:': ('سوابق دارای شمار کل توکن ارائه\u200cشده:',
+                                                'السجلات ذات إجمالي رموز مقدم:',
+                                                '提供总令牌数的记录：',
+                                                'प्रदत्त कुल टोकन संख्या वाले रिकॉर्ड:'),
+ 'Reported outcome': ('نتیجه ارائه\u200cشده', 'النتيجة المقدمة', '报告的结果', 'प्रदत्त परिणाम')})
+
+TEXT.update({'Supplied budget evidence': ('شواهد بودجه ارائه\u200cشده',
+                              'أدلة الميزانية المقدمة',
+                              '提供的预算证据',
+                              'प्रदत्त बजट साक्ष्य'),
+ 'Reported ceiling state:': ('وضعیت سقف گزارش\u200cشده:',
+                             'حالة الحد المبلغ عنه:',
+                             '报告的上限状态：',
+                             'रिपोर्ट की गई सीमा की स्थिति:'),
+ 'Below': ('کمتر از سقف', 'دون الحد', '低于上限', 'सीमा से नीचे'),
+ 'Reached': ('به سقف رسیده', 'بلغ الحد', '达到上限', 'सीमा तक पहुँचा'),
+ 'Unknown': ('نامشخص', 'غير معروف', '未知', 'अज्ञात'),
+ 'Stop reason:': ('علت توقف:', 'سبب التوقف:', '停止原因：', 'रुकने का कारण:'),
+ 'None supplied': ('ارائه نشده', 'غير مقدم', '未提供', 'प्रदत्त नहीं'),
+ 'Collection stopped because reported token usage was unknown': ('جمع\u200cآوری پاسخ به علت '
+                                                                 'نامشخص\u200cبودن مصرف توکن '
+                                                                 'گزارش\u200cشده متوقف شد',
+                                                                 'توقف جمع الردود لأن استخدام الرموز '
+                                                                 'المبلغ عنه غير معروف',
+                                                                 '因报告的令牌用量未知，停止收集',
+                                                                 'रिपोर्ट किए गए टोकन उपयोग के अज्ञात '
+                                                                 'होने से संग्रह रुका'),
+ 'Collection stopped after reported token ceiling was reached': ('جمع\u200cآوری پاسخ پس از رسیدن به '
+                                                                 'سقف توکن گزارش\u200cشده متوقف شد',
+                                                                 'توقف جمع الردود بعد بلوغ حد الرموز '
+                                                                 'المبلغ عنه',
+                                                                 '达到报告的令牌上限后停止收集',
+                                                                 'रिपोर्ट की गई टोकन सीमा तक पहुँचने '
+                                                                 'के बाद संग्रह रुका'),
+ 'Unrecognized supplied stop reason': ('علت توقف ارائه\u200cشده ناشناخته است',
+                                       'سبب التوقف المقدم غير معروف',
+                                       '无法识别所提供的停止原因',
+                                       'प्रदत्त रुकने का कारण अज्ञात है'),
+ 'Supplied, not independently verified; not a hard spending cap.': ('ارائه\u200cشده، بدون تأیید مستقل؛ '
+                                                                    'سقف قطعی هزینه نیست.',
+                                                                    'مقدم دون تحقق مستقل؛ ليس سقف '
+                                                                    'إنفاق قطعيًا.',
+                                                                    '所提供的数据未经独立验证；并非硬性支出上限。',
+                                                                    'प्रदत्त, स्वतंत्र रूप से सत्यापित '
+                                                                    'नहीं; यह कठोर खर्च सीमा नहीं है।')})
+
 def translate(key,lang):
     if lang=="en" or key not in TEXT: return key
     return TEXT[key][("fa","ar","zh-CN","hi").index(lang)]
@@ -674,8 +763,8 @@ def render(report, lang="en"):
     if report.get("note"):
         emit('<p class="notice" dir="auto">'+esc(string(report["note"]))+'</p>')
     emit(('</header>' + '<nav class="report-nav" aria-label="' + t('Report navigation') + '">'))
-    for target,title in (("conclusion","Conclusion"),("coverage","Coverage"),("usage","Token usage"),
-                         ("flow","Meeting flow"),("meeting","Room"),("roster","Role evidence"),("opinions","Opinions")):
+    for target,title in (("conclusion","Conclusion"),("coverage","Coverage"),("flow","Meeting flow"),
+                         ("usage","Token usage"),("meeting","Room"),("roster","Role evidence"),("opinions","Opinions")):
         emit('<a href="#'+target+'">'+t(title)+'</a>')
     emit(('</nav>' + '<section class="decision" aria-labelledby="conclusion">' + '<h2 id="conclusion">' + t('Moderator conclusion') + '</h2>'))
     verdict=report.get("verdict")
@@ -701,6 +790,82 @@ def render(report, lang="en"):
     elif reported<len(roles):
         emit(('<p class="muted">' + t('Enablement totals cover only supplied roster entries.') + '</p>'))
     emit(('<p class="muted">' + t('Attempted / planned calls:') + ' ')+t(num(report.get("attempted_calls")))+' / '+t(num(report.get("planned_calls")))+('. ' + t('Roles may have more than one attempt. A failed stage or missing record is not a vote.') + '</p>' + '</section>'))
+
+    # A decision timeline derived solely from the supplied record sequence. No
+    # wall-clock times, progress percent, or inferred stage attempts are added.
+    emit(('<section aria-labelledby="flow">' + '<h2 id="flow">' + t('Meeting flow') + '</h2>'))
+    emit('<p class="muted">'+t("Supplied record order; not a live feed or measured duration.")+'</p>')
+    stage_rows={"Independent":[], "Critique":[], "Moderator":[], "Other recorded stages":[]}
+    for row in records:
+        stage=row["stage"]
+        key=("Independent" if stage=="independent" else "Critique" if stage.startswith("challenge-")
+             else "Moderator" if stage=="moderator" else "Other recorded stages")
+        stage_rows[key].append(row)
+    emit('<div class="flow">')
+    for name,rows in stage_rows.items():
+        if name=="Other recorded stages" and not rows:
+            continue
+        emit('<div class="step"><h3>'+t(name)+'</h3><strong>'+
+             str(sum(has_response(r) for r in rows))+' / '+str(len(rows))+
+             '</strong><p>'+t("Responses / records")+'</p></div>')
+    emit('</div>')
+    planned=report.get("planned_calls")
+    attempted=report.get("attempted_calls")
+    gap=(str(planned-len(records)) if not issues and num(planned)!="unknown"
+         and num(attempted)==str(len(records)) and planned>=len(records) else "unknown")
+    known_totals=sum(isinstance(row.get("usage"),dict) and
+                     num(row["usage"].get("total_tokens"))!="unknown" for row in records)
+    emit('<p class="muted">'+t("Record gap against supplied plan:")+' '+t(gap)+'</p>')
+    emit('<p class="muted">'+t("Records with a supplied total token count:")+' '+
+         (str(known_totals)+' / '+str(len(records)) if records else t("unknown"))+'</p>')
+
+    if "reported_token_ceiling_state" in report or "stop_reason" in report:
+        state=report.get("reported_token_ceiling_state")
+        reason=report.get("stop_reason")
+        state_text=("Below" if state=="below" else "Reached" if state=="reached" else "Unknown")
+        reason_text=("None supplied" if reason is None else
+                     "Collection stopped after reported token ceiling was reached" if reason=="reported_token_ceiling_reached" else
+                     "Collection stopped because reported token usage was unknown" if reason=="reported_token_usage_unknown" else
+                     "Unrecognized supplied stop reason")
+        emit('<div class="notice"><h3>'+t("Supplied budget evidence")+'</h3>'+
+             '<p>'+t("Reported ceiling state:")+' '+t(state_text)+'</p>'+
+             '<p>'+t("Stop reason:")+' '+t(reason_text)+'</p>'+
+             '<p class="muted">'+t("Supplied, not independently verified; not a hard spending cap.")+'</p></div>')
+    # Preserve the input sequence even if stages interleave or the integrity
+    # check flags contradictions. The user can expand long sequences on demand.
+    emit('<details class="timeline-panel"'+(' open' if len(records)<=20 else '')+'><summary>'+
+         t("Recorded sequence")+' ('+str(len(records))+')</summary>')
+    if records:
+        emit('<ol class="timeline">')
+        for index,row in enumerate(records,1):
+            received=has_response(row)
+            result=(t("Received") if received else t("No answer text provided") if row["status"]=="ok"
+                    else t(label(row["status"])))
+            u=row.get("usage")
+            total=num(u.get("total_tokens")) if isinstance(u,dict) else "unknown"
+            emit('<li class="timeline-event '+('received' if received else 'attention')+'"><div class="timeline-card">'+
+                 '<div><span class="timeline-index">#'+str(index)+'</span><strong dir="auto">'+esc(row["role"])+
+                 '</strong><span class="timeline-meta" dir="auto">'+esc(row["stage"])+'</span></div>'+
+                 '<div class="timeline-result">'+badge(result,"good" if received else "warn")+
+                 (badge(t("Response size limit reached; text truncated."),"warn") if row.get("truncated") is True else "")+
+                 '<p class="timeline-meta">'+t("Reported total tokens:")+' '+t(total)+'</p></div></div></li>')
+        emit('</ol>')
+    else:
+        emit('<p>'+t("No recorded opinions.")+'</p>')
+    emit('</details>')
+    missing=[role for role in roles if not groups.get(role)]
+    if missing:
+        emit('<details class="role-group"'+(' open' if len(missing)<=12 else '')+'><summary>'+
+             t("No recorded attempts")+' ('+str(len(missing))+')</summary>'+
+             '<p class="muted">'+t("Roster state only; no event or attempt is inferred.")+'</p>'+
+             '<ul class="timeline-unrecorded">')
+        for role in missing:
+            active,state,_=roles[role]
+            activation="Enabled" if active is True else "Disabled" if active is False else "Enablement unknown"
+            emit('<li><strong dir="auto">'+esc(role)+'</strong><br>'+badge(t(activation))+
+                 badge(t(label(state)))+'</li>')
+        emit('</ul></details>')
+    emit('</section>')
     usage=report.get("token_usage")
     usage_supplied=isinstance(usage,dict) and isinstance(usage.get("overall"),dict)
     agg=usage["overall"] if usage_supplied and not issues else {}
@@ -727,11 +892,6 @@ def render(report, lang="en"):
             details=('<p class="muted">' + t('Known subtotal:') + ' ')+known+count+(' · '+t('Supplied only; not reconciled against all records.') if num(metric.get('known_calls'))!=str(len(vals)) else '')+'</p>'
         emit('<div class="tile"><strong>'+t(full)+'</strong>'+t(label(key))+details+'</div>')
     emit(('</div>' + '<p class="muted">' + t('Unknown totals are not assumed to be zero. Provider counts may be partial, use different tokenizers, and are not cost estimates.') + '</p>' + '</section>'))
-    stages=[("Selection",len(roster),"Roster entries provided"),("Independent",sum(r["stage"]=="independent" for r in records),"Recorded attempts"),("Critique",sum(r["stage"].startswith("challenge-") for r in records),"Recorded attempts"),("Moderator",sum(r["stage"]=="moderator" for r in records),"Recorded attempts")]
-    emit(('<section aria-labelledby="flow">' + '<h2 id="flow">' + t('Meeting flow') + '</h2>' + '<div class="flow">'))
-    for i,(name,count,desc) in enumerate(stages,1):
-        emit(('<div class="step">' + '<span>' + t('STEP') + ' ')+str(i)+'</span><h3>'+t(name)+'</h3><p>'+str(count)+' · '+t(desc)+'</p></div>')
-    emit('</div></section>')
     # A compact eight-seat overview keeps the visual table readable; the complete
     # seat grid underneath never drops roles. Actual evidence and enablement are separate.
     moderator_roles=list(dict.fromkeys(r["role"] for r in records if r["stage"]=="moderator"))

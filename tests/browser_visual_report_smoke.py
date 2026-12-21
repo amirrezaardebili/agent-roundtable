@@ -2,6 +2,7 @@
 """Opt-in browser smoke of generated static reports in five languages."""
 import base64
 import hashlib
+import html
 import json
 from pathlib import Path
 import subprocess
@@ -19,6 +20,16 @@ try{
  assert(document.querySelector("h1").textContent===EXPECTED_TITLE,"localized title");
  assert(root.scrollWidth<=innerWidth+1,"responsive report page");
  assert(document.querySelectorAll("nav a").length===7,"section navigation");
+ const flow=document.querySelector("#flow").parentElement;
+ assert(flow.querySelectorAll(".timeline-event").length===4,"actual sequence length");
+ const sequence=[...flow.querySelectorAll(".timeline-event strong")].map(x=>x.textContent);
+ assert(sequence.join("|")==="Backend reviewer|Security reviewer|Backend reviewer|Chair","supplied order");
+ assert(flow.querySelectorAll(".timeline-event.attention").length===1,"explicit unsuccessful record");
+ assert(flow.querySelectorAll(".timeline-unrecorded li").length===4,"separate unrecorded roles");
+ assert(flow.querySelectorAll(".timeline-event .timeline-index").length===4,"stable record indices");
+ assert(flow.querySelector(".timeline-panel summary").getBoundingClientRect().width>0,"accessible disclosure");
+ assert(flow.scrollWidth<=flow.clientWidth+1,"responsive timeline");
+
  assert(document.querySelector("#usage").parentElement.textContent.includes(EXPECTED_UNKNOWN),"unknown usage");
  assert(document.querySelector("pre").textContent.includes("Synthetic example only."),"original verdict literal");
  assert(!document.querySelector("img,iframe"),"no external media");
@@ -49,9 +60,21 @@ def main():
             fixture=path/f"fixture-{lang}.html"
             fixture.write_text(page.replace("script-src 'none'","script-src 'sha256-"+digest+"'")
                         .replace("</body>","<script>"+assertion+"</script></body>"),encoding="utf-8")
-            # Browser may enforce a 500px minimum native window; print measured width.
-            for width in (1080,320):
-                print(json.dumps(run_browser(chrome,fixture,path/f"profile-{lang}-{width}",width)))
+            desktop=run_browser(chrome,fixture,path/f"profile-{lang}-1080",1080)
+            print(json.dumps(desktop))
+            # Chromium can enforce a wider minimum native headless window.
+            # A local test-only iframe creates an actual 320 CSS px viewport;
+            # the report itself never embeds frames or executes scripts.
+            frame=path/f"narrow-{lang}.html"
+            frame.write_text("<!doctype html><meta charset=utf-8>"
+                "<script>function finish(){const frame=document.querySelector('iframe');"
+                "const result=frame.contentDocument.getElementById('workspace-smoke-result');"
+                "if(result){document.body.append(result.cloneNode(true));}}</script>"
+                "<iframe style='display:block;width:320px;height:900px;border:0' onload='finish()' srcdoc='"+
+                html.escape(fixture.read_text(encoding="utf-8"),quote=True)+"'></iframe>",encoding="utf-8")
+            narrow=run_browser(chrome,frame,path/f"profile-{lang}-320",640)
+            assert narrow["width"]==320,"exact 320 CSS px test viewport required"
+            print(json.dumps(narrow))
 
 if __name__=="__main__":
     main()
