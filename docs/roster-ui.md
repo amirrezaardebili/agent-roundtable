@@ -7,6 +7,19 @@ Open the [generated workspace example](../examples/roster-ui.example.html) from 
 - **Run**: enter a decision topic and private policy path locally, review and copy the instruction, and paste it manually into a fresh trusted project chat. Neither input is read as a file or persisted. The generated page never starts agents, invokes providers or grants implementation approval. Separate API-backed roles remain optional, bounded and require their own explicit authorization.
 - **Review**: follow the explicit report generation command, or open the [fictional demo](../examples/visual-report.example.html). The report shows a supplied evidence snapshot and clearly distinguishes reported results from missing roles. No live monitoring.
 
+## Common tasks
+
+| Task | What to do |
+|---|---|
+| Smaller venture or feature panel | Apply Venture, Feature Discovery/Acceptance or Product Copy only if you want to replace the current role selection. Inspect planned invitations and cap before downloading. |
+| Include/exclude a team | Expand a team to inspect IDs. Group buttons affect the whole named group; matching buttons affect filtered matches including collapsed groups. Clear filters to see the full catalog. |
+| Bound the review | Blank cap means all enabled; invalid nonblank values disable download and Copy. The cap uses catalog order, so choose the relevant roles explicitly. |
+| Bring your own policy | Import reviewed local all-mode JSON (64 KiB). Choices change only after validation and confirmation. CLI-only modes are refused, not silently converted. |
+| Start a real review | Download to a private path, enter that actual path and topic, review prompt and paste manually into a trusted project chat; check availability and consent first. |
+| Read evidence | Generate a distinct snapshot using report JSON, not selection-policy JSON; see [visual report](visual-report.md). |
+
+Language changes affect the view, not selected IDs or numeric policy. Successfully copying a prompt does not mean a meeting ran. Actual user opinions and technical role identifiers are not translated automatically.
+
 ## Generate a fresh workspace
 
 From a reviewed kit checkout:

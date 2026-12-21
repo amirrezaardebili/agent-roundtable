@@ -16,6 +16,23 @@ python3 plugins/agent-roundtable/skills/roundtable/scripts/render-report.py --in
 
 Replace the output path with a **new file in an existing private directory** you control, outside shared repositories. Open it locally in your browser. The example's opinions, provider labels and token counters are synthetic; no provider was called.
 
+## Know which file you have
+
+| Input | Use |
+|---|---|
+| Downloaded roster policy | Planning or native host handoff only. No actual responses. |
+| Fictional report JSON | Safe renderer practice; synthetic opinions and counters. |
+| Native host report JSON | Actual supplied and authorized stage records; leave missing usage and voices unknown. |
+| Optional API report JSON | Review actual supplied response counters; provider retention and separate costs apply. |
+
+Render the fictional report in Persian with `--lang fa`:
+
+```sh
+python3 plugins/agent-roundtable/skills/roundtable/scripts/render-report.py --input examples/visual-report.example.json --lang fa --output /private/path/example-report-fa.html
+```
+
+Inspect supplied status separately from evidence integrity. HOLD means a contradiction; UNKNOWN means evidence/provenance is not independently established. Neither is permission to execute. The viewer is static and reads only the exact supplied report.
+
 ## Render a real report
 
 For a separately authorized API meeting, keep the default JSON output (see [the API guide](multi-model.md)). Save it only to an approved private path, then run the same renderer with that explicit JSON input. A native meeting can export a reviewed JSON snapshot in this shape when available:

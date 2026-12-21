@@ -11,6 +11,12 @@ Version 0.11 includes **222 role definitions and 20 workflow skills**. You do no
 
 [Product feature and UX copy review](product-copy-gate.md) provides a scoped checklist and two focused roster presets.
 
+**Keep three locations separate.** The kit checkout is where commands such as `install.py`, `host-setup.py` and the generator scripts live. Your project root is where the reviewed roles/skills are installed or manually copied. A private output directory stores new dashboard, roster policy and report files. Replace every example path with your own existing physical location; do not install into the kit itself or put private reports in Git.
+
+**Other hosts:** follow the [11-target preview/export/copy matrix](host-compatibility.md), not the Codex installer. Review the generated manifest before manually copying into a disposable test project. Claude Desktop Chat uses the separate [local MCP snapshot setup](mcp-companion.md); it is not Claude Code agent installation. Cursor, Grok, Copilot, OpenCode and generic exports are skills/catalog only. Codex, Claude Code, legacy Gemini CLI and Antigravity also have fixture-tested native definitions, but actual discovery, permissions and responses depend on the exact installed host version.
+
+[English workspace screenshot](assets/roster-ui.png) · [Persian RTL workspace](assets/roster-ui.fa.png) · [Fictional report](assets/visual-report.png).
+
 ## Start with the unified workspace (v0.11)
 
 Open the [offline workspace example](../examples/roster-ui.example.html) in your local browser, or generate a fresh file from the reviewed package checkout:
@@ -35,6 +41,8 @@ The optional API panel also offers explicit private JSON and HTML report export,
 |---|---|
 | Roundtable skills available through your Codex plugin installation | Plugin |
 | The custom specialist role definitions and skills inside an individual project | Project installer (recommended for project teams) |
+| Portable workflows for a host other than Codex | [Host preview/export](host-compatibility.md) |
+| In-chat snapshot display only | [Optional MCP viewer](mcp-companion.md) |
 | Separate models from different API providers in one discussion | Optional API panel (see step 7) |
 
 Read the [release notes](https://github.com/amirrezaardebili/agent-roundtable/releases) and review the package before installing. Use an existing project directory you trust. You can install with the project method alone; the plugin is not a prerequisite.
@@ -89,7 +97,7 @@ The installer copies the following project-local files:
 |---|---|
 | `.codex/agents/roundtable_*.toml` | Read-only custom specialist roles |
 | `.agents/skills/` | Meeting, evidence and review workflows |
-| `.agent-roundtable/checks/scope.py` | Optional local Git path-scope check |
+| `.agent-roundtable/checks/` | Optional scope, security/capability and report evidence checkers |
 | `ROUND_TABLE_RULES.md` | Project meeting guidance |
 | `.agent-roundtable/installed.json` | Ownership and checksums for safe removal |
 
@@ -144,6 +152,16 @@ Do not modify files. Identify evidence gaps and proposed tests.
 Use `میزگرد کامل:` for the default all-enabled mode, or `میزگرد متمرکز:` for a smaller explicit shortlist. If you did not opt in to routing, invoke `$roundtable` explicitly.
 
 See the [copy-and-paste meeting prompts](../examples/meeting-prompts.md) for your language and discipline.
+
+### Three practical developer questions
+
+Paste a message in a trusted host chat after previewing a small explicit roster or selecting the matching preset in the workspace:
+
+- **Venture:** `$roundtable — Fictional project: validate a podcast scheduling product. Use the Venture preset, review only, no spending or outreach. Separate assumptions from evidence; compare business model, downside/base/upside, cash and staffing, then propose 30/60/90 checks.` See [Venture Readiness](venture-readiness.md).
+- **Feature:** `$roundtable — Review the proposed export feature with Feature Discovery/Acceptance roles. Find the user problem, alternatives, scope, state transitions, acceptance tests and metric/stop criteria. No implementation.`
+- **UX copy:** `$roundtable — Review the fictional settings flow with Product Copy roles. Check action/consequence, loading, uncertain save, error recovery, accessible naming, localization and consent/pricing clarity. Preserve functionality; no publishing.` See [Product Copy Gate](product-copy-gate.md).
+
+For the first native smoke-test, prefer two actual available roles and zero challenge rounds. The preset is only a plan. If your host cannot dispatch these profiles independently, mark them unavailable; do not substitute fictional answers.
 
 ## 3. Choose agents and budget
 
@@ -270,6 +288,13 @@ The installer refuses removal if an owned file was changed, including an install
 | Installation refuses an existing file | Inspect the listed conflict. Preserve your prior config and use the matching old installer to remove unchanged owned files before upgrading. |
 | The mode selects fewer specialists than expected | Check the actual stack/decision scope and runtime limits. Default all mode plans every enabled role; check unavailable and budget-deferred states before dispatch. |
 | Optional API panel refuses or returns incomplete | Check model IDs, the approved providers, credentials, call budget and provider/account availability without exposing secrets. An incomplete report is not a verified consensus. |
+| Offline editor controls do not work | Open the actual generated HTML in a local browser with JavaScript allowed. The static report needs no JS; a repository preview is not equivalent to the local editor. |
+| Download or Copy disabled | Review the numeric budget error. Blank participant cap means all enabled; invalid nonblank input is rejected, not expanded. |
+| Import refuses JSON | The visual editor supports the strict all-mode subset; manual/smart, availability and enable lists use CLI. Don't strip fields to force import. |
+| Report rendering refuses input/output | Roster policy is not result JSON. Supply exactly the reviewed report and a new private filename in an existing directory. |
+| Host export succeeded; skill or roles missing | Export is not an install. Read target guide, manually copy the correct reviewed assets, start a fresh trusted session and verify discovery. Skills-only targets have no native role definitions. |
+| MCP tool works but no card | Real host must advertise the supported MCP Apps MIME capability. Text fallback is expected; no live telemetry or agent dispatch. |
+| Usage unknown or calls missing | Do not estimate missing counters or blindly repeat an uncertain external call. Preserve unknown and actual coverage. |
 
 For local verification, from the kit checkout run the offline suite:
 
@@ -280,6 +305,7 @@ python3 -m unittest discover -s tests -v
 These tests verify package and installer behavior, offline checks and simulated provider/report handling. They do not prove that your specific client discovered all native roles, that independent models responded, or that a live provider accepts your account or model configuration.
 
 For issues or improvements, use the [project issue tracker](https://github.com/amirrezaardebili/agent-roundtable/issues). Share only synthetic or sanitized reproductions, not proprietary code or reports containing credentials.
+
 
 ## راه‌اندازی سریع فارسی
 
@@ -294,3 +320,7 @@ For issues or improvements, use the [project issue tracker](https://github.com/a
 ۵. این جلسه فقط برای بررسی و تصمیم‌گیری است. دیدگاه مستقل هر ایجنت و جمع‌بندی مدیر جلسه باید جدا باشد. اگر ایجنتی در دسترس نبود، نظر ساختگی برایش ثبت نمی‌شود. اجرای تصمیم نیاز به تأیید جداگانه دارد. برای حالت معمول Codex به API Key جداگانه یا وب‌سایت میزگرد نیاز نیست.
 
 The optional API desktop panel now identifies missing required key slots and model errors before consent, and offers explicit new private JSON report export outside Git for local visual rendering. No key is saved, no existing file is overwritten.
+
+## Independent companion projects
+
+[Editorial Roundtable](https://github.com/amirrezaardebili/editorial-roundtable) and [Legal Roundtable](https://github.com/amirrezaardebili/legal-roundtable) are independent opt-in repositories. Their scopes and approvals are separate; the developer kit does not install them.

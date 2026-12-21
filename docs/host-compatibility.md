@@ -18,25 +18,36 @@ Use the same command with a target from the matrix below. The exporter defaults 
 
 Each export includes a SHA-256 file manifest (`roundtable-export.json`), canonical role mapping (`roundtable-role-map.json`), a host guide and license. Syntax is deterministic and uses the same canonical roster as the kit. The output is **not** an installed plugin, global configuration or executable cloud service. For a separate isolated trusted synthetic workspace, review the hashes and contents, then manually copy only the assets you want at their shown project-relative paths. Never overwrite a conflicting host file. The user reviews and authorizes any host install/registration independently. The exporter never starts host apps, opens sessions, changes trust or approvals, writes project routers, registers MCP servers, reads credentials or installs dependencies.
 
-## Target matrix
-
-All rows are **documented/fixture-tested export layouts**, not a real-host version certification. Actual role discovery, dispatch, access restrictions, token reporting and chat rendering remain unverified until tested in the exact host version.
-
-| Target | Skill location | Native reviewer definitions | Use |
-|---|---|---|---|
-| `codex` | `.agents/skills/` | `.codex/agents/*.toml`, supplied read-only TOML | `$roundtable` in a trusted Codex session |
-| `claude-code` | `.claude/skills/` | `.claude/agents/*.md`, explicit Read/Grep/Glob allowlist, inherited host model | `/roundtable` |
-| `claude-desktop` | None | None | Optional local MCP snapshot only |
-| `gemini-cli` (legacy) | `.agents/skills/` documented alias | `.gemini/agents/*.md`, local, explicit read/grep/glob tool list | `/skills list`, then activate roundtable |
-| `cursor` | `.agents/skills/` | None: portable skills/role catalog only | Host skills menu; verify actual legacy version |
-| `grok-build` (Agents Window) | `.agents/skills/` | None: portable skills/role catalog only | `/roundtable` |
-| `grok-terminal` | `.grok/skills/` | None: portable skills/role catalog only | Host skills menu |
-| `antigravity` (App/CLI/IDE) | `.agents/skills/` | `.agents/agents/*.md`, explicit read/internal reply, default tools excluded, command execution off, subagent only | `/roundtable` |
-| `copilot-vscode` (local) | `.agents/skills/` | None: portable skills/role catalog only | VS Code skills menu |
-| `opencode` | `.opencode/skills/` | None: portable skills/role catalog only | Activate the skill in OpenCode |
-| `generic` | `.agents/skills/` | None | Explicitly activate the skill in an Agent Skills-compatible host, or use its documented skill directory |
-
 For targets with native files, all canonical role IDs are preserved in the map. Codex keeps its original underscore names; generated Markdown native aliases use hyphens (for example, `roundtable_backend` → `roundtable-backend`). The host-specific definitions constrain their declared tools, but cannot guarantee host behavior or path-level access control by themselves; never use them against private/unapproved data. Follow host policy and owner scope. If tool restrictions cannot be verified, do not dispatch: mark unavailable. For targets without generated native roles, a skill remains useful for applying gates and planning. Native agent availability is unknown; do not simulate independent opinions. Cursor/Grok's documented readonly controls restrict writes but are not an exhaustive tool/egress allowlist; that is why this export does not offer native reviewer definitions. Additional hosts can use the generic bundle without assuming a particular agent/plugin format.
+
+## Target matrix: practical export and manual copy
+
+Use the exact target ID from the matrix below. From the reviewed kit root, substitute the target and a separate new/empty physical local output folder:
+
+```sh
+python3 host-setup.py --target TARGET --output /absolute/physical/path/export-folder
+python3 host-setup.py --target TARGET --output /absolute/physical/path/export-folder --apply
+```
+
+The first command previews (no writes); apply only after inspection. Read `ROUND_TABLE_HOST_GUIDE.md`, `roundtable-export.json` (SHA-256 hashes), `roundtable-role-map.json` (canonical role IDs/aliases), and the actual produced files. Copy only reviewed assets to the same relative paths under a disposable trusted project root, preserving existing files. Do not copy a whole bundle over global settings. These steps are intentionally manual: a generated file is not proof of installation.
+
+| Exact target | After inspecting export, copy into the test project root | Verify in the actual app |
+|---|---|---|
+| `codex` | `.agents/skills/` and `.codex/agents/*.toml`; prefer the owned [project installer](quickstart.md) for Codex | New trusted session; try `$roundtable`, confirm actual agent discovery and restrictions |
+| `claude-code` | `.claude/skills/` and `.claude/agents/*.md` (declared Read/Grep/Glob allowlist) | Open test project in Claude Code; check skills/subagents, invoke `/roundtable` if detected |
+| `claude-desktop` | Nothing: guide/map only, no Code skill or agent definitions | Manually register [local MCP snapshot](mcp-companion.md#claude-desktop-chat); test synthetic text/card if supported |
+| `gemini-cli` | `.agents/skills/` and `.gemini/agents/*.md` (declared read/grep/glob) | In a supported legacy CLI, `/skills list`, activate Roundtable, check local subagents |
+| `cursor` | `.agents/skills/` only | Verify your actual legacy version's skills menu; no generated native reviewer files |
+| `grok-build` | `.agents/skills/` only | Agents Window; check `/roundtable` discovery; no generated native reviewer files |
+| `grok-terminal` | `.grok/skills/` only | Installed Terminal UI skills menu; do not reuse Agents Window output at the wrong path |
+| `antigravity` | `.agents/skills/` and `.agents/agents/*.md` (declared read/internal reply; commands off) | Exact App/CLI/IDE surface, `/roundtable` if discovered, separately verify read/internal-reply restrictions |
+| `copilot-vscode` | `.agents/skills/` only | Open test workspace; activate in VS Code skills menu if supported, no native role permission claims |
+| `opencode` | `.opencode/skills/` only | Explicitly activate through installed version's documented skills surface |
+| `generic` | `.agents/skills/` only, or a reviewed configured directory documented by your host | Activate Roundtable manually in a compatible Agent Skills host; no assumed native agent format |
+
+For example, with Claude Code, manually copy the two reviewed sibling trees from the export into the isolated project's `.claude` directory only when their destinations do not conflict. Keep the generated manifest outside the test project, open the project in a fresh host session, check skill discovery, and verify read-only restrictions before agreeing to two small synthetic independent reviews. For Claude Desktop Chat, do not copy Code files at all; use the one-server MCP registration instructions separately.
+
+These are fixture-tested layouts and documented activation hints, not proof of host compatibility, real independent execution or inline rendering. If discovery or effective permissions cannot be verified, mark unavailable instead of granting broader tools. Exact repeat of an unchanged owned export is a no-op; modified or unrelated content is refused. When removing manually transferred files, use the manifest to identify exact unchanged copies and preserve custom edits.
 
 ### Important host-specific differences
 

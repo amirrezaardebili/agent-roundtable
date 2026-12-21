@@ -9,6 +9,12 @@ Agent Roundtable 帮助团队在修改软件前，邀请不同专业角色对技
 
 [产品功能与体验文案评审](product-copy-gate.md) 提供限定范围的清单和两个团队预设。
 
+**区分三个目录。** 工具包检出目录用于运行安装、导出和生成命令；真实项目根目录用于安装或手动复制经过审阅的角色和技能；私有输出目录专门保存 HTML、JSON 策略和报告。示例路径必须替换为你实际控制的物理目录；不要把私有报告提交至 Git。从检出目录运行命令，然后在宿主客户端打开真实项目。
+
+**非 Codex 宿主：** 查看[11 种目标的预览、导出和复制步骤](host-compatibility.md)。Claude Code、旧版 Gemini CLI、Antigravity 的导出含对应格式的角色定义；Cursor、Grok、Copilot、OpenCode 和通用目标只含技能及角色目录，不承诺原生代理。Claude Desktop Chat 通过独立可选的[本地 MCP 快照查看器](mcp-companion.md)查看报告，而非安装 Claude Code 代理。导出和协议经合成测试；真实宿主版本的发现、权限及独立执行需要另外核验。
+
+[英文界面截图](assets/roster-ui.png) · [波斯语 RTL 界面](assets/roster-ui.fa.png) · [虚构报告](assets/visual-report.png)。
+
 ## 统一的本地工作区（0.11 版）
 
 在本地浏览器中打开[工作区示例](../examples/roster-ui.example.html)，或者在经过审查的源码目录中生成一个新文件：
@@ -115,6 +121,16 @@ Roundtable: 比较模块化单体和事件驱动服务的取舍。
 ```
 
 `Roundtable:` 与 `Roundtable full:` 使用默认的全部启用角色模式；`Roundtable focused:` 用于明确选择较小的相关专家列表。也可以在请求中直接指定角色、评审范围和预算。更多调用方式见[英文主指南](quickstart.md)。
+
+### 三个开发场景
+
+预览小规模角色列表或选择相应预设后，在可信项目会话中粘贴（不是终端命令）：
+
+- **创业项目：** `$roundtable — 使用 Venture 预设评审虚构的播客排期产品。仅审阅，不花费、不联系他人、不上线。区分假设与证据，比较商业模式、三种情景、现金和团队能力，提出 30/60/90 天检查。` [创业准备度](venture-readiness.md)。
+- **功能：** `$roundtable — 使用 Feature Discovery/Acceptance 评审虚构的导出功能。说明用户问题、替代方案、范围、状态行为、验收、指标和停止条件。不实施。`
+- **体验文案：** `$roundtable — 使用 Product Copy 评审虚构设置流程：动作与后果、加载、保存状态不确定、错误恢复、无障碍命名、语言与同意/价格清晰度。不改变功能，不发布。` [文案质量门](product-copy-gate.md)。
+
+首次宿主验证仅用两个实际可用角色和零质询轮。宿主不能独立派发时，记录不可用角色而非生成虚构回复。
 
 ## 3. 选择参与者并控制预算
 
@@ -331,3 +347,7 @@ python3 install.py --project "/path/to/your/project" --remove --apply
 更多信息：[英文主指南](quickstart.md) · [会议流程](meeting-flow.md) · [人员选择](roster.md) · [可视化报告](visual-report.md) · [API 面板](multi-model.md) · [安全变更](safe-workflows.md)。
 
 **API 面板改进：** 离线预检查会在批准运行前指出所需的密钥栏和模型错误。收到报告后，可以选择将脱敏后的 JSON 导出到 Git 工作区之外的一个新的私有文件，再使用 render-report.py 查看图形报告。密钥不会保存到报告中，现有文件不会被覆盖。
+
+## 独立配套项目
+
+[Editorial Roundtable](https://github.com/amirrezaardebili/editorial-roundtable) 与 [Legal Roundtable](https://github.com/amirrezaardebili/legal-roundtable) 是独立可选仓库，开发工具包不会安装它们；各自需要单独的范围与授权。
