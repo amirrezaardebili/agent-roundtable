@@ -1,8 +1,10 @@
 # Agent Roundtable
 
-**A multidisciplinary decision review kit for software and product teams.** 198 original role definitions, 16 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
+**A multidisciplinary decision review kit for software and product teams.** 198 original role definitions, 18 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
 
-[Start here](docs/quickstart.md) · [Meeting prompts](examples/meeting-prompts.md) · [Sample report](examples/report.example.md) · [198 roles](plugins/agent-roundtable/skills/roundtable/references/roles.md) · [Optional multi-model setup](docs/multi-model.md)
+**Read the guide:** [English](docs/quickstart.md) · [فارسی](docs/guide.fa.md) · [العربية](docs/guide.ar.md) · [简体中文](docs/guide.zh-CN.md) · [हिन्दी](docs/guide.hi.md)
+
+[Start here](docs/quickstart.md) · [Choose agents](docs/roster.md) · [Visual meeting](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md) · [Meeting prompts](examples/meeting-prompts.md) · [Sample report](examples/report.example.md) · [198 roles](plugins/agent-roundtable/skills/roundtable/references/roles.md) · [Optional multi-model setup](docs/multi-model.md)
 
 | Choose | What you get |
 |---|---|
@@ -49,19 +51,32 @@ In a fresh trusted project session, call the installed skill directly with `$rou
 >
 > Roundtable full: Evaluate the database migration plan.
 
-Focused mode selects a few relevant specialists; full mode selects all applicable available specialists in batches. The prefix triggers a read-only decision review, not code execution or implementation. No ordinary request activates it automatically. [Quick-start and troubleshooting](docs/quickstart.md) · [More meeting prompts](examples/meeting-prompts.md).
+Default and full mode plan all 198 enabled roles, subject to availability, explicit budget and substantial-session confirmation. Focused/smart mode is opt-in and uses an explicit relevant shortlist. Manual mode and enable/disable choices are supported. The prefix triggers a read-only decision review, not code execution or implementation. No ordinary request activates it automatically. [Quick-start and troubleshooting](docs/quickstart.md) · [More meeting prompts](examples/meeting-prompts.md).
 
 > $roundtable -- topic: Should our fictional service cache order summaries for 60 seconds? Full mode. Read-only review. No code changes. Compare impact, security, failure modes, and give acceptance tests.
 
-The moderator selects roles, requests independent first-round opinions, challenges disagreements in a second round, and reports the evidence, options, tradeoffs, unknowns, dissent and next steps. Full mode includes all applicable roles, batched within runtime limits. If the runtime lacks independent agents, it discloses this rather than inventing opinions. See [role directory](plugins/agent-roundtable/skills/roundtable/references/roles.md) and [example](examples/cache-decision.md).
+The moderator selects roles, requests independent first-round opinions, challenges disagreements in a second round, and reports the evidence, options, tradeoffs, unknowns, dissent and next steps. Default all mode plans all enabled roles in bounded batches; each actual response is recorded, or the coverage gap is disclosed. If the runtime lacks independent agents, it discloses this rather than inventing opinions. See [role directory](plugins/agent-roundtable/skills/roundtable/references/roles.md) and [example](examples/cache-decision.md).
 
 ## Optional multi-model API council (v0.2)
 
 Use your own API keys for OpenAI, Claude, Gemini, Grok and DeepSeek. Choose a model per role, four meeting modes, challenge rounds, and a moderator. The native Codex-only mode remains the default; remote calls require explicit opt-in with non-confidential input. [Setup and examples](docs/multi-model.md).
 
+## v0.7 — control the roundtable and its cost
+
+| Task | How |
+|---|---|
+| Choose or disable roles | [Roster planner](docs/roster.md) and [role-control UI](docs/roster-ui.md) with local JSON policy export |
+| Minimize calls | concise initial opinions, optional shortlist, explicit participant/round ceilings, only material disagreement challenges |
+| Connect optional external models | [Local API panel](docs/api-panel-ui.md) with masked keys and explicit cost/peer-sharing consent; no keys saved |
+| Visualize actual opinions | [Offline graphic meeting report](docs/visual-report.md), no added model calls |
+| Avoid common mistakes | [Public safe workflows](docs/safe-workflows.md) and offline change-readiness checklist |
+| Prepare high-scale project testing | [Load-readiness guide](docs/load-testing.md); project-specific plan, explicit isolated target and separate owner consent before any execution |
+
+**198 planned does not mean 198 responded.** The default includes every enabled role, but actual availability, explicit budget, failures and runtime limits are disclosed. The optional API council allows at most eight enabled participants and has its own explicit paid-call approval; it never automatically dispatches 198 external calls.
+
 ## Specialized teams and QA (v0.6)
 
-The role directory now includes 84 additional specialists across distinct disciplines: 24 QA/test roles, 20 engineering/data/AI roles, 20 product/design/marketing/delivery roles, and 20 security/privacy/platform/SRE roles. The existing 114 roles are preserved. Pick the specialists relevant to the request rather than running all 198 roles.
+The role directory now includes 84 additional specialists across distinct disciplines: 24 QA/test roles, 20 engineering/data/AI roles, 20 product/design/marketing/delivery roles, and 20 security/privacy/platform/SRE roles. The existing 114 roles are preserved. Use [participant control](docs/roster.md) to choose between the default all-enabled roster and explicit smaller panels.
 
 [Team selection guide](docs/teams.md) · [Quality engineering and testing](docs/quality.md)
 
@@ -69,7 +84,7 @@ Core principles: current version-matched official evidence, principled architect
 
 ## Cross-stack specialists and readable reports (v0.5)
 
-Choose the specialists that match the actual languages, frameworks, operating systems and deployment targets of your project. The expanded [role directory](plugins/agent-roundtable/skills/roundtable/references/roles.md) covers native and cross-platform mobile, frontend frameworks, backend and systems languages, data/AI, platform and reliability, quality, accessibility and release disciplines. Focused mode stays small; full mode selects all relevant roles within runtime capacity. An uncovered stack can use a general specialist with verified project-specific evidence. No claim is made that every language has its own specialist or that native independent agents are available in every host.
+Choose the specialists that match the actual languages, frameworks, operating systems and deployment targets of your project. The expanded [role directory](plugins/agent-roundtable/skills/roundtable/references/roles.md) covers native and cross-platform mobile, frontend frameworks, backend and systems languages, data/AI, platform and reliability, quality, accessibility and release disciplines. Focused/smart mode stays small; default all mode plans the entire enabled roster, subject to availability and approved budget. An uncovered stack can use a general specialist with verified project-specific evidence. No claim is made that every language has its own specialist or that native independent agents are available in every host.
 
 Each meeting now requests a separate first-round opinion, evidence, recommendation, risk, confidence and test from each actual agent, then attributes critique and unresolved disagreements separately from the moderator's recommendation. No response means unavailable, not an invented vote. The API CLI still defaults to JSON; add `--format markdown` for a readable report with the actual responses separated by role and round. See the [synthetic example report](examples/report.example.md) and [CLI guidance](docs/multi-model.md). No standalone web dashboard or API access is required for native meetings.
 

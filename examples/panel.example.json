@@ -2,7 +2,7 @@
   "mode": "debate",
   "rounds": 1,
   "max_calls": 5,
-  "max_output_tokens": 1024,
+  "max_output_tokens": 512,
   "participants": [
     {
       "role": "Systems Architect",

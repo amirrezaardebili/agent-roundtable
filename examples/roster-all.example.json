@@ -1,0 +1,6 @@
+{
+  "mode": "all",
+  "disable": ["roundtable_brand_strategist"],
+  "max_opinion_words": 120,
+  "challenge_rounds": 1
+}

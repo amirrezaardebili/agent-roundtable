@@ -2,7 +2,7 @@
   "mode": "analysis",
   "rounds": 1,
   "max_calls": 11,
-  "max_output_tokens": 1024,
+  "max_output_tokens": 512,
   "participants": [
     {
       "role": "Architect",

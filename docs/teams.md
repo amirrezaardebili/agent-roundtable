@@ -1,6 +1,6 @@
 # Specialist teams and routing
 
-Agent Roundtable v0.6 provides 198 original role definitions and 16 workflow skills. A role is a scoped review profile, not a model subscription, guarantee of expertise, installation of a separate toolchain, or permission to act independently on a live system.
+Agent Roundtable v0.7 provides 198 original role definitions and 18 workflow skills. A role is a scoped review profile, not a model subscription, guarantee of expertise, installation of a separate toolchain, or permission to act independently on a live system.
 
 Use the [role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) for all exact identifiers. The extended teams below are selection guides; teams intentionally overlap at their interfaces, but one appropriate specialist is usually enough for a narrow question.
 
@@ -20,7 +20,7 @@ Use the [role directory](../plugins/agent-roundtable/skills/roundtable/reference
 ## How to convene a team
 
 1. State the decision, project stack and allowed evidence. Clarify material ambiguity before any review.
-2. Select relevant available roles. For focused mode choose roughly 3–6; for full mode cover applicable specialties in batches within runtime limits. Avoid duplication when a role has no material contribution.
+2. Default all mode plans every enabled role; review verified availability, scope and budget before batch dispatch. For explicit smart/focused mode choose roughly 3–6 relevant roles; manual allowlist and disabling are supported. A role actually dispatched can abstain if not applicable. Never fabricate missing opinions.
 3. Collect independent opinions first, then ask specialists to critique conflicting recommendations. Report missing voices and unverified claims explicitly.
 4. Ask each role for evidence, alternatives, risks, reported confidence and proposed acceptance checks. Keep incomplete evidence, dissent and moderator synthesis separate.
 5. Approve implementation or test execution separately. Do not send project data to external providers or activate tools merely because a role mentions them. Follow project and host security rules.
@@ -31,8 +31,8 @@ For an unfamiliar stack, use the general language specialist and disclose the ex
 
 ```text
 Roundtable full: Compare two fictional architectures for an audio application.
-Select relevant architecture, language, data, QA, design, security, SRE and
-product roles based on the stated evidence. Do not invite irrelevant specialties.
+Preview all enabled roles; I may narrow the roster before approving dispatch.
+Ask each participating role for a concise opinion or genuine abstention.
 Separate every actual initial opinion and critique, identify missing evidence,
 show host-provided token usage if available, and give acceptance checks.
 Review only. Do not modify files, execute tests or contact external services.

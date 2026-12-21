@@ -8,7 +8,7 @@ class PackageTests(unittest.TestCase):
         manifest=json.loads((plugin/".codex-plugin/plugin.json").read_text())
         self.assertEqual(entry["name"],manifest["name"])
         skills=list((plugin/manifest["skills"]).glob("*/SKILL.md"))
-        self.assertEqual(len(skills),16)
+        self.assertEqual(len(skills),18)
         for p in skills:
             self.assertTrue(p.read_text().startswith("---\nname: "+p.parent.name+"\n"))
     def test_roles_unique_read_only(self):
@@ -132,3 +132,11 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(set(role), {'name', 'description', 'sandbox_mode', 'developer_instructions'})
             for required in ('Do not change files', 'authorized evidence', 'not run', 'confidence', 'dissent'):
                 self.assertIn(required, role['developer_instructions'])
+
+    def test_public_language_guides_and_visual_examples(self):
+        for name in ("quickstart.md","guide.fa.md","guide.ar.md","guide.zh-CN.md","guide.hi.md"):
+            path=ROOT/"docs"/name
+            self.assertTrue(path.is_file(),name)
+            self.assertIn("panel-ui.py",path.read_text())
+        for name in ("roster-ui.example.html","visual-report.example.html"):
+            self.assertTrue((ROOT/"examples"/name).is_file())

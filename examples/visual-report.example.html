@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Agent Roundtable · Session review</title><style>
+:root{color-scheme:light dark;--bg:#f4f6fb;--paper:#fff;--text:#17293f;
+--muted:#46576e;--edge:#ced7e5;--green:#145b47;--blue:#174e94;--amber:#914c0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);
+font:16px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:1180px;margin:auto;padding:2rem clamp(1rem,4vw,3rem)}
+header{border-bottom:1px solid var(--edge);margin-bottom:1.75rem;padding-bottom:1.2rem}
+h1,h2,h3{line-height:1.25;margin:.35rem 0 .75rem;overflow-wrap:anywhere}
+h1{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.05em}
+h2{font-size:1.42rem}h3{font-size:1.05rem}
+p{margin:.5rem 0}section{margin:1.7rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.13em;font-weight:650;color:var(--blue)}
+.muted{color:var(--muted);font-size:.93rem}
+.grid,.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.3rem),1fr));
+gap:1rem;margin:1rem 0}
+.tile,.step,.card,.notice{border:1px solid var(--edge);border-radius:12px;padding:1rem;background:var(--paper)}
+.tile strong{font-size:1.9rem;display:block;letter-spacing:-.04em}
+.step span{display:inline-block;font-size:.85rem;font-weight:700;color:var(--blue)}
+.badge{font-size:.84rem;font-weight:650;display:inline-block;border:1px solid currentColor;
+border-radius:99px;padding:.18rem .62rem;margin:.15rem .25rem .15rem 0;color:var(--muted)}
+.good{color:var(--green)}.warn{color:var(--amber)}.blue{color:var(--blue)}
+.card{margin:.8rem 0}.card p{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--bg);
+border:1px solid var(--edge);border-radius:8px;padding:.85rem;margin:.65rem 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;vertical-align:top;
+border-bottom:1px solid var(--edge);padding:.65rem;overflow-wrap:anywhere}th{font-size:.86rem;color:var(--muted)}
+th:first-child{width:30%}th:nth-child(2){width:18%}th:nth-child(3){width:24%}
+details summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.meeting-board{border:1px solid var(--edge);border-radius:24px;padding:clamp(.65rem,2.4vw,1.8rem);
+background:var(--paper);margin:1rem 0 1.4rem}
+.roundtable{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(5.5rem,auto));
+gap:clamp(.4rem,1.6vw,1.2rem);position:relative;max-width:780px;margin:1.2rem auto;isolation:isolate}
+.roundtable:before{content:"";position:absolute;inset:12% 9%;border:2px solid var(--edge);
+border-radius:50%;background:var(--bg);z-index:-1}
+.hub{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:22px;
+border:2px solid var(--blue);background:var(--paper);padding:.65rem;overflow-wrap:anywhere}
+.hub .eyebrow{font-size:.68rem}.hub strong{line-height:1.2}
+.seat{border:1px solid var(--edge);border-left:4px solid var(--muted);background:var(--paper);
+border-radius:10px;padding:.65rem;min-width:0;overflow-wrap:anywhere}
+.seat strong{display:block;font-size:.88rem;line-height:1.3}
+.seat small{display:block;color:var(--muted);font-size:.73rem;line-height:1.35;margin-top:.24rem}
+.seat-received{border-left-color:var(--green)}.seat-received .seat-state{color:var(--green)}
+.seat-selected{border-left-color:var(--blue)}.seat-selected .seat-state{color:var(--blue)}
+.seat-attention{border-left-color:var(--amber)}.seat-attention .seat-state{color:var(--amber)}
+.seat-muted{border-left-color:var(--muted)}
+.seat-1{grid-area:1/1}.seat-2{grid-area:1/2}.seat-3{grid-area:1/3}.seat-4{grid-area:2/3}
+.seat-5{grid-area:3/3}.seat-6{grid-area:3/2}.seat-7{grid-area:3/1}.seat-8{grid-area:2/1}
+.seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.2rem),1fr));
+gap:.55rem;margin:1rem 0;list-style:none;padding:0}
+.seat-grid .seat{padding:.52rem}.seat-grid .seat-state{font-size:.74rem;font-weight:700}
+.seat-grid .seat strong{font-size:.82rem}.legend{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0}
+.legend li{margin:0}.legend .badge{margin:0}.seat-state{font-weight:650}
+@media(max-width:620px){main{padding:1rem}th,td{font-size:.88rem;padding:.4rem}.roundtable{grid-template-rows:repeat(3,minmax(4.5rem,auto))}.seat{padding:.4rem}.seat strong{font-size:.76rem}.seat small{font-size:.68rem}.hub{padding:.35rem;border-radius:12px}.hub strong{font-size:.82rem}.hub .eyebrow{font-size:.6rem}}
+@media(prefers-color-scheme:dark){:root{--bg:#121c2a;--paper:#202d40;--text:#ebf1fa;
+--muted:#c0ccdc;--edge:#46566c;--green:#8ce4c5;--blue:#a5c9ff;--amber:#ffd0a1}}
+</style></head><body><main>
+<header><p class="eyebrow">Agent Roundtable / Offline visualization</p><h1>Session review</h1>
+<span class="badge blue">Mode: debate</span>
+<span class="badge blue">Status: incomplete</span>
+<p class="muted">Snapshot from supplied evidence, not live monitoring. The renderer makes no model calls. Advisory text is not verified truth, votes or approval.</p>
+<p class="notice">Fictional demo: all role states, responses and token counters are synthetic. No real model was called.</p>
+</header>
+<section aria-labelledby="coverage"><h2 id="coverage">Coverage</h2><div class="grid">
+<div class="tile"><strong>7</strong>Roles shown</div>
+<div class="tile"><strong>5</strong>Enabled</div>
+<div class="tile"><strong>1</strong>Disabled</div>
+<div class="tile"><strong>3</strong>Roles with received records</div>
+<div class="tile"><strong>4</strong>Roles without received records</div>
+</div>
+<p class="muted">Enablement totals cover only supplied roster entries.</p>
+<p class="muted">Attempted / planned calls: 4 / 5. Roles may have more than one attempt. A failed stage or missing record is not a vote.</p></section>
+<section aria-labelledby="flow"><h2 id="flow">Meeting flow</h2><div class="flow">
+<div class="step"><span>STEP 1</span><h3>Selection</h3><p>6 · Roster entries provided</p></div>
+<div class="step"><span>STEP 2</span><h3>Independent</h3><p>2 · Recorded attempts</p></div>
+<div class="step"><span>STEP 3</span><h3>Critique</h3><p>1 · Recorded attempts</p></div>
+<div class="step"><span>STEP 4</span><h3>Moderator</h3><p>1 · Recorded attempts</p></div>
+</div></section>
+<section aria-labelledby="meeting"><h2 id="meeting">Roundtable room</h2><div class="meeting-board">
+<p class="muted">Moderator hub and representative seats. Showing 6 of 6 participant roles around the hub; the complete seat map follows.</p>
+<div class="roundtable" aria-label="Roundtable overview">
+<div class="hub"><p class="eyebrow">Moderator hub</p><strong dir="auto">Chair</strong><p class="muted">Moderator response recorded</p></div>
+<div class="seat seat-received seat-1"><strong dir="auto">Backend reviewer</strong><small>Enabled · Selected</small><small class="seat-state">Response recorded; unsuccessful stage</small></div>
+<div class="seat seat-received seat-2"><strong dir="auto">Security reviewer</strong><small>Enabled · Selected</small><small class="seat-state">Response recorded</small></div>
+<div class="seat seat-attention seat-3"><strong dir="auto">Database reviewer</strong><small>Enabled · Unavailable</small><small class="seat-state">No response record</small></div>
+<div class="seat seat-muted seat-4"><strong dir="auto">Mobile reviewer</strong><small>Enabled · Not applicable</small><small class="seat-state">No response record</small></div>
+<div class="seat seat-attention seat-5"><strong dir="auto">Performance reviewer</strong><small>Enabled · Budget deferred</small><small class="seat-state">No response record</small></div>
+<div class="seat seat-muted seat-6"><strong dir="auto">Product designer</strong><small>Disabled · Disabled</small><small class="seat-state">No response record</small></div>
+</div><h3>All participant seats</h3>
+<ul class="legend" aria-label="Seat status legend"><li><span class="badge good">Response recorded</span></li><li><span class="badge blue">Enabled and selected/eligible</span></li><li><span class="badge warn">Unsuccessful, unavailable or deferred</span></li><li><span class="badge ">Other or not selected</span></li></ul>
+<p class="muted">Colors are supplemental. Every seat includes explicit enablement, selection state and observed outcome.</p>
+<ul class="seat-grid">
+<li class="seat seat-received"><strong dir="auto">Backend reviewer</strong><small>Enabled · Selected</small><small class="seat-state">Response recorded; unsuccessful stage</small></li>
+<li class="seat seat-received"><strong dir="auto">Security reviewer</strong><small>Enabled · Selected</small><small class="seat-state">Response recorded</small></li>
+<li class="seat seat-attention"><strong dir="auto">Database reviewer</strong><small>Enabled · Unavailable</small><small class="seat-state">No response record</small></li>
+<li class="seat seat-muted"><strong dir="auto">Mobile reviewer</strong><small>Enabled · Not applicable</small><small class="seat-state">No response record</small></li>
+<li class="seat seat-attention"><strong dir="auto">Performance reviewer</strong><small>Enabled · Budget deferred</small><small class="seat-state">No response record</small></li>
+<li class="seat seat-muted"><strong dir="auto">Product designer</strong><small>Disabled · Disabled</small><small class="seat-state">No response record</small></li>
+</ul>
+</div></section><section aria-labelledby="roster"><h2 id="roster">Role roster and evidence</h2><table><thead><tr><th>Role</th><th>Enablement</th><th>Selection state</th><th>Observed outcome</th></tr></thead><tbody>
+<tr><td>Backend reviewer</td><td><span class="badge blue">Enabled</span></td><td><span class="badge ">Selected</span><p class="muted">Cache architecture</p></td><td><span class="badge good">1 received · 1 unsuccessful</span></td></tr>
+<tr><td>Security reviewer</td><td><span class="badge blue">Enabled</span></td><td><span class="badge ">Selected</span><p class="muted">Tenant isolation</p></td><td><span class="badge good">1 received · 0 unsuccessful</span></td></tr>
+<tr><td>Mobile reviewer</td><td><span class="badge blue">Enabled</span></td><td><span class="badge ">Not applicable</span><p class="muted">No client-side change</p></td><td><span class="badge warn">No response record</span></td></tr>
+<tr><td>Product designer</td><td><span class="badge ">Disabled</span></td><td><span class="badge ">Disabled</span><p class="muted">User excluded this role</p></td><td><span class="badge warn">No response record</span></td></tr>
+<tr><td>Performance reviewer</td><td><span class="badge blue">Enabled</span></td><td><span class="badge ">Budget deferred</span><p class="muted">Example budget limit</p></td><td><span class="badge warn">No response record</span></td></tr>
+<tr><td>Database reviewer</td><td><span class="badge blue">Enabled</span></td><td><span class="badge ">Unavailable</span><p class="muted">No available independent reviewer</p></td><td><span class="badge warn">No response record</span></td></tr>
+<tr><td>Chair</td><td><span class="badge ">Enablement unknown</span></td><td><span class="badge ">Observed</span><p class="muted">Not supplied in roster</p></td><td><span class="badge good">1 received · 0 unsuccessful</span></td></tr>
+</tbody></table></section>
+<section><h2>Token usage</h2><div class="grid">
+<div class="tile"><strong>unknown</strong>Input tokens<p class="muted">Known subtotal: 100 (1 calls)</p></div>
+<div class="tile"><strong>unknown</strong>Output tokens<p class="muted">Known subtotal: 30 (1 calls)</p></div>
+<div class="tile"><strong>unknown</strong>Total tokens<p class="muted">Known subtotal: 130 (1 calls)</p></div>
+</div><p class="muted">Provider counts may be partial, use different tokenizers, and are not cost estimates.</p></section>
+<section><h2>Separate opinions and rounds</h2>
+<article class="card"><h3>Backend reviewer</h3>
+<details open><summary>independent · <span class="badge good">Received</span></summary>
+<p class="muted">openai / synthetic-model-a</p>
+<pre dir="auto">Test a short TTL in a disposable fixture. Measure latency and freshness before selecting a policy.</pre></details>
+<details open><summary>challenge-1 · <span class="badge warn">Unavailable</span></summary>
+<pre dir="auto">Synthetic unavailable response</pre></details>
+</article>
+<article class="card"><h3>Security reviewer</h3>
+<details open><summary>independent · <span class="badge good">Received</span></summary>
+<p class="muted">anthropic / synthetic-model-b</p>
+<pre dir="auto">Use isolated tenant identities and verify that stale authorization does not leak data.</pre></details>
+</article>
+<article class="card"><h3>Chair</h3>
+<details open><summary>moderator · <span class="badge good">Received</span></summary>
+<pre dir="auto">Run a separately authorized synthetic tenant isolation check. Performance acceptance criteria remain unknown.</pre></details>
+</article>
+</section><section><h2>Moderator conclusion</h2>
+<pre dir="auto">Synthetic example only. No real provider was called and no token usage was measured.</pre>
+</section><footer class="muted">Private report · generated solely from the supplied JSON data · no external assets, scripts or services.</footer></main></body></html>

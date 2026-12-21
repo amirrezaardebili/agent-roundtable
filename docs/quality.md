@@ -27,7 +27,7 @@ Use synthetic data and state evidence gaps, acceptance criteria, risk and
 test ownership. Review only; no file changes or live services.
 ```
 
-Use the direct `$roundtable` skill if optional project routing is not enabled. Full mode covers applicable specialties within runtime limits, not every role.
+Use the direct `$roundtable` skill if optional project routing is not enabled. Default all mode plans every enabled role subject to availability and approved budget; for a small specialized QA review, explicitly choose smart/focused mode or a manual shortlist.
 
 ## Expected test evidence
 

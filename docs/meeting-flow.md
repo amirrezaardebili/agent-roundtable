@@ -1,0 +1,27 @@
+# How a Roundtable meeting works
+
+The moderator coordinates a decision, not an unrestricted swarm. A user chooses participants, reviews the budget and approves actual dispatch. A meeting remains read-only until separate authorization of another action.
+
+```mermaid
+flowchart TD
+    A["User: decision, boundaries"] --> B["Roster preview · all enabled by default"]
+    B --> C["Owner: toggle roles, approve budget"]
+    C --> D["Independent opinions · concise batches"]
+    D --> E{"Material disagreement?"}
+    E -->|"Yes · approved round cap"| F["Only relevant peers challenge"]
+    E -->|"No"| G["Moderator synthesis"]
+    F --> G
+    G --> H["Private JSON / Markdown report"]
+    H --> I["Local HTML viewer · zero extra model calls"]
+    G --> J["Separate approval before implementation or testing"]
+```
+
+1. **User:** supplies the goal and allowed evidence. All 198 roles are enabled and planned by default; disable, manually select or opt into focused smart shortlist with [the roster planner](roster.md).
+2. **Moderator:** verifies real host availability and capacity, previews initial calls and round/word caps, confirms substantial budget. A role marked planned is not a response.
+3. **Specialists:** each available authorized participant contributes independently. Short evidence and recommendation; a legitimate abstention is a response only if actually returned.
+4. **Critique:** a bounded round only for conflicting views; use compact excerpts, not broadcasts of the whole transcript. Preserve substantive disagreement, avoid duplicating work.
+5. **Moderator:** compares evidence, risks, options, acceptance tests and unknowns. Disclose declined, unavailable, deferred and unsuccessful participation. Show actual token metadata if available. A consensus is not truth.
+6. **Viewer:** render the real report or planned roster locally using the [visual meeting report](visual-report.md). The offline graphic costs no further inference tokens and is a snapshot, not live monitoring.
+7. **Next action:** separately approve exact scope and execution. [Safe workflows](safe-workflows.md) and [load readiness](load-testing.md) check evidence without starting any operation.
+
+The optional externally billed API council is separately configured and limited to eight enabled participants plus a moderator. It cannot automatically convene 198 providers and has no access to the private repository.

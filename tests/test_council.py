@@ -10,6 +10,30 @@ class CouncilTests(unittest.TestCase):
         for bad in [{"url":"https://example.invalid"},{"api_key":"fake"},{"key_env":"PATH"}]:
             c={"participants":[{"role":"x","provider":"openai","model":"a",**bad},{"role":"y","provider":"gemini","model":"b"}],"moderator":{"role":"z","provider":"anthropic","model":"c"}}
             with self.assertRaises(ValueError): council.validate_config(c)
+    def test_disabled_roles_and_targeted_challenges(self):
+        raw={"participants":[
+            {"role":"Builder","provider":"openai","model":"a"},
+            {"role":"Critic","provider":"anthropic","model":"b"},
+            {"role":"Disabled","provider":"xai","model":"c","enabled":False}],
+            "moderator":{"role":"Chair","provider":"gemini","model":"d"},
+            "challenge_roles":["Critic"],"rounds":1,"max_calls":4}
+        cfg=council.validate_config(raw)
+        self.assertEqual(cfg["planned_calls"],4)
+        self.assertEqual(cfg["max_output_tokens"],512)
+        calls=[]
+        result=council.deliberate(cfg,"synthetic",lambda role,*args: calls.append(role["role"]) or "Opinion",[])
+        self.assertEqual(calls,["Builder","Critic","Critic","Chair"])
+        disabled=next(x for x in result["roster"] if x["role"]=="Disabled")
+        self.assertFalse(disabled["enabled"])
+        self.assertEqual(disabled["state"],"disabled")
+        self.assertIn("Disabled",council.render_markdown(cfg,result))
+        self.assertEqual(result["status"],"complete")
+    def test_cannot_challenge_disabled_or_unknown_role(self):
+        raw={"participants":[{"role":"First","provider":"openai","model":"a"},{"role":"Second","provider":"anthropic","model":"b"},{"role":"Off","provider":"xai","model":"c","enabled":False}],"moderator":{"role":"Chair","provider":"gemini","model":"d"}}
+        for role in ["Off","Unknown"]:
+            with self.assertRaises(ValueError): council.validate_config({**raw,"challenge_roles":[role]})
+        raw["participants"][2]["enabled"]="false"
+        with self.assertRaises(ValueError): council.validate_config(raw)
     def test_budget_preflight(self):
         c={"participants":[{"role":"x","provider":"openai","model":"a"},{"role":"y","provider":"gemini","model":"b"}],"moderator":{"role":"z","provider":"anthropic","model":"c"},"max_calls":2}
         with self.assertRaises(ValueError): council.validate_config(c)
@@ -50,6 +74,17 @@ class CouncilTests(unittest.TestCase):
             self.assertIn("performance budget",system)
             self.assertIn("security",system)
             self.assertIn("Do not claim a speedup",system)
+    def test_challenge_round_uses_frozen_prior_evidence(self):
+        challenge_prompts=[]
+        def fake(role,system,prompt,limit):
+            if "strongest opposing" in system:
+                challenge_prompts.append(prompt)
+                return "New challenge response from "+role["role"]
+            return "Independent view from "+role["role"]
+        council.deliberate(panel(),"Synthetic",fake,[])
+        self.assertEqual(len(challenge_prompts),2)
+        self.assertEqual(challenge_prompts[0],challenge_prompts[1])
+        self.assertNotIn("New challenge response",challenge_prompts[1])
     def test_failure_is_not_fabricated(self):
         def fake(role,system,prompt,limit):
             if role["role"]=="Critic": raise council.ProviderError("unavailable")

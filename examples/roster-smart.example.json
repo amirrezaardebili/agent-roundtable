@@ -1,0 +1,7 @@
+{
+  "mode": "smart",
+  "shortlist": ["roundtable_backend", "roundtable_api_tester", "roundtable_database_architect"],
+  "max_participants": 3,
+  "max_opinion_words": 120,
+  "challenge_rounds": 1
+}

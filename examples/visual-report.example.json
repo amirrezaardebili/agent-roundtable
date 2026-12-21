@@ -1,0 +1,95 @@
+{
+  "status": "incomplete",
+  "mode": "debate",
+  "planned_calls": 5,
+  "attempted_calls": 4,
+  "roster": [
+    {
+      "role": "Backend reviewer",
+      "enabled": true,
+      "state": "selected",
+      "reason": "Cache architecture"
+    },
+    {
+      "role": "Security reviewer",
+      "enabled": true,
+      "state": "selected",
+      "reason": "Tenant isolation"
+    },
+    {
+      "role": "Mobile reviewer",
+      "enabled": true,
+      "state": "not_applicable",
+      "reason": "No client-side change"
+    },
+    {
+      "role": "Product designer",
+      "enabled": false,
+      "state": "disabled",
+      "reason": "User excluded this role"
+    },
+    {
+      "role": "Performance reviewer",
+      "enabled": true,
+      "state": "budget_deferred",
+      "reason": "Example budget limit"
+    },
+    {
+      "role": "Database reviewer",
+      "enabled": true,
+      "state": "unavailable",
+      "reason": "No available independent reviewer"
+    }
+  ],
+  "records": [
+    {
+      "role": "Backend reviewer",
+      "stage": "independent",
+      "status": "ok",
+      "text": "Test a short TTL in a disposable fixture. Measure latency and freshness before selecting a policy.",
+      "provider": "openai",
+      "model": "synthetic-model-a"
+    },
+    {
+      "role": "Security reviewer",
+      "stage": "independent",
+      "status": "ok",
+      "text": "Use isolated tenant identities and verify that stale authorization does not leak data.",
+      "provider": "anthropic",
+      "model": "synthetic-model-b"
+    },
+    {
+      "role": "Backend reviewer",
+      "stage": "challenge-1",
+      "status": "unavailable",
+      "error": "Synthetic unavailable response"
+    },
+    {
+      "role": "Chair",
+      "stage": "moderator",
+      "status": "ok",
+      "text": "Run a separately authorized synthetic tenant isolation check. Performance acceptance criteria remain unknown."
+    }
+  ],
+  "token_usage": {
+    "overall": {
+      "input_tokens": {
+        "all_attempted_total": null,
+        "known_subtotal": 100,
+        "known_calls": 1
+      },
+      "output_tokens": {
+        "all_attempted_total": null,
+        "known_subtotal": 30,
+        "known_calls": 1
+      },
+      "total_tokens": {
+        "all_attempted_total": null,
+        "known_subtotal": 130,
+        "known_calls": 1
+      }
+    }
+  },
+  "verdict": "Synthetic example only. No real provider was called and no token usage was measured.",
+  "note": "Fictional demo: all role states, responses and token counters are synthetic. No real model was called."
+}

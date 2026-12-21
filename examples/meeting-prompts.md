@@ -68,7 +68,7 @@ challenge rounds. Preserve opposing views and offer the smallest reversible
 next step. No changes, provisioning, live benchmarks or production access.
 ```
 
-Possible specialists: CTO, software architect, stack-specific backend, API, database, queue, platform, reliability, observability, performance, FinOps and security reviewers. Full mode still selects only applicable roles.
+Possible specialists: CTO, software architect, stack-specific backend, API, database, queue, platform, reliability, observability, performance, FinOps and security reviewers. Full mode plans all enabled roles; approve budget or choose an explicit shortlist. A called but irrelevant role can abstain.
 
 ## Product, design and growth
 

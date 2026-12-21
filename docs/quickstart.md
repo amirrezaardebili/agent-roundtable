@@ -1,8 +1,10 @@
 # Getting started with Agent Roundtable
 
+[English](quickstart.md) · [فارسی](guide.fa.md) · [العربية](guide.ar.md) · [简体中文](guide.zh-CN.md) · [हिन्दी](guide.hi.md)
+
 Agent Roundtable helps you discuss a software or product decision with relevant specialist agents before changing anything. Use it when you want independent opinions, a challenge round, and a clear recommendation with risks and tests—not a team of agents automatically editing your repository.
 
-Version 0.6 includes **198 role definitions and 16 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+Version 0.7 includes **198 role definitions and 18 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
 
 ## 1. Choose how to install
 
@@ -25,7 +27,7 @@ codex plugin add agent-roundtable@agent-roundtable-community
 
 Alternatively, use your compatible desktop client's Plugins Directory and select the community marketplace and Agent Roundtable plugin, after the marketplace is registered. Restart the client if needed and open a fresh trusted session.
 
-This plugin exposes the 16 skills. It does **not** itself install the project-scoped native custom roles. To install those role files as well, use Option B.
+This plugin exposes the 18 skills. It does **not** itself install the project-scoped native custom roles. To install those role files as well, use Option B.
 
 ### Option B — install in one project
 
@@ -114,21 +116,29 @@ Do not modify files. Identify evidence gaps and proposed tests.
 فقط بررسی کن؛ هیچ فایلی را تغییر نده.
 ```
 
-Use `میزگرد کامل:` for full mode. If you did not opt in to routing, invoke `$roundtable` explicitly.
+Use `میزگرد کامل:` for the default all-enabled mode, or `میزگرد متمرکز:` for a smaller explicit shortlist. If you did not opt in to routing, invoke `$roundtable` explicitly.
 
 See the [copy-and-paste meeting prompts](../examples/meeting-prompts.md) for your language and discipline.
 
-## 3. Choose focused or full mode
+## 3. Choose agents and budget
 
-- **Focused**: typically three to six relevant, available roles. Best for one bounded decision.
-- **Full**: every applicable specialty—not all 198 roles indiscriminately—within the host's runtime and concurrency limits. Best for major tradeoffs with broad consequences.
+- **Default/all:** every one of the 198 bundled roles is enabled and planned for an independent contribution. Confirm the substantial call budget and actual host support before dispatch. Roles can decline as not applicable in one brief actual response. Missing responses are gaps.
+- **Smart/focused:** opt in to an explicit relevant shortlist, usually 3–6. Unshortlisted roles remain enabled but are not scheduled.
+- **Manual:** enable only the roles you choose. Disable or re-enable exact role IDs with a local policy, and set a participant cap if desired.
 
-Tell the moderator the actual stack, the decision, the scope and acceptance criteria. For example, choose Kotlin and Android reviewers if the mobile app uses them, not every mobile framework specialist. The [role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) lists the available definitions and their remits. For role groupings and test selection, see the [team selection guide](teams.md) and [quality engineering guide](quality.md). For a stack without a dedicated role, a generalist can review the authorized evidence and disclose the limits.
+[Open the participant control guide](roster.md), [graphical roster controls](roster-ui.md) and [see the local visual report](visual-report.md). The all-mode plan itself costs no API tokens; the actual opinions do. The role-control UI exports a policy file locally. It does not launch a model.
+
+```sh
+python3 plugins/agent-roundtable/skills/roundtable/scripts/roster.py --disable roundtable_brand_strategist
+python3 plugins/agent-roundtable/skills/roundtable/scripts/roster.py --only roundtable_backend --only roundtable_api_tester
+```
+
+These commands preview plans without dispatch. For large panels use short initial opinions (120-word guidance), challenge only substantive disagreements, and respect host availability and approved budgets. Do not equate role enablement with a successful response. See [role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) and [team guide](teams.md).
 
 Expect the meeting to follow this sequence:
 
 1. Confirm the goal, authorized evidence, boundaries and non-goals.
-2. Select relevant, genuinely available specialists and identify coverage gaps.
+2. Preview the roster, confirm actual availability and substantial call budget; identify disabled, deferred or unavailable roles.
 3. Collect independent opinions before sharing opposing arguments.
 4. Challenge disagreement in a second round as appropriate.
 5. Produce a moderator recommendation, alternatives, dissent, risks, uncertainty, prioritized actions and acceptance tests.
@@ -149,6 +159,8 @@ Challenge rounds — what changed, what remains disputed
 Moderator — options, recommendation, actions, acceptance tests
 ```
 
+For a picture of the meeting flow, see [meeting flow](meeting-flow.md) and [offline visual report](visual-report.md).
+
 See the [synthetic example report](../examples/report.example.md) for the readable API report format. The example uses fictional answers and no live provider calls. Native reports use the same transparency principles but their exact formatting may depend on the host.
 
 When token usage is available from the host, include actual input/output token counters and their scope. Unsupported native per-agent counters remain unknown; a planned token limit is not real usage.
@@ -156,6 +168,8 @@ When token usage is available from the host, include actual input/output token c
 Do not mistake agreement for verified correctness. Check the underlying project evidence, reproduce testable claims in an approved isolated environment, and preserve disagreements that have not been resolved. Missing responses must never be treated as votes.
 
 ## 5. Approve implementation separately
+
+Use the [public safe workflows](safe-workflows.md) and [load testing guide](load-testing.md) to prepare project-specific test scenarios. Before any actual test, clearly explain authorized isolated target, workload/limits, duration, cost, data, expected impact, monitoring and stop/recovery criteria, and ask for separate explicit authorization.
 
 A Roundtable meeting is **read-only advisory work**. A recommendation by the moderator is not permission to change anything. After reviewing the result, decide whether to authorize a specific next action in a new instruction, including the permitted files, environment and tests.
 
@@ -185,7 +199,7 @@ See the [capability-selection skill](../plugins/agent-roundtable/skills/capabili
 
 ## 7. Optional: use your own model API keys
 
-You can also configure a separate opt-in panel of 2–8 participants plus a moderator using models from OpenAI, Anthropic, Google Gemini, xAI/Grok or DeepSeek. The Python CLI does not require the native plugin. **Native meetings do not need this step.**
+You can also configure a separate opt-in panel of 2–8 enabled participants plus a moderator using models from OpenAI, Anthropic, Google Gemini, xAI/Grok or DeepSeek. The Python CLI does not require the native plugin. **Native meetings do not need this step.** For graphical setup and masked local keys, see the [desktop API panel guide](api-panel-ui.md). Start the optional desktop UI using `python3 plugins/agent-roundtable/skills/multi-model-council/scripts/panel-ui.py` from the kit checkout if Tk is available.
 
 Copy an [example configuration](../examples/panel.example.json) into a private directory, replace the example model IDs with supported models in your own account, then preview from the kit checkout:
 
@@ -229,7 +243,7 @@ The installer refuses removal if an owned file was changed, including an install
 | A simple prefix does not start a meeting | Review whether the optional routing guidance is present and active. Use `$roundtable` directly as a fallback. |
 | Specialists appear missing | Check actual native role support in your host and the project role files. Ask for a coverage report; never ask an assistant to invent votes. |
 | Installation refuses an existing file | Inspect the listed conflict. Preserve your prior config and use the matching old installer to remove unchanged owned files before upgrading. |
-| The mode selects fewer specialists than expected | Check the actual stack/decision scope and runtime limits. Full mode is all relevant available roles, not every included role. |
+| The mode selects fewer specialists than expected | Check the actual stack/decision scope and runtime limits. Default all mode plans every enabled role; check unavailable and budget-deferred states before dispatch. |
 | Optional API panel refuses or returns incomplete | Check model IDs, the approved providers, credentials, call budget and provider/account availability without exposing secrets. An incomplete report is not a verified consensus. |
 
 For local verification, from the kit checkout run the offline suite:
@@ -250,4 +264,8 @@ For issues or improvements, use the [project issue tracker](https://github.com/a
 
 ۳. پروژهٔ واقعی خودتان را در یک نشست جدید و قابل‌اعتماد Codex باز کنید و در چت بنویسید: `$roundtable` یا در صورت فعال بودن راهنما، `میزگرد: معماری پروژه را از نظر امنیت، پایداری و هزینه بررسی کن؛ هیچ فایلی را تغییر نده.`
 
-۴. این جلسه فقط برای بررسی و تصمیم‌گیری است. دیدگاه مستقل هر ایجنت و جمع‌بندی مدیر جلسه باید جدا باشد. اگر ایجنتی در دسترس نبود، نظر ساختگی برایش ثبت نمی‌شود. اجرای تصمیم نیاز به تأیید جداگانه دارد. برای حالت معمول Codex به API Key جداگانه یا وب‌سایت میزگرد نیاز نیست.
+۴. به‌صورت پیش‌فرض همهٔ ۱۹۸ نقش فعال هستند؛ قبل از شروع جلسهٔ بزرگ بودجه و دسترسی واقعی را تأیید کنید. برای انتخاب‌های محدود یا خاموش‌کردن نقش‌ها، از راهنمای roster استفاده کنید.
+
+۵. این جلسه فقط برای بررسی و تصمیم‌گیری است. دیدگاه مستقل هر ایجنت و جمع‌بندی مدیر جلسه باید جدا باشد. اگر ایجنتی در دسترس نبود، نظر ساختگی برایش ثبت نمی‌شود. اجرای تصمیم نیاز به تأیید جداگانه دارد. برای حالت معمول Codex به API Key جداگانه یا وب‌سایت میزگرد نیاز نیست.
+
+The optional API desktop panel now identifies missing required key slots and model errors before consent, and offers explicit new private JSON report export outside Git for local visual rendering. No key is saved, no existing file is overwritten.
