@@ -278,7 +278,7 @@ def installer_fixture():
     name = 'installer-lifecycle'
     try:
         with tempfile.TemporaryDirectory(prefix='roundtable-release-') as tmp:
-            project = Path(tmp) / 'project'
+            project = Path(tmp).resolve() / 'project'
             project.mkdir()
             owner = project / 'AGENTS.md'
             owner.write_bytes(b'owner content')

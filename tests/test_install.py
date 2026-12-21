@@ -1,10 +1,12 @@
-import pathlib, subprocess, sys, tempfile, unittest, json, hashlib
+import pathlib, subprocess, sys, tempfile, unittest, json, hashlib, stat, importlib.util, contextlib, io
+from types import SimpleNamespace
+from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 class InstallTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root=pathlib.Path(self.tmp.name)/"project"
+        self.root=pathlib.Path(self.tmp.name).resolve()/"project"
         self.root.mkdir()
     def run_installer(self,*args):
         return subprocess.run([sys.executable,str(ROOT/"install.py"),"--project",str(self.root),*args],capture_output=True,text=True)
@@ -96,6 +98,79 @@ class InstallTests(unittest.TestCase):
         (self.root/".codex").symlink_to(outside,target_is_directory=True)
         self.assertNotEqual(self.run_installer("--apply").returncode,0)
         self.assertEqual(list(outside.iterdir()),[])
+    def test_project_with_symlink_ancestor_refused(self):
+        alias=self.root.parent/"alias"
+        parent=self.root.parent/"actual-parent"
+        parent.mkdir()
+        project=parent/"nested-project"
+        project.mkdir()
+        alias.symlink_to(parent,target_is_directory=True)
+        result=subprocess.run([sys.executable,"-B",str(ROOT/"install.py"),"--project",str(alias/"nested-project"),"--apply"],capture_output=True,text=True)
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(list(project.iterdir()),[])
+
+    def installer_module(self):
+        spec=importlib.util.spec_from_file_location("synthetic_installer",ROOT/"install.py")
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    @contextlib.contextmanager
+    def reparse(self, target):
+        # Model a Windows junction's actual lstat attributes while retaining
+        # the real directory's stat, reads and writes on every platform.
+        original=pathlib.Path.lstat
+        def lstat(path,*args,**kwargs):
+            result=original(path,*args,**kwargs)
+            if path==target:
+                return SimpleNamespace(st_mode=result.st_mode,
+                                       st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)
+            return result
+        with patch.object(pathlib.Path,"lstat",lstat):
+            yield
+
+    def test_reparse_descendant_refused_before_install(self):
+        module=self.installer_module()
+        codex=self.root/".codex"
+        codex.mkdir()
+        with self.reparse(codex), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(ValueError):
+                module.run(self.root,True,False)
+        self.assertEqual(list(codex.iterdir()),[])
+        self.assertFalse((self.root/".agents").exists())
+
+    def test_reparse_root_ancestor_refused(self):
+        module=self.installer_module()
+        with self.reparse(self.root.parent), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(ValueError):
+                module.run(self.root,True,False)
+        self.assertEqual(list(self.root.iterdir()),[])
+
+    def test_reparse_root_refused(self):
+        module=self.installer_module()
+        with self.reparse(self.root), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(ValueError):
+                module.run(self.root,True,False)
+        self.assertEqual(list(self.root.iterdir()),[])
+
+    def test_reparse_state_parent_refused_before_remove(self):
+        self.assertEqual(self.run_installer("--apply").returncode,0)
+        module=self.installer_module()
+        state=self.root/".agent-roundtable/installed.json"
+        agent=self.root/".codex/agents/roundtable_cto.toml"
+        previous=(state.read_bytes(),agent.read_bytes())
+        with self.reparse(state.parent), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(ValueError):
+                module.run(self.root,True,True)
+        self.assertEqual((state.read_bytes(),agent.read_bytes()),previous)
+
+    def test_reparse_package_roles_parent_refused(self):
+        module=self.installer_module()
+        with self.reparse(module.BASE/"roles"), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(ValueError):
+                module.run(self.root,True,False)
+        self.assertEqual(list(self.root.iterdir()),[])
+
     def test_existing_identical_not_owned(self):
         p=self.root/".codex/agents/roundtable_cto.toml";p.parent.mkdir(parents=True);p.write_bytes((ROOT/"roles/roundtable_cto.toml").read_bytes())
         self.assertEqual(self.run_installer("--apply").returncode,0)

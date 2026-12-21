@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import os
+import stat
 from pathlib import Path
 import sys
 
@@ -15,41 +17,81 @@ ROUTING_SOURCE = BASE/"project/AGENTS.md"
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
+def path_info(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if (stat.S_ISLNK(info.st_mode)
+            or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+        raise ValueError("symlink or reparse point refused; choose a physical path")
+    return info
+
+def physical_directory(path):
+    # Check lexical ancestors before resolving anything. A Windows junction
+    # can pass is_dir() and is_symlink() checks, so use the lstat flags.
+    path = path.absolute()
+    if ".." in path.parts or (os.name == "nt" and path.drive.startswith("\\")):
+        raise ValueError("choose a physical local path without parent traversal")
+    for ancestor in [*reversed(path.parents), path]:
+        info = path_info(ancestor)
+        if info is None or not stat.S_ISDIR(info.st_mode):
+            raise ValueError("expected an existing physical directory")
+    return path
+
+def checked(root, relative):
+    path = physical_directory(root)
+    parts = relative.split("/")
+    if ('\\' in relative or any(name in ("", ".", "..") for name in parts)
+            or Path(relative).is_absolute() or Path(relative).drive):
+        raise ValueError("invalid package path")
+    # Relative paths are generated from the reviewed package, not user-defined.
+    for i, name in enumerate(parts):
+        if Path(name).drive or (os.name == "nt" and ":" in name):
+            raise ValueError("invalid package path")
+        path = path / name
+        info = path_info(path)
+        expected = stat.S_ISREG if i == len(parts) - 1 else stat.S_ISDIR
+        if info is not None and not expected(info.st_mode):
+            raise ValueError(f"unexpected target type: {relative}")
+    return path
+
+def source_bytes(source):
+    # Guard package directory links as well as individual file links. Do not
+    # traverse any junction leading outside the reviewed source checkout.
+    source = checked(BASE, source.relative_to(BASE).as_posix())
+    if not source.is_file():
+        raise ValueError("invalid source file")
+    return source.read_bytes()
+
 def inventory():
-    roles = {f".codex/agents/{p.name}": p for p in (BASE/"roles").glob("roundtable_*.toml")}
+    roles_root = physical_directory(BASE/"roles")
+    roles = {f".codex/agents/{p.name}": p for p in roles_root.glob("roundtable_*.toml")}
     skills = {}
-    source = BASE/"plugins/agent-roundtable/skills"
-    for p in source.rglob("*"):
-        if p.is_symlink():
-            raise ValueError("unexpected symlink in package")
-        relative = p.relative_to(source)
-        if "__pycache__" in relative.parts or p.suffix in (".pyc", ".pyo"):
-            continue
-        if p.is_file():
-            skills[f".agents/skills/{relative.as_posix()}"] = p
+    source = physical_directory(BASE/"plugins/agent-roundtable/skills")
+    pending = [source]
+    while pending:
+        for p in pending.pop().iterdir():
+            info = path_info(p)
+            relative = p.relative_to(source)
+            if "__pycache__" in relative.parts or p.suffix in (".pyc", ".pyo"):
+                continue
+            if info is None:
+                raise ValueError("source changed during inventory")
+            if stat.S_ISDIR(info.st_mode):
+                pending.append(p)
+            elif stat.S_ISREG(info.st_mode):
+                skills[f".agents/skills/{relative.as_posix()}"] = p
+            else:
+                raise ValueError("unexpected package file")
     check_names = ("scope.py", "evidence_common.py", "security_evidence.py", "capability_doctor.py", "report_evidence.py")
     checks = {f".agent-roundtable/checks/{name}": BASE/"checks"/name for name in check_names}
     return {**roles, **skills, **checks, "ROUND_TABLE_RULES.md": BASE/"project/ROUND_TABLE_RULES.md"}
 
-def checked(root, relative):
-    path = root
-    for name in Path(relative).parts:
-        if name in ("", ".", "..") or name.startswith("/"):
-            raise ValueError("invalid package path")
-        path = path/name
-        if path.is_symlink():
-            raise ValueError(f"symlink refused: {relative}")
-        if path != root/relative and path.exists() and not path.is_dir():
-            raise ValueError(f"non-directory parent: {relative}")
-    if path.exists() and not path.is_file():
-        raise ValueError(f"non-file target: {relative}")
-    return path
-
 def run(project, apply, remove, enable_routing=False):
-    if project.is_symlink() or not project.is_dir():
-        raise ValueError("project must be an existing, non-symlink directory")
-    root = project.resolve()
-    if root in (Path.home().resolve(), Path(root.anchor), BASE) or BASE in root.parents:
+    root = physical_directory(project)
+    resolved = root.resolve()
+    if resolved in (Path.home().resolve(), Path(root.anchor), BASE) or BASE in resolved.parents:
         raise ValueError("choose an existing project, not home, filesystem root or kit checkout")
     files = inventory()
     state = checked(root, STATE)
@@ -79,8 +121,8 @@ def run(project, apply, remove, enable_routing=False):
         # A matching kit may remove only known, byte-identical bundled files.
         for name, recorded in owned.items():
             source = files.get(name)
-            if (source is None or source.is_symlink() or not source.is_file()
-                    or not isinstance(recorded, str) or recorded != digest(source.read_bytes())):
+            if (source is None or not isinstance(recorded, str)
+                    or recorded != digest(source_bytes(source))):
                 raise ValueError("unknown ownership record; use matching kit version")
     elif remove:
         print("No installation record; nothing removed.")
@@ -90,7 +132,7 @@ def run(project, apply, remove, enable_routing=False):
         if instructions.exists() or instructions.is_symlink() or state.exists():
             print("Existing AGENTS.md preserved; add this optional invocation guidance manually." if instructions.exists() or instructions.is_symlink()
                   else "Existing installation preserved; add this optional invocation guidance manually.")
-            print(ROUTING_SOURCE.read_text(encoding="utf-8"))
+            print(source_bytes(ROUTING_SOURCE).decode("utf-8"))
         else:
             files[ROUTING_NAME] = ROUTING_SOURCE
     targets = {name: checked(root,name) for name in files}
@@ -109,13 +151,11 @@ def run(project, apply, remove, enable_routing=False):
                     if digest(p.read_bytes()) != h:
                         raise ValueError(f"modified file preserved: {name}")
                     p.unlink()
-            state.unlink()
+            checked(root,STATE).unlink()
         return
     planned = {}
     for name,source in sorted(files.items()):
-        if source.is_symlink() or not source.is_file():
-            raise ValueError("invalid source file")
-        data=source.read_bytes()
+        data=source_bytes(source)
         out=targets[name]
         if out.exists():
             if out.read_bytes() != data:
@@ -140,6 +180,7 @@ def run(project, apply, remove, enable_routing=False):
             with checked(root,name).open("xb") as f:
                 created.append(name)
                 f.write(data)
+        state=checked(root,STATE)
         if not state.exists():
             state.parent.mkdir(parents=True,exist_ok=True)
             with checked(root,STATE).open("x",encoding="utf-8") as f:
@@ -154,7 +195,7 @@ def run(project, apply, remove, enable_routing=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--project",type=Path,required=True)
+    p.add_argument("--project",type=Path,required=True,help="existing physical local project directory; no symlink or junction ancestors (macOS: use /private/tmp for temporary projects)")
     p.add_argument("--apply",action="store_true",help="perform the previewed changes")
     p.add_argument("--remove",action="store_true")
     p.add_argument("--enable-routing",action="store_true",help="opt in to simple Roundtable prefixes; create AGENTS.md only on a fresh install if absent")
