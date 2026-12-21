@@ -146,3 +146,19 @@ No simulated specialists, file changes or external calls.
 ## What to do next
 
 Compare the results with the [example report](report.example.md). If a suggested action seems useful, approve a precise implementation scope and test separately. For installation, prefix activation and troubleshooting, return to the [quick start](../docs/quickstart.md).
+
+## QA strategy and release readiness
+
+```text
+$roundtable
+Review a fictional mobile checkout release. Choose QA specialists by the
+actual risks: unit logic, API and consumer contracts, integration, E2E,
+mobile/browser compatibility, accessibility, concurrent updates, error
+recovery and regression. Identify any missing evidence and user acceptance
+criteria. Separate each real opinion from moderator conclusions; output a
+prioritized test matrix with fixtures, expected outcomes and status
+(proposed/not run unless verified from authorized evidence).
+Read-only; do not execute tests, use real customer data or modify files.
+```
+
+See the [quality engineering guide](../docs/quality.md).

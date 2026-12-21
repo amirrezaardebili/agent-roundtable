@@ -1,8 +1,8 @@
 # Agent Roundtable
 
-**A multidisciplinary decision review kit for software and product teams.** 114 original role definitions, 16 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
+**A multidisciplinary decision review kit for software and product teams.** 198 original role definitions, 16 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
 
-[Start here](docs/quickstart.md) · [Meeting prompts](examples/meeting-prompts.md) · [Sample report](examples/report.example.md) · [114 roles](plugins/agent-roundtable/skills/roundtable/references/roles.md) · [Optional multi-model setup](docs/multi-model.md)
+[Start here](docs/quickstart.md) · [Meeting prompts](examples/meeting-prompts.md) · [Sample report](examples/report.example.md) · [198 roles](plugins/agent-roundtable/skills/roundtable/references/roles.md) · [Optional multi-model setup](docs/multi-model.md)
 
 | Choose | What you get |
 |---|---|
@@ -58,6 +58,12 @@ The moderator selects roles, requests independent first-round opinions, challeng
 ## Optional multi-model API council (v0.2)
 
 Use your own API keys for OpenAI, Claude, Gemini, Grok and DeepSeek. Choose a model per role, four meeting modes, challenge rounds, and a moderator. The native Codex-only mode remains the default; remote calls require explicit opt-in with non-confidential input. [Setup and examples](docs/multi-model.md).
+
+## Specialized teams and QA (v0.6)
+
+The role directory now includes 84 additional specialists across distinct disciplines: 24 QA/test roles, 20 engineering/data/AI roles, 20 product/design/marketing/delivery roles, and 20 security/privacy/platform/SRE roles. The existing 114 roles are preserved. Pick the specialists relevant to the request rather than running all 198 roles.
+
+[Team selection guide](docs/teams.md) · [Quality engineering and testing](docs/quality.md)
 
 ## Cross-stack specialists and readable reports (v0.5)
 

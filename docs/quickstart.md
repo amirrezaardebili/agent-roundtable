@@ -2,7 +2,7 @@
 
 Agent Roundtable helps you discuss a software or product decision with relevant specialist agents before changing anything. Use it when you want independent opinions, a challenge round, and a clear recommendation with risks and tests—not a team of agents automatically editing your repository.
 
-Version 0.5 includes **114 role definitions and 16 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+Version 0.6 includes **198 role definitions and 16 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
 
 ## 1. Choose how to install
 
@@ -121,9 +121,9 @@ See the [copy-and-paste meeting prompts](../examples/meeting-prompts.md) for you
 ## 3. Choose focused or full mode
 
 - **Focused**: typically three to six relevant, available roles. Best for one bounded decision.
-- **Full**: every applicable specialty—not all 114 roles indiscriminately—within the host's runtime and concurrency limits. Best for major tradeoffs with broad consequences.
+- **Full**: every applicable specialty—not all 198 roles indiscriminately—within the host's runtime and concurrency limits. Best for major tradeoffs with broad consequences.
 
-Tell the moderator the actual stack, the decision, the scope and acceptance criteria. For example, choose Kotlin and Android reviewers if the mobile app uses them, not every mobile framework specialist. The [role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) lists the available definitions and their remits. For a stack without a dedicated role, a generalist can review the authorized evidence and disclose the limits.
+Tell the moderator the actual stack, the decision, the scope and acceptance criteria. For example, choose Kotlin and Android reviewers if the mobile app uses them, not every mobile framework specialist. The [role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) lists the available definitions and their remits. For role groupings and test selection, see the [team selection guide](teams.md) and [quality engineering guide](quality.md). For a stack without a dedicated role, a generalist can review the authorized evidence and disclose the limits.
 
 Expect the meeting to follow this sequence:
 

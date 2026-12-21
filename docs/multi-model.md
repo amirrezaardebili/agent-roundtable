@@ -51,7 +51,7 @@ Native Codex councils report only host-exposed token metadata attributable to ac
 
 ## Presets
 
-The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 114 roles. For API panels pick a few; design a panel matched to the decision:
+The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 198 roles. For API panels pick a few; design a panel matched to the decision:
 
 - Architecture: Systems Architect, Performance Engineer, Security Reviewer, Pragmatist; CTO moderator.
 - Database design: Database Architect, engine specialist, Migration Reviewer, Database Reliability, Database Security; CTO moderator.

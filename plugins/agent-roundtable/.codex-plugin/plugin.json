@@ -1,7 +1,7 @@
 {
   "name": "agent-roundtable",
-  "version": "0.5.0",
-  "description": "Multidisciplinary review toolkit with optional API-backed multi-model councils, broader stack specialist directory, separate opinion reports, database and marketing evidence gates, local capability selection and engineering gates.",
+  "version": "0.6.0",
+  "description": "Multidisciplinary review toolkit with optional API-backed multi-model councils, specialized engineering, QA, product, design, marketing, security and operations teams, separate opinion reports, database and marketing evidence gates, local capability selection and engineering gates.",
   "author": {
     "name": "Agent Roundtable contributors"
   },
