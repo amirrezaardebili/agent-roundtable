@@ -12,7 +12,23 @@
 |---|---|
 | Codex plugin | Workflow skills and the role directory |
 | Project install | Workflow skills, native custom role files, scope checker and optional project routing |
+| Portable host export | Reviewable local bundles for 11 target surfaces; compatibility depends on actual host |
 | Optional API council | A bounded panel of separately chosen providers; user-supplied keys and explicit consent |
+
+## v0.10 — portable, multilingual and local-first
+
+- A compact offline workspace and graphical evidence views in English, فارسی, العربية, 简体中文 and हिन्दी, including right-to-left layout. Canonical role IDs and actual opinion text are not translated automatically.
+- [Host compatibility and setup](docs/host-compatibility.md): explicit preview/export for 11 target surfaces including Codex, Claude Code/Desktop, Cursor, Gemini CLI, Antigravity, Grok, VS Code Copilot, OpenCode and generic Agent Skills hosts. **Export layouts are fixture-tested; real host discovery, native role dispatch and inline rendering are not guaranteed.**
+- Report, token-counter, ownership-state, bounded-input and committed-source evidence improvements. Keep missing evidence unknown rather than claiming a pass.
+- [Optional cloud architecture](docs/cloud-architecture.md): a privacy-first, self-hostable future design with tenant isolation and cost limits. This is a design only—not a deployed or required service.
+
+For a portable bundle, preview from a reviewed checkout, replacing the output path with a new physical local folder:
+
+```sh
+python3 host-setup.py --target claude-code --output /absolute/physical/path/roundtable-claude
+```
+
+No model request, host setup, global settings edit or external provider connection is performed by this preview. See the host guide before applying.
 
 ## See the local workspace
 
