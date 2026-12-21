@@ -6,8 +6,10 @@ import os
 from pathlib import Path
 import queue
 import threading
+import textwrap
 import sys
 import council
+from panel_locale import LANGUAGES, MESSAGES, PanelLanguage
 
 PROVIDERS = tuple(council.PROVIDERS)
 
@@ -28,25 +30,25 @@ def checked_panel(raw, topic):
     return config
 
 
-def preview_panel(raw, topic):
+def preview_panel(raw, topic, *, lang="en"):
     cfg=checked_panel(raw,topic)
+    local=PanelLanguage(lang).text
     active=cfg["participants"]+[cfg["moderator"]]
-    lines=["OFFLINE PREVIEW · no requests or stored credentials read",
-           f"Mode: {cfg['mode']} • challenge rounds: {cfg['rounds']}",
-           "External providers: "+", ".join(sorted({p["provider"] for p in active})),
-           "Maximum requests: "+str(cfg["planned_calls"]),
-           "Output token ceiling per call: "+str(cfg["max_output_tokens"]),
-           "Total requested output-token ceiling: "+str(cfg["planned_calls"]*cfg["max_output_tokens"]),
-           "Input tokens also incur costs. These limits are not prices or actual token usage.",
-           "", "Participant roles (enabled; challenge membership):"]
+    lines=[local("preview_header"),
+           local("preview_mode",mode=cfg["mode"],rounds=cfg["rounds"]),
+           local("preview_providers",providers=", ".join(sorted({p["provider"] for p in active}))),
+           local("preview_calls",calls=cfg["planned_calls"]),
+           local("preview_each",tokens=cfg["max_output_tokens"]),
+           local("preview_total",tokens=cfg["planned_calls"]*cfg["max_output_tokens"]),
+           local("preview_cost"), "",local("preview_roles")]
     for p in cfg["participants"]:
-        lines.append(f"• {p['role']} — {p['provider']} / {p['model']} — challenge: {'yes' if p['role'] in cfg['challenge_roles'] else 'no'}")
+        lines.append(local("preview_active",role=p["role"],provider=p["provider"],model=p["model"],
+                           challenge=local("yes" if p["role"] in cfg["challenge_roles"] else "no")))
     for p in cfg.get("disabled_participants",[]):
-        lines.append(f"• Disabled: {p['role']} — {p['provider']} / {p['model']} (no calls)")
+        lines.append(local("preview_disabled",role=p["role"],provider=p["provider"],model=p["model"]))
     p=cfg["moderator"]
-    lines.extend(["",f"Moderator: {p['role']} — {p['provider']} / {p['model']}",
-                  "", "Exact topic for sharing:",topic,"",
-                  "Only the named providers receive the topic and may receive bounded excerpts of peer responses. Provider billing and retention apply. Review the exact panel and topic before approval."])
+    lines.extend(["",local("preview_moderator",role=p["role"],provider=p["provider"],model=p["model"]),
+                  "",local("preview_topic"),topic,"",local("preview_sharing")])
     return "\n".join(lines)
 
 
@@ -218,6 +220,30 @@ def export_report(report, path):
         stream.write(payload)
 
 
+def localized_error(local, error):
+    """Translate known validation errors without altering IDs or exposing exception details."""
+    if type(error) is not ValueError:
+        return local.text("invalid_field")
+    message=str(error)
+    if local.code=="en":
+        return message
+    prefix="Missing or invalid required key slot: "
+    if message.startswith(prefix):
+        return local.text("missing_keys",providers=message[len(prefix):].rstrip("."))
+    if message.endswith(": enter a valid exact model ID."):
+        name=message.split(":",1)[0]
+        if name=="Moderator":
+            name=local.text("label_moderator")
+        elif name.startswith("Participant "):
+            name=local.text("label_participant",number=name[len("Participant "):])
+        return local.text("invalid_model",name=name)
+    if message=="Enter a nonempty topic within the supported size.":
+        return local.text("invalid_topic")
+    if message.startswith("Possible secret") or message.startswith("Possible credential"):
+        return local.text("possible_secret")
+    return local.text("invalid_field")
+
+
 def launch():
     # Keep Tk optional: helpers and headless tests need no Tk or window server.
     try:
@@ -229,16 +255,47 @@ def launch():
         print("Desktop UI unavailable. Install Python with Tk support or use the existing council CLI.",file=sys.stderr)
         return 2
 
-    root.title("Agent Roundtable · Model panel")
+    local=PanelLanguage()
+    widgets=[]
+    def display_text(widget_type,key):
+        value=local.text(key)
+        # Keep both consent statements fully readable in small windows.
+        return textwrap.fill(value,width=74,break_long_words=False,break_on_hyphens=False) if widget_type is ttk.Checkbutton else value
+
+    def local_widget(widget_type,parent,key,**options):
+        widget=widget_type(parent,text=display_text(widget_type,key),**options)
+        widgets.append((widget,widget_type,key))
+        return widget
+
+    def update_locale_widgets():
+        root.title(local.text("window_title"))
+        for widget,widget_type,key in widgets:
+            widget.configure(text=display_text(widget_type,key))
+            if widget_type is ttk.Label:
+                widget.configure(justify="right" if local.rtl else "left")
+        for tab,key in ((setup_page,"setup_tab"),(review,"review_tab"),(result_tab,"report_tab")):
+            notebook.tab(tab,text=local.text(key))
+        # Tk supports paragraph alignment, but glyph shaping/bidi depends on the host.
+        for widget in (topic_widget,preview_area):
+            widget.tag_configure("display_direction",justify="right" if local.rtl else "left")
+            widget.tag_add("display_direction","1.0","end")
+
+    root.title(local.text("window_title"))
     root.geometry("1000x840")
     root.minsize(750,650)
     root.columnconfigure(0,weight=1)
     root.rowconfigure(1,weight=1)
     header=ttk.Frame(root,padding=(14,12))
     header.grid(row=0,column=0,sticky="ew")
-    ttk.Label(header,text="Agent Roundtable · Model panel",font=("",16,"bold")).pack(anchor="w")
-    ttk.Label(header,text="Optional API mode · configure locally, review, then choose whether to run once").pack(anchor="w")
-    ttk.Label(header,text="Preview and export use no provider requests. Running may cost money; keys are not stored.").pack(anchor="w")
+    local_widget(ttk.Label,header,"heading",font=("",16,"bold")).pack(anchor="w")
+    local_widget(ttk.Label,header,"subtitle",wraplength=930).pack(anchor="w")
+    local_widget(ttk.Label,header,"privacy_intro",wraplength=930).pack(anchor="w")
+    language_row=ttk.Frame(header)
+    language_row.pack(anchor="e")
+    local_widget(ttk.Label,language_row,"language").pack(side="left",padx=(0,8))
+    language_display=tk.StringVar(value=LANGUAGES["en"])
+    language_selector=ttk.Combobox(language_row,textvariable=language_display,values=tuple(LANGUAGES.values()),state="readonly",width=14)
+    language_selector.pack(side="left")
     notebook=ttk.Notebook(root)
     notebook.grid(row=1,column=0,sticky="nsew",padx=12,pady=4)
     setup_page=ttk.Frame(notebook)
@@ -253,16 +310,16 @@ def launch():
     canvas.bind("<Configure>",lambda event:canvas.itemconfigure(content_id,width=event.width))
     review=ttk.Frame(notebook,padding=10)
     result_tab=ttk.Frame(notebook,padding=10)
-    notebook.add(setup_page,text="1. Configure panel")
-    notebook.add(review,text="2. Topic and approval")
-    notebook.add(result_tab,text="3. Report")
+    notebook.add(setup_page,text=local.text("setup_tab"))
+    notebook.add(review,text=local.text("review_tab"))
+    notebook.add(result_tab,text=local.text("report_tab"))
     setup.columnconfigure(0,weight=1)
-    table=ttk.LabelFrame(setup,text="Participant roles (2–8 enabled)",padding=8)
+    table=local_widget(ttk.LabelFrame,setup,"participants",padding=8)
     table.grid(row=0,column=0,sticky="ew",pady=(0,8))
     table.columnconfigure(2,weight=1)
     table.columnconfigure(4,weight=1)
-    for i,title in enumerate(("Use","Critique","Role label","Provider","Exact model ID")):
-        ttk.Label(table,text=title).grid(row=0,column=i,sticky="w",padx=3)
+    for i,key in enumerate(("use","critique","role_label","provider","exact_model")):
+        local_widget(ttk.Label,table,key).grid(row=0,column=i,sticky="w",padx=3)
     slots=[]
     for i in range(8):
         enabled=tk.BooleanVar(value=i<2)
@@ -278,29 +335,29 @@ def launch():
             ttk.Combobox(table,textvariable=provider,values=PROVIDERS,state="readonly",width=14),
             ttk.Entry(table,textvariable=model))):
             widget.grid(row=i+1,column=col,sticky="ew",padx=3,pady=2)
-    ttk.Label(table,text="Unchecked blank-model rows are omitted; configured unchecked rows remain disabled.",wraplength=700).grid(row=9,column=0,columnspan=5,sticky="w",pady=(4,0))
-    moderator=ttk.LabelFrame(setup,text="Moderator (required)",padding=7)
+    local_widget(ttk.Label,table,"unchecked_note",wraplength=700).grid(row=9,column=0,columnspan=5,sticky="w",pady=(4,0))
+    moderator=local_widget(ttk.LabelFrame,setup,"moderator",padding=7)
     moderator.grid(row=1,column=0,sticky="ew",pady=(0,8))
     moderator.columnconfigure(0,weight=1);moderator.columnconfigure(2,weight=1)
     mod_role=tk.StringVar(value="Moderator");mod_provider=tk.StringVar(value="openai");mod_model=tk.StringVar()
     for col,(label,widget) in enumerate((
-        ("Role label",ttk.Entry(moderator,textvariable=mod_role)),
-        ("Provider",ttk.Combobox(moderator,textvariable=mod_provider,values=PROVIDERS,state="readonly",width=14)),
-        ("Exact model ID",ttk.Entry(moderator,textvariable=mod_model)))):
-        ttk.Label(moderator,text=label).grid(row=0,column=col,sticky="w",padx=3)
+        ("role_label",ttk.Entry(moderator,textvariable=mod_role)),
+        ("provider",ttk.Combobox(moderator,textvariable=mod_provider,values=PROVIDERS,state="readonly",width=14)),
+        ("exact_model",ttk.Entry(moderator,textvariable=mod_model)))):
+        local_widget(ttk.Label,moderator,label).grid(row=0,column=col,sticky="w",padx=3)
         widget.grid(row=1,column=col,sticky="ew",padx=3)
 
-    budget=ttk.LabelFrame(setup,text="Request ceilings",padding=7)
+    budget=local_widget(ttk.LabelFrame,setup,"limits",padding=7)
     budget.grid(row=2,column=0,sticky="ew",pady=(0,8))
     mode=tk.StringVar(value="debate");rounds=tk.StringVar(value="1");tokens=tk.StringVar(value="512");calls=tk.StringVar(value="17")
     for col,(label,widget) in enumerate((
-        ("Mode",ttk.Combobox(budget,values=tuple(council.MODES),textvariable=mode,state="readonly",width=14)),
-        ("Rounds (0–2)",ttk.Spinbox(budget,textvariable=rounds,from_=0,to=2,width=10)),
-        ("Output tokens/call (256–2048)",ttk.Spinbox(budget,textvariable=tokens,from_=256,to=2048,width=12)),
-        ("Max requests (3–25)",ttk.Spinbox(budget,textvariable=calls,from_=3,to=25,width=12)))):
-        ttk.Label(budget,text=label).grid(row=0,column=col,sticky="w",padx=6)
+        ("mode",ttk.Combobox(budget,values=tuple(council.MODES),textvariable=mode,state="readonly",width=14)),
+        ("rounds",ttk.Spinbox(budget,textvariable=rounds,from_=0,to=2,width=10)),
+        ("output_tokens",ttk.Spinbox(budget,textvariable=tokens,from_=256,to=2048,width=12)),
+        ("max_calls",ttk.Spinbox(budget,textvariable=calls,from_=3,to=25,width=12)))):
+        local_widget(ttk.Label,budget,label,wraplength=200).grid(row=0,column=col,sticky="w",padx=6)
         widget.grid(row=1,column=col,sticky="ew",padx=6)
-    key_frame=ttk.LabelFrame(setup,text="Provider API key slots · masked, memory only",padding=7)
+    key_frame=local_widget(ttk.LabelFrame,setup,"key_slots",padding=7)
     key_frame.grid(row=3,column=0,sticky="ew")
     key_frame.columnconfigure(1,weight=1)
     key_vars={}
@@ -309,23 +366,23 @@ def launch():
         key_vars[p]=tk.StringVar()
         ttk.Label(key_frame,text=names[p]).grid(row=i,column=0,sticky="w",padx=3,pady=2)
         ttk.Entry(key_frame,textvariable=key_vars[p],show="*").grid(row=i,column=1,sticky="ew",padx=3,pady=2)
-    ttk.Label(key_frame,text="Enter keys only for enabled providers and the moderator. No environment, credential file or model list lookup.",wraplength=700).grid(row=5,column=0,columnspan=2,sticky="w")
-    ttk.Button(setup,text="Continue to topic and review",command=lambda:(notebook.select(review),topic_widget.focus_set())).grid(row=4,column=0,sticky="e",pady=8)
+    local_widget(ttk.Label,key_frame,"key_note",wraplength=700).grid(row=5,column=0,columnspan=2,sticky="w")
+    local_widget(ttk.Button,setup,"continue",command=lambda:(notebook.select(review),topic_widget.focus_set())).grid(row=4,column=0,sticky="e",pady=8)
 
     review.columnconfigure(0,weight=1);review.rowconfigure(3,weight=1)
-    ttk.Label(review,text="Topic · public or otherwise shareable text only").grid(row=0,column=0,sticky="w")
+    local_widget(ttk.Label,review,"topic_label",wraplength=700).grid(row=0,column=0,sticky="w")
     topic_widget=ScrolledText(review,height=5,wrap="word")
     topic_widget.grid(row=1,column=0,sticky="ew",pady=(3,8))
     preview_area=ScrolledText(review,height=16,state="disabled",wrap="word")
     preview_area.grid(row=3,column=0,sticky="nsew",pady=6)
     consent_topic=tk.BooleanVar();consent_share=tk.BooleanVar()
-    ttk.Checkbutton(review,text="I confirm the exact topic is non-confidential.",variable=consent_topic).grid(row=4,column=0,sticky="w")
-    ttk.Checkbutton(review,text="I approve named-provider sharing of the topic and peer excerpts, possible retention and charges.",variable=consent_share).grid(row=5,column=0,sticky="w")
+    local_widget(ttk.Checkbutton,review,"consent_topic",variable=consent_topic).grid(row=4,column=0,sticky="w")
+    local_widget(ttk.Checkbutton,review,"consent_share",variable=consent_share).grid(row=5,column=0,sticky="w")
     result_tab.columnconfigure(0,weight=1);result_tab.rowconfigure(0,weight=1)
     result_area=ScrolledText(result_tab,state="disabled",wrap="word")
     result_area.grid(row=0,column=0,sticky="nsew")
-    ttk.Label(result_tab,text="Local report · save JSON for reuse or HTML for offline viewing. Review privacy before exporting.",wraplength=720).grid(row=1,column=0,sticky="w")
-    status=tk.StringVar(value="Ready. Configure exact provider/model IDs; nothing is sent during preview.")
+    local_widget(ttk.Label,result_tab,"report_note",wraplength=720).grid(row=1,column=0,sticky="w")
+    status=tk.StringVar(value=local.text("ready"))
     ttk.Label(root,textvariable=status,padding=8,wraplength=950).grid(row=2,column=0,sticky="ew")
     gate=ReviewGate()
     current_report=None
@@ -334,7 +391,11 @@ def launch():
     done=queue.Queue()
 
     def set_text(widget,value):
-        widget.configure(state="normal");widget.delete("1.0","end");widget.insert("1.0",value);widget.configure(state="disabled")
+        widget.configure(state="normal");widget.delete("1.0","end");widget.insert("1.0",value)
+        if widget is preview_area:
+            widget.tag_configure("display_direction",justify="right" if local.rtl else "left")
+            widget.tag_add("display_direction","1.0","end")
+        widget.configure(state="disabled")
 
     def snapshot():
         people=[];challenge=[]
@@ -360,19 +421,22 @@ def launch():
         except (ValueError,TypeError):
             ready=False
         run_button.configure(state="normal" if ready else "disabled")
+        language_selector.configure(state="disabled" if busy or exporting or gate.confirming else "readonly")
 
     def invalidate_review(*_args):
         if busy:return
         had_preview=gate.pending is not None
         gate.invalidate();consent_topic.set(False);consent_share.set(False)
         if had_preview:
-            set_text(preview_area,"Panel, key slots or topic changed. Create a new offline preview and approve it. No requests were made.")
-            status.set("Review changed · create a fresh preview.")
+            set_text(preview_area,local.text("review_invalidated"))
+            status.set(local.text("review_changed"))
         refresh_run_button()
 
     def topic_changed(_event):
         if topic_widget.edit_modified():
             topic_widget.edit_modified(False)
+            topic_widget.tag_configure("display_direction",justify="right" if local.rtl else "left")
+            topic_widget.tag_add("display_direction","1.0","end")
             invalidate_review()
 
     def preview():
@@ -381,21 +445,21 @@ def launch():
         try:
             raw,topic=snapshot()
             preflight_panel(raw,topic,{p:v.get() for p,v in key_vars.items()})
-            value=preview_panel(raw,topic)
+            value=preview_panel(raw,topic,lang=local.code)
         except (ValueError,TypeError) as error:
-            set_text(preview_area,"Offline preview refused: "+(str(error) if type(error) is ValueError else "Invalid field.")+" Correct the topic or use Edit setup. Your other entered keys have not changed. No requests were made.")
-            status.set("Preview refused; correct the indicated field and preview again. No requests sent.")
+            set_text(preview_area,local.text("preview_refused_detail",error=localized_error(local,error)))
+            status.set(local.text("preview_refused"))
             preview_area.focus_set()
             return
         set_text(preview_area,value);gate.remember(raw,topic)
         preview_area.focus_set()
-        status.set("Offline preview ready; read it and explicitly approve both statements.")
+        status.set(local.text("preview_ready"))
         refresh_run_button()
 
     review_actions=ttk.Frame(review)
     review_actions.grid(row=2,column=0,sticky="ew")
-    ttk.Button(review_actions,text="Edit setup",command=lambda:notebook.select(setup_page)).pack(side="left",padx=(0,8))
-    ttk.Button(review_actions,text="Preview exact panel and request ceilings",command=preview).pack(side="left")
+    local_widget(ttk.Button,review_actions,"edit_setup",command=lambda:notebook.select(setup_page)).pack(side="left",padx=(0,8))
+    local_widget(ttk.Button,review_actions,"preview_action",command=preview).pack(side="left")
 
     def clear_keys():
         for var in key_vars.values(): var.set("")
@@ -411,7 +475,7 @@ def launch():
             button.configure(state="normal" if successful and current_report is not None else "disabled")
         set_text(result_area,report)
         notebook.select(result_tab)
-        status.set("Panel returned; inspect actual coverage. Key slots cleared." if successful else "Panel failed or was refused; inspect limitations. Key slots cleared.")
+        status.set(local.text("returned" if successful else "failed"))
 
     def execute():
         nonlocal busy,current_report
@@ -421,29 +485,29 @@ def launch():
         if busy or exporting:return
         def confirm_run():
             refresh_run_button()
-            return messagebox.askyesno("Start external model panel?","Start exactly the approved panel once? Named providers may receive the topic and peer excerpts, and may charge for usage.",parent=root)
+            return messagebox.askyesno(local.text("confirm_run_title"),local.text("confirm_run_body"),parent=root)
         try:
             approved=gate.authorize(snapshot,lambda:{p:v.get() for p,v in key_vars.items()},
                                    lambda:(consent_topic.get(),consent_share.get()),confirm_run)
         except (ValueError,TypeError) as error:
             invalidate_review()
-            set_text(preview_area,"Confirmation refused. Create a fresh preview before running.")
-            messagebox.showwarning("Offline preflight", (str(error) if type(error) is ValueError else "Invalid field.")+" No requests were made. Key slots remain unchanged.",parent=root)
+            set_text(preview_area,local.text("confirmation_refused"))
+            messagebox.showwarning(local.text("preflight_title"),local.text("confirmation_error",error=localized_error(local,error)),parent=root)
             return
         finally:
             refresh_run_button()
         if approved is None:return
         raw,topic,keys=approved
-        busy=True;clear_keys();current_report=None;run_button.configure(state="disabled")
+        busy=True;clear_keys();current_report=None;run_button.configure(state="disabled");language_selector.configure(state="disabled")
         for button in export_buttons: button.configure(state="disabled")
-        set_text(result_area,"Running one explicitly approved panel. No automatic retry. Wait for recorded results.")
-        notebook.select(result_tab);status.set("Panel running; key slots cleared. This window cannot start a second run.")
+        set_text(result_area,local.text("running"))
+        notebook.select(result_tab);status.set(local.text("running_status"))
         def worker():
             try:
                 report,data=run_panel_result(raw,topic,keys,confirmed=True)
                 done.put((True,report,data))
             except Exception:
-                done.put((False,"Panel unavailable or refused. Check required credentials, exact model IDs and limits. No automatic retry; any completed provider requests may have incurred charges.",None))
+                done.put((False,local.text("run_error"),None))
             finally:
                 keys.clear()
         threading.Thread(target=worker,daemon=False).start()
@@ -458,16 +522,16 @@ def launch():
         for button in export_buttons: button.configure(state="disabled")
         try:
             format_name=suffix[1:].upper()
-            if not messagebox.askyesno("Private report export",f"Save a new private {format_name} report outside Git checkouts and shared folders? Redacted results may still contain confidential content. No provider requests are made.",parent=root):
+            if not messagebox.askyesno(local.text("export_title"),local.text("export_confirm",format=format_name),parent=root):
                 return
-            target=filedialog.asksaveasfilename(parent=root,title=f"Choose a new private {format_name} report",defaultextension=suffix,filetypes=[(f"{format_name} report","*"+suffix)])
+            target=filedialog.asksaveasfilename(parent=root,title=local.text("export_picker",format=format_name),defaultextension=suffix,filetypes=[(local.text("export_filetype",format=format_name),"*"+suffix)])
             if not target:return
             if Path(target).suffix.lower()!=suffix:
-                raise ValueError(f"Choose a new {format_name} filename ending in {suffix}.")
+                raise ValueError(local.text("export_extension",format=format_name,suffix=suffix))
             export_report(report,target)
-            status.set(f"Private {format_name} report saved locally. No new provider requests made.")
+            status.set(local.text("export_saved",format=format_name))
         except (ValueError,OSError,RecursionError,UnicodeError) as error:
-            messagebox.showwarning("Export refused",str(error) if type(error) is ValueError else "Choose a new writable private path; existing files are not overwritten.",parent=root)
+            messagebox.showwarning(local.text("export_refused"),str(error) if local.code=="en" and type(error) is ValueError else local.text("export_error"),parent=root)
         finally:
             exporting=False
             refresh_run_button()
@@ -476,10 +540,10 @@ def launch():
     export_actions=ttk.Frame(result_tab)
     export_actions.grid(row=2,column=0,sticky="e",pady=6)
     export_buttons=[]
-    for suffix,label in ((".json","Save private JSON…"),(".html","Save private HTML…")):
-        button=ttk.Button(export_actions,text=label,command=lambda suffix=suffix:save_report(suffix),state="disabled")
+    for suffix,key in ((".json","save_json"),(".html","save_html")):
+        button=local_widget(ttk.Button,export_actions,key,command=lambda suffix=suffix:save_report(suffix),state="disabled")
         button.pack(side="left",padx=(8,0));export_buttons.append(button)
-    run_button=ttk.Button(review,text="Run approved panel once",command=execute,state="disabled")
+    run_button=local_widget(ttk.Button,review,"run_action",command=execute,state="disabled")
     run_button.grid(row=6,column=0,sticky="e",pady=6)
     # Edits invalidate the review even if subsequently changed back. The Run
     # button reflects readiness; execute() still repeats all authorization checks.
@@ -491,12 +555,30 @@ def launch():
     for var in (consent_topic,consent_share): var.trace_add("write",consent_changed)
     topic_widget.bind("<<Modified>>",topic_changed)
     topic_widget.edit_modified(False)
+
+    def language_changed(_event):
+        chosen=next((code for code,label in LANGUAGES.items() if label==language_display.get()),local.code)
+        if busy or exporting or gate.confirming:
+            language_display.set(LANGUAGES[local.code])
+            return
+        if chosen==local.code:
+            return
+        had_review=gate.pending is not None
+        local.switch(chosen,gate)
+        consent_topic.set(False);consent_share.set(False)
+        update_locale_widgets()
+        set_text(preview_area,local.text("review_invalidated") if had_review else "")
+        status.set(local.text("review_changed" if had_review else "ready"))
+        refresh_run_button()
+
+    language_selector.bind("<<ComboboxSelected>>",language_changed)
+    update_locale_widgets()
     def close():
         if gate.confirming or exporting:
-            status.set("Finish or cancel the active dialog before closing.")
+            status.set(local.text("active_dialog"))
             return
         if busy:
-            messagebox.showinfo("Panel running","Wait for the current requests to finish. Closing does not silently cancel provider calls.",parent=root)
+            messagebox.showinfo(local.text("running_title"),local.text("running_close"),parent=root)
             return
         clear_keys();root.destroy()
     root.protocol("WM_DELETE_WINDOW",close)

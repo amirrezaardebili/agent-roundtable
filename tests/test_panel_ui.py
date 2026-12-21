@@ -212,3 +212,144 @@ class PanelUiTests(unittest.TestCase):
         self.assertEqual(calls,["First","Second","Chair"])
         with self.assertRaises(ValueError):
             gate.authorize(snapshot,keys,consents,lambda:self.fail("consumed preview cannot start again"))
+
+    def test_localized_preview_preserves_exact_payload_and_is_offline(self):
+        expected={"en":"OFFLINE PREVIEW","fa":"پیش‌نمایش آفلاین","ar":"معاينة دون اتصال","zh-CN":"离线预览","hi":"ऑफ़लाइन पूर्वावलोकन"}
+        with patch.object(ui.council,"ask_provider",side_effect=AssertionError("no requests")):
+            for lang,heading in expected.items():
+                with self.subTest(lang=lang):
+                    preview=ui.preview_panel(raw(),"Fictional choice",lang=lang)
+                    self.assertIn(heading,preview)
+                    self.assertIn("Fictional choice",preview)
+                    self.assertIn("openai / test-a",preview)
+                    self.assertIn("anthropic / test-b",preview)
+                    self.assertIn("deepseek / test-z",preview)
+        self.assertEqual(ui.preview_panel(raw(),"Fictional choice"),ui.preview_panel(raw(),"Fictional choice",lang="en"))
+
+    def test_language_switch_invalidates_gate_without_mutating_payload(self):
+        gate=ui.ReviewGate();config=raw()
+        gate.remember(config,"Synthetic")
+        before=json.dumps(config,sort_keys=True)
+        locale=ui.PanelLanguage()
+        self.assertEqual(locale.code,"en")
+        self.assertTrue(gate.ready(config,"Synthetic",True,True))
+        locale.switch("fa",gate)
+        self.assertEqual(locale.code,"fa")
+        self.assertTrue(locale.rtl)
+        self.assertFalse(gate.ready(config,"Synthetic",True,True))
+        self.assertEqual(json.dumps(config,sort_keys=True),before)
+        with self.assertRaises(ValueError):locale.switch("unknown",gate)
+        self.assertEqual(locale.code,"fa")
+        locale.switch("hi",gate)
+        self.assertFalse(locale.rtl)
+
+    def test_five_language_message_catalog_and_safety_labels(self):
+        from string import Formatter
+        self.assertEqual(set(ui.LANGUAGES),{"en","fa","ar","zh-CN","hi"})
+        baseline=set(ui.MESSAGES["en"])
+        for lang,messages in ui.MESSAGES.items():
+            self.assertEqual(set(messages),baseline)
+            for key,value in messages.items():
+                self.assertTrue(value.strip())
+                fields=lambda s:set(name for _,name,_,_ in Formatter().parse(s) if name)
+                self.assertEqual(fields(value),fields(ui.MESSAGES["en"][key]),(lang,key))
+        # Distinct explicit approvals, not vague one-click consent.
+        for lang in ui.LANGUAGES:
+            local=ui.PanelLanguage(lang)
+            self.assertNotEqual(local.text("consent_topic"),local.text("consent_share"))
+            self.assertTrue(local.text("consent_topic").strip())
+            self.assertTrue(local.text("consent_share").strip())
+            self.assertTrue(local.text("confirm_run_body").strip())
+
+    def test_headless_window_locale_selection_preserves_fields_and_reconsent(self):
+        # Exercise the actual launch wiring with small inert Tk stand-ins.
+        # This is a callback/field test, not a native rendering assertion.
+        import types
+        widgets=[]
+        class Var:
+            def __init__(self,value=None):self.value=value;self.traces=[]
+            def get(self):return self.value
+            def set(self,value):
+                self.value=value
+                for callback in self.traces:callback()
+            def trace_add(self,mode,callback):self.traces.append(callback)
+        class Widget:
+            def __init__(self,parent=None,**options):
+                self.parent=parent;self.options=options;self.bindings={};widgets.append(self)
+            def configure(self,**options):self.options.update(options)
+            def grid(self,**options):pass
+            def pack(self,**options):pass
+            def columnconfigure(self,*args,**kwargs):pass
+            def rowconfigure(self,*args,**kwargs):pass
+            def bind(self,event,callback):self.bindings[event]=callback
+            def focus_set(self):pass
+            def create_window(self,*args,**kwargs):return 1
+            def yview(self,*args):pass
+            def set(self,*args):pass
+            def add(self,*args,**kwargs):pass
+            def tab(self,*args,**kwargs):pass
+            def select(self,*args,**kwargs):pass
+            def tag_configure(self,*args,**kwargs):pass
+            def tag_add(self,*args,**kwargs):pass
+            def lookup(self,*args):return "white"
+        class Text(Widget):
+            def __init__(self,*args,**kwargs):
+                super().__init__(*args,**kwargs);self.value="";self.modified=False
+            def delete(self,*args):self.value=""
+            def insert(self,index,value):self.value+=value
+            def get(self,*args):return self.value
+            def edit_modified(self,value=None):
+                if value is None:return self.modified
+                self.modified=value
+        classes={name:type(name,(Widget,),{}) for name in ("Frame","Label","Button","Checkbutton","LabelFrame","Combobox","Scrollbar","Notebook","Entry","Spinbox","Style")}
+        tester=self
+        class Root(Widget):
+            def title(self,value):self.window_title=value
+            def geometry(self,*args):pass
+            def minsize(self,*args):pass
+            def protocol(self,*args):pass
+            def mainloop(self):
+                entries=[w for w in widgets if isinstance(w,classes["Entry"])]
+                masked=[w for w in entries if w.options.get("show")=="*"]
+                tester.assertEqual(len(masked),5)
+                normal=[w for w in entries if w not in masked]
+                # Row creation order is role entry then exact model entry.
+                for index,model in ((1,"exact-model-one"),(3,"exact-model-two"),(17,"exact-model-moderator")):
+                    normal[index].options["textvariable"].set(model)
+                for widget,value in zip(masked,("mock-key-a","mock-key-b","","","")):
+                    widget.options["textvariable"].set(value)
+                texts=[w for w in widgets if isinstance(w,Text)]
+                topic,preview,_result=texts
+                topic.insert("1.0","Public test topic")
+                button=lambda key:next(w for w in widgets if isinstance(w,classes["Button"]) and w.options.get("text")==ui.MESSAGES["en"][key])
+                preview_button=button("preview_action")
+                run_button=button("run_action")
+                preview_button.options["command"]()
+                tester.assertIn("openai / exact-model-one",preview.value)
+                tester.assertIn("anthropic / exact-model-two",preview.value)
+                consents=[w for w in widgets if isinstance(w,classes["Checkbutton"]) and "text" in w.options]
+                tester.assertEqual(len(consents),2)
+                for widget in consents:widget.options["variable"].set(True)
+                tester.assertEqual(run_button.options["state"],"normal")
+                selector=next(w for w in widgets if w.options.get("values")==tuple(ui.LANGUAGES.values()))
+                selector.options["textvariable"].set(ui.LANGUAGES["fa"])
+                selector.bindings["<<ComboboxSelected>>"](None)
+                tester.assertEqual(run_button.options["state"],"disabled")
+                tester.assertTrue(all(w.options["variable"].get() is False for w in consents))
+                tester.assertEqual([w.options["textvariable"].get() for w in masked][:2],["mock-key-a","mock-key-b"])
+                tester.assertEqual(self.window_title,ui.MESSAGES["fa"]["window_title"])
+                tester.assertIn("پیش‌نمایش",preview.value)
+                preview_button.options["command"]()
+                tester.assertIn("پیش‌نمایش آفلاین",preview.value)
+                tester.assertIn("openai / exact-model-one",preview.value)
+                tester.assertIn("anthropic / exact-model-two",preview.value)
+                tester.assertIn("Public test topic",preview.value)
+                tester.assertEqual(run_button.options["state"],"disabled")
+        tk=types.ModuleType("tkinter");tk.Tk=Root;tk.StringVar=lambda value="":Var(value);tk.BooleanVar=lambda value=False:Var(value);tk.Canvas=Widget
+        ttk=types.ModuleType("tkinter.ttk")
+        for name,value in classes.items():setattr(ttk,name,value)
+        dialogs=types.ModuleType("tkinter.messagebox");files=types.ModuleType("tkinter.filedialog")
+        scroll=types.ModuleType("tkinter.scrolledtext");scroll.ScrolledText=Text
+        tk.ttk=ttk;tk.messagebox=dialogs;tk.filedialog=files
+        with patch.dict(sys.modules,{"tkinter":tk,"tkinter.ttk":ttk,"tkinter.messagebox":dialogs,"tkinter.filedialog":files,"tkinter.scrolledtext":scroll}), patch.object(ui.council,"ask_provider",side_effect=AssertionError("provider must not be called")):
+            self.assertEqual(ui.launch(),0)
