@@ -25,15 +25,33 @@ python3 plugins/agent-roundtable/skills/multi-model-council/scripts/council.py -
 ```sh
 python3 plugins/agent-roundtable/skills/multi-model-council/scripts/council.py --config /path/to/panel.json --run --confirm-public-input --ask-keys
 ```
-Enter missing keys in the masked terminal prompts; then enter a **non-confidential** question and finish with EOF (Ctrl-D on macOS/Linux; Ctrl-Z then Enter on Windows). A real terminal is needed for masked prompts. No file attachments, repo scanning, web tools or background requests. With existing env vars omit --ask-keys. Result prints JSON; optionally add `--output /private/path/report.json` for a new file with restrictive permissions. Keep reports out of public Git. On project installation the equivalent script is in `.agents/skills/multi-model-council/scripts/council.py`.
+Enter missing keys in the masked terminal prompts; then enter a **non-confidential** question and finish with EOF (Ctrl-D on macOS/Linux; Ctrl-Z then Enter on Windows). A real terminal is needed for masked prompts. No file attachments, repo scanning, web tools or background requests. With existing env vars omit --ask-keys. Live output defaults to JSON; optionally add `--format markdown` for a readable, separated report, or `--format markdown --output /private/path/report.md` for a new file with restrictive permissions. JSON consumers can continue to use `--output /private/path/report.json`. Preview is always JSON. Keep reports out of public Git. On project installation the equivalent script is in `.agents/skills/multi-model-council/scripts/council.py`.
 
 Planned maximum calls = participants × (1 + challenge rounds) + 1 moderator. Input tokens cost extra. No automatic retries, custom remote hosts or redirects. Text is bounded and peer excerpts may be truncated. Provider response failures are handled without exposing raw error bodies. Known key values and common secret patterns are redacted or refused, but automatic detection is **not** comprehensive; don't submit confidential data. The server might retain requests according to its policy despite any request storage preference.
 
-Output includes independent responses, the actual provider/model labels, challenge turns, moderator verdict, coverage and incomplete status. Distinct model IDs are not evidence of distinct training data or independence. Exit 0 = all requested turns and at least two distinct successful panel models; 10 = incomplete, including inadequate diversity or provider failure; 2 = invalid configuration/input. A verdict is advisory, never permission to implement.
+Output includes independent responses, the actual provider/model labels, challenge turns, moderator verdict, coverage and incomplete status. Markdown shows each planned participant and stage in its own section, explicitly labels unavailable/unattempted calls and truncated responses, and keeps the moderator separate. Provider text is rendered literally (not as headings, links or HTML); it remains untrusted and may contain errors. Confidence, dissent and proposed tests are requested, not verified or fabricated. See the [synthetic example report](../examples/report.example.md). Distinct model IDs are not evidence of distinct training data or independence. Exit 0 = all requested turns and at least two distinct successful panel models; 10 = incomplete, including inadequate diversity or provider failure; 2 = invalid configuration/input. A verdict is advisory, never permission to implement.
+
+## Token usage
+
+A live report includes `records[].usage` for each attempted call and `token_usage` for the whole attempted panel, by role, by provider and by provider/model. Markdown displays the same coverage and counts. We never use word counts as token estimates, ask the provider model to guess its own usage, or call a separate counting API. Preview displays requested limits, not actual consumption.
+
+Each usage metric has a known call count and subtotal; `all_attempted_total` is null unless that metric is available for every attempted call. The per-call `total_source` distinguishes a reported total (`provider`) from an arithmetic sum of comparable actual counters (`derived`). Conflicting reported and derived totals are retained for diagnosis but excluded from the comparable total. Incomplete answers may still have reported token usage; rejected HTTP responses, timeouts, or missing/invalid usage fields are unknown, not zero. Skipped calls are not attempted; no consumption is inferred for them. A successful discussion does not imply complete usage reporting.
+
+| Provider | Accounting |
+|---|---|
+| [OpenAI Responses](https://developers.openai.com/api/docs/guides/token-counting) | Input includes cached tokens; output includes reasoning/non-visible generation. Cache and reasoning details are breakdowns only. |
+| [Anthropic Messages](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) | Input combines uncached, cache creation and cache read counters when all are reported; output is reported directly. A missing cache counter leaves total input unknown. |
+| [Gemini GenerateContent](https://ai.google.dev/api/generate-content#UsageMetadata) | Prompt count includes any cached content; tool-prompt tokens are additional input, candidate and thought counts are output. Use the reported total, and infer a missing optional component's contribution only when explicit count arithmetic proves it is zero; otherwise a category subtotal may be unknown even when total is reported. |
+| [xAI Responses](https://docs.x.ai/developers/rest-api-reference/inference/responses) | Standard Responses input/output/total fields include cache and reasoning breakdowns. A documented legacy prompt/completion envelope has separate reasoning tokens in its total; do not add them to standard Responses output. |
+| [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/) | Prompt includes cache hit/miss; completion includes reasoning and, when reported, safety tokens. Details are not added a second time. |
+
+Counters from different providers use different tokenizers. Their sum is a descriptive consumption count, not a standardized workload, price estimate, account quota, billing reconciliation or final bill. No live API-account verification is part of the offline tests.
+
+Native Codex councils report only host-exposed token metadata attributable to actual calls/agents and distinguish unknown and partial coverage. This kit cannot guarantee native per-agent telemetry; where unavailable, display unknown rather than substituting API estimates or reading private logs.
 
 ## Presets
 
-The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 54 roles. For API panels pick a few; design a panel matched to the decision:
+The [native role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) has 114 roles. For API panels pick a few; design a panel matched to the decision:
 
 - Architecture: Systems Architect, Performance Engineer, Security Reviewer, Pragmatist; CTO moderator.
 - Database design: Database Architect, engine specialist, Migration Reviewer, Database Reliability, Database Security; CTO moderator.

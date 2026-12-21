@@ -1,6 +1,14 @@
 # Agent Roundtable
 
-**A multidisciplinary decision review kit for software and product teams.** 54 original role definitions, 16 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
+**A multidisciplinary decision review kit for software and product teams.** 114 original role definitions, 16 workflow skills, and a project-local installer. Human approval before any implementation. Native Codex use needs no separate provider key or hosted Roundtable server. Optional API panels use your own provider keys and may incur provider charges and provider-specific retention. No hooks or background jobs.
+
+[Start here](docs/quickstart.md) · [Meeting prompts](examples/meeting-prompts.md) · [Sample report](examples/report.example.md) · [114 roles](plugins/agent-roundtable/skills/roundtable/references/roles.md) · [Optional multi-model setup](docs/multi-model.md)
+
+| Choose | What you get |
+|---|---|
+| Codex plugin | Workflow skills and the role directory |
+| Project install | Workflow skills, native custom role files, scope checker and optional project routing |
+| Optional API council | A bounded panel of separately chosen providers; user-supplied keys and explicit consent |
 
 ## Install as a Codex plugin
 
@@ -20,7 +28,7 @@ python3 install.py --project /path/to/your/project
 python3 install.py --project /path/to/your/project --apply
 ```
 
-The first command previews. The second installs project-scoped roles in `.codex/agents` and skills in `.agents/skills`, plus the local scope checker in `.agent-roundtable/checks` and optional guidance in `ROUND_TABLE_RULES.md`. Existing files are never overwritten, and AGENTS.md, project configuration, hooks and global settings are not modified. If you want automatic discovery guidance, manually add a reference to ROUND_TABLE_RULES.md in your existing AGENTS.md after review. Use a fresh Codex session in the trusted project. Do not run installation alongside concurrent changes to these paths.
+The first command previews. The second installs project-scoped roles in `.codex/agents` and skills in `.agents/skills`, plus the local scope checker in `.agent-roundtable/checks` and optional guidance in `ROUND_TABLE_RULES.md`. Existing files are never overwritten. By default AGENTS.md, project configuration, hooks and global settings are not modified. To opt in to simple bilingual request prefixes, use `--enable-routing` in both preview and apply commands. On a fresh project without AGENTS.md, this creates a small owned instruction file; if AGENTS.md or a prior installation already exists, it preserves it and prints guidance to copy manually. Use a fresh Codex session in the trusted project. Do not run installation alongside concurrent changes to these paths.
 
 Uninstall (preview first, then apply):
 
@@ -33,6 +41,16 @@ Only unchanged files created by the installer are removed. Modified files cause 
 
 ## Run a meeting
 
+In a fresh trusted project session, call the installed skill directly with `$roundtable`. If you opted into the project routing guidance, use simple request prefixes:
+
+> Roundtable: Review the architecture of our API.
+>
+> میزگرد: معماری API رو بررسی کن.
+>
+> Roundtable full: Evaluate the database migration plan.
+
+Focused mode selects a few relevant specialists; full mode selects all applicable available specialists in batches. The prefix triggers a read-only decision review, not code execution or implementation. No ordinary request activates it automatically. [Quick-start and troubleshooting](docs/quickstart.md) · [More meeting prompts](examples/meeting-prompts.md).
+
 > $roundtable -- topic: Should our fictional service cache order summaries for 60 seconds? Full mode. Read-only review. No code changes. Compare impact, security, failure modes, and give acceptance tests.
 
 The moderator selects roles, requests independent first-round opinions, challenges disagreements in a second round, and reports the evidence, options, tradeoffs, unknowns, dissent and next steps. Full mode includes all applicable roles, batched within runtime limits. If the runtime lacks independent agents, it discloses this rather than inventing opinions. See [role directory](plugins/agent-roundtable/skills/roundtable/references/roles.md) and [example](examples/cache-decision.md).
@@ -41,9 +59,17 @@ The moderator selects roles, requests independent first-round opinions, challeng
 
 Use your own API keys for OpenAI, Claude, Gemini, Grok and DeepSeek. Choose a model per role, four meeting modes, challenge rounds, and a moderator. The native Codex-only mode remains the default; remote calls require explicit opt-in with non-confidential input. [Setup and examples](docs/multi-model.md).
 
+## Cross-stack specialists and readable reports (v0.5)
+
+Choose the specialists that match the actual languages, frameworks, operating systems and deployment targets of your project. The expanded [role directory](plugins/agent-roundtable/skills/roundtable/references/roles.md) covers native and cross-platform mobile, frontend frameworks, backend and systems languages, data/AI, platform and reliability, quality, accessibility and release disciplines. Focused mode stays small; full mode selects all relevant roles within runtime capacity. An uncovered stack can use a general specialist with verified project-specific evidence. No claim is made that every language has its own specialist or that native independent agents are available in every host.
+
+Each meeting now requests a separate first-round opinion, evidence, recommendation, risk, confidence and test from each actual agent, then attributes critique and unresolved disagreements separately from the moderator's recommendation. No response means unavailable, not an invented vote. The API CLI still defaults to JSON; add `--format markdown` for a readable report with the actual responses separated by role and round. See the [synthetic example report](examples/report.example.md) and [CLI guidance](docs/multi-model.md). No standalone web dashboard or API access is required for native meetings.
+
+**Token usage:** Optional API panels report actual provider response counters per call, role, model, provider and session, with known subtotals and missing usage clearly labeled. Native meetings report only usage the host exposes. Planned token caps are not consumption or cost estimates.
+
 ## Included capabilities
 
-Scope guard, competitive intelligence and marketing, product/PO/PM, UI/UX, UX writing, design review, backend/frontend, Laravel/Go/React, database/cache/queue/API, QA, privacy/security/DevSecOps, reliability/performance, release coordination, content and editorial review, architectural diagrams and documentation research. [Optional tools catalog](docs/integrations.md) links to separately licensed upstream tools; installation is never automatic.
+Scope guard, competitive intelligence and marketing, product/PO/PM, UI/UX, UX writing, design review, mobile (Kotlin/Swift/React Native/Flutter), backend and frontend specialist languages, database/cache/queue/API, QA automation, AI/data engineering, privacy/security/DevSecOps, cloud and platform engineering, reliability/performance, accessibility, localization, release coordination, documentation and FinOps. [Optional tools catalog](docs/integrations.md) links to separately licensed upstream tools; installation is never automatic.
 
 ## Marketing and competitor review (v0.4)
 

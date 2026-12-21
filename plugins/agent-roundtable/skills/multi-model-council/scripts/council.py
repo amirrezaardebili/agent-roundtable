@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Opt-in, bounded text-only model council. No tools or repository access."""
 import argparse
+from dataclasses import dataclass
 import getpass
 import http.client
 import json
@@ -28,7 +29,157 @@ ENV = re.compile(r"ROUND_TABLE_[A-Z0-9_]{1,48}")
 SECRET = re.compile(r"(?i)(?:sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{30,}|gh[pousr]_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
 
 class ProviderError(Exception):
-    pass
+    def __init__(self, message, *, usage=None):
+        super().__init__(message)
+        self.usage = usage
+
+
+@dataclass(frozen=True)
+class ProviderAnswer:
+    text: str
+    usage: dict
+
+
+def count_at(data, *path):
+    """Only finite nonnegative integer counters from the API, never bool/float/string."""
+    for key in path:
+        if not isinstance(data, dict):
+            return None
+        data = data.get(key)
+    return data if type(data) is int and data >= 0 else None
+
+
+def sum_known(*counts):
+    return sum(counts) if all(value is not None for value in counts) else None
+
+
+def extract_usage(provider, data):
+    """Normalize documented provider usage, preserving non-additive breakdowns.
+
+    Missing fields are unknown. Derived counts use arithmetic on actual,
+    comparable API counters, never estimates. An inconsistent reported total
+    is retained for diagnosis but excluded from the comparable total.
+    """
+    details = {}
+    reported_total = None
+    usage_data = data.get("usage") if isinstance(data, dict) else None
+    if (provider == "xai" and isinstance(usage_data,dict)
+            and "input_tokens" not in usage_data and "output_tokens" not in usage_data
+            and ("prompt_tokens" in usage_data or "completion_tokens" in usage_data)):
+        # xAI also documents a legacy Responses envelope using prompt/
+        # completion fields, with separate reasoning tokens in the total.
+        inp = count_at(data,"usage","prompt_tokens")
+        completion = count_at(data,"usage","completion_tokens")
+        reasoning = count_at(data,"usage","completion_tokens_details","reasoning_tokens")
+        reported_total = count_at(data,"usage","total_tokens")
+        out = sum_known(completion,reasoning)
+        if reasoning is None and reported_total is not None and reported_total==sum_known(inp,completion):
+            out = completion
+        details = {"completion_tokens":completion,"reasoning_tokens":reasoning,
+                   "cached_input_tokens":count_at(data,"usage","prompt_tokens_details","cached_tokens")}
+    elif provider in ("openai", "xai"):
+        inp = count_at(data, "usage", "input_tokens")
+        out = count_at(data, "usage", "output_tokens")
+        reported_total = count_at(data, "usage", "total_tokens")
+        details = {
+            "cached_input_tokens": count_at(data, "usage", "input_tokens_details", "cached_tokens"),
+            "cache_write_tokens": count_at(data, "usage", "input_tokens_details", "cache_write_tokens"),
+            "reasoning_tokens": count_at(data, "usage", "output_tokens_details", "reasoning_tokens"),
+        }
+    elif provider == "deepseek":
+        inp = count_at(data, "usage", "prompt_tokens")
+        out = count_at(data, "usage", "completion_tokens")
+        reported_total = count_at(data, "usage", "total_tokens")
+        details = {
+            "cache_hit_tokens": count_at(data, "usage", "prompt_cache_hit_tokens"),
+            "cache_miss_tokens": count_at(data, "usage", "prompt_cache_miss_tokens"),
+            "reasoning_tokens": count_at(data, "usage", "completion_tokens_details", "reasoning_tokens"),
+            "safety_tokens": count_at(data, "usage", "completion_tokens_details", "safety_tokens"),
+        }
+    elif provider == "anthropic":
+        details = {
+            "uncached_input_tokens": count_at(data, "usage", "input_tokens"),
+            "cache_creation_input_tokens": count_at(data, "usage", "cache_creation_input_tokens"),
+            "cache_read_input_tokens": count_at(data, "usage", "cache_read_input_tokens"),
+        }
+        inp = sum_known(*details.values())
+        out = count_at(data, "usage", "output_tokens")
+        details["thinking_tokens"] = count_at(data, "usage", "output_tokens_details", "thinking_tokens")
+    elif provider == "gemini":
+        prompt = count_at(data, "usageMetadata", "promptTokenCount")
+        tool = count_at(data, "usageMetadata", "toolUsePromptTokenCount")
+        candidate = count_at(data, "usageMetadata", "candidatesTokenCount")
+        thoughts = count_at(data, "usageMetadata", "thoughtsTokenCount")
+        reported_total = count_at(data, "usageMetadata", "totalTokenCount")
+        details = {
+            "prompt_tokens": prompt, "tool_prompt_tokens": tool,
+            "candidate_tokens": candidate, "thoughts_tokens": thoughts,
+            "cached_input_tokens": count_at(data, "usageMetadata", "cachedContentTokenCount"),
+        }
+        # The cached count is already included in prompt. Gemini total also
+        # includes thought and tool prompt tokens. If optional components
+        # are omitted, infer a category subtotal only when arithmetic on
+        # the explicit reported total proves the missing contribution is zero.
+        inp = sum_known(prompt, tool)
+        out = sum_known(candidate, thoughts)
+        if reported_total is not None and prompt is not None and candidate is not None:
+            known = sum(v for v in (prompt, tool, candidate, thoughts) if v is not None)
+            if reported_total == known:
+                if inp is None:
+                    inp = prompt
+                if out is None:
+                    out = candidate
+    else:
+        inp = out = None
+    derived_total = sum_known(inp, out)
+    total = reported_total if reported_total is not None else derived_total
+    source = "provider" if reported_total is not None else ("derived" if derived_total is not None else None)
+    conflict = reported_total is not None and (
+        (derived_total is not None and reported_total != derived_total)
+        or any(v is not None and v > reported_total for v in (inp, out)))
+    if provider == "gemini" and reported_total is not None:
+        known = sum(details.get(k) or 0 for k in ("prompt_tokens","tool_prompt_tokens","candidate_tokens","thoughts_tokens"))
+        conflict = conflict or known > reported_total
+    if conflict:
+        total = source = None
+    valid = [count for count in (inp, out, total) if count is not None]
+    status = "complete" if len(valid) == 3 else (
+        "partial" if valid or any(v is not None for v in details.values()) or reported_total is not None else "unknown")
+    return {"status": status, "input_tokens": inp, "output_tokens": out,
+            "total_tokens": total, "total_source": source,
+            "reported_total_tokens": reported_total, "derived_total_tokens": derived_total,
+            "conflicting_total": conflict, "details": {k:v for k,v in details.items() if v is not None}}
+
+
+def summarize_usage(config, records):
+    """Separate known subtotals from all-attempted totals for each metric."""
+    def aggregate(rows):
+        result = {"attempted_calls":len(rows),
+                  "calls_with_complete_usage":sum(r["usage"]["status"]=="complete" for r in rows),
+                  "calls_with_partial_usage":sum(r["usage"]["status"]=="partial" for r in rows)}
+        for key in ("input_tokens","output_tokens","total_tokens"):
+            values = [r["usage"][key] for r in rows if r["usage"][key] is not None]
+            subtotal = sum(values) if values else None
+            result[key] = {"known_calls":len(values), "known_subtotal":subtotal,
+                           "all_attempted_total":subtotal if values and len(values)==len(rows) else None}
+        result["status"] = ("not_attempted" if not rows else
+                            "complete" if result["calls_with_complete_usage"]==len(rows) else
+                            "partial" if any(r["usage"]["status"]!="unknown" for r in rows) else "unknown")
+        result["totals_by_source"] = {}
+        for source in ("provider","derived"):
+            values = [r["usage"]["total_tokens"] for r in rows if r["usage"]["total_source"]==source]
+            result["totals_by_source"][source]={"known_calls":len(values),"known_subtotal":sum(values) if values else None}
+        return result
+    roles = config["participants"] + [config["moderator"]]
+    by_model = {}
+    for provider, model in sorted({(r["provider"],r["model"]) for r in roles}):
+        by_model.setdefault(provider,{})[model]=aggregate(
+            [row for row in records if row["provider"]==provider and row["model"]==model])
+    return {"overall":aggregate(records),
+            "by_model":by_model,
+            "by_role":{r["role"]:aggregate([row for row in records if row["role"]==r["role"]]) for r in roles},
+            "by_provider":{p:aggregate([row for row in records if row["provider"]==p]) for p in sorted({r["provider"] for r in roles})},
+            "note":"Provider counters only; totals concern attempted calls, not skipped calls, and are not billing estimates. Different providers use different tokenizers. Cache/reasoning details are not added a second time."}
 
 def validate_config(raw):
     if not isinstance(raw,dict) or set(raw)-{"participants","moderator","mode","rounds","max_calls","max_output_tokens"}:
@@ -135,7 +286,12 @@ def ask_provider(role,system,prompt,limit,keys):
         raw=response.read(MAX_RESPONSE+1)
         if len(raw)>MAX_RESPONSE:
             raise ProviderError("response exceeds size limit")
-        return extract_text(role["provider"],json.loads(raw))
+        data=json.loads(raw)
+        usage=extract_usage(role["provider"],data)
+        try:
+            return ProviderAnswer(extract_text(role["provider"],data),usage)
+        except ProviderError as error:
+            raise ProviderError(str(error),usage=usage) from None
     except (OSError,http.client.HTTPException,UnicodeError,json.JSONDecodeError,ValueError):
         raise ProviderError("network or invalid response") from None
     finally:
@@ -183,18 +339,25 @@ def deliberate(config,topic,ask,secrets):
     def turn(role,stage,system,prompt):
         row={k:role[k] for k in ("role","provider","model")}
         row["stage"]=stage
+        row["usage"]=extract_usage(role["provider"],{})
         try:
-            answer=redact(ask(role,safe_system+system,prompt,config["max_output_tokens"]),secrets)
+            reply=ask(role,safe_system+system,prompt,config["max_output_tokens"])
+            if isinstance(reply,ProviderAnswer):
+                row["usage"]=reply.usage
+                reply=reply.text
+            answer=redact(reply,secrets)
             if not answer.strip(): raise ProviderError("empty response")
             row.update(status="ok",text=answer[:MAX_HISTORY])
             if len(answer)>MAX_HISTORY: row["truncated"]=True
         except ProviderError as error:
+            if error.usage is not None:
+                row["usage"]=error.usage
             row.update(status="unavailable",error=redact(str(error),secrets)[:160])
         records.append(row)
         return row
     mode=MODES[config["mode"]]
     for role in config["participants"]:
-        turn(role,"independent","Role: "+role["role"]+". "+mode+" Give your independent view.",topic)
+        turn(role,"independent","Role: "+role["role"]+". "+mode+" Give your independent view: recommendation, alternative, evidence, uncertainty/confidence, tradeoffs, risks, dissent and a proposed acceptance test. Do not invent votes.",topic)
     first=[r for r in records if r["status"]=="ok"]
     distinct={(r["provider"],r["model"]) for r in first}
     verdict=None
@@ -205,10 +368,107 @@ def deliberate(config,topic,ask,secrets):
                 if role["role"] not in eligible: continue
                 row=turn(role,"challenge-"+str(index+1),"Role: "+role["role"]+". "+mode+" Respond to the strongest opposing view; explain what changed and name a discriminating test.",deliberation_prompt(topic,records,secrets))
                 if row["status"]!="ok": eligible.discard(role["role"])
-        mod=turn(config["moderator"],"moderator","Synthesize options, points of agreement, dissent, contradictory evidence, tradeoffs, unknowns, next steps and acceptance tests. Never claim consensus without evidence, never hide failures or truncated views. State whether the panel is sufficient.",deliberation_prompt(topic,records,secrets))
+        mod=turn(config["moderator"],"moderator","Synthesize options, points of agreement, dissent, contradictory evidence, tradeoffs, unknowns, confidence, next steps and acceptance tests. Never claim consensus without evidence, never hide failures or truncated views. State whether the panel is sufficient.",deliberation_prompt(topic,records,secrets))
         if mod["status"]=="ok": verdict=mod["text"]
     complete=verdict is not None and len(distinct)>=2 and all(r["status"]=="ok" and not r.get("truncated") for r in records)
-    return {"status":"complete" if complete else "incomplete","mode":config["mode"],"distinct_successful_panel_models":len(distinct),"planned_calls":config["planned_calls"],"attempted_calls":len(records),"records":records,"verdict":verdict,"note":"Advisory output, not verified truth or permission to implement. Peer excerpts may be capped. Provider billing and retention apply."}
+    return {"status":"complete" if complete else "incomplete","mode":config["mode"],"distinct_successful_panel_models":len(distinct),"planned_calls":config["planned_calls"],"attempted_calls":len(records),"records":records,"verdict":verdict,"token_usage":summarize_usage(config,records),"note":"Advisory output, not verified truth or permission to implement. Peer excerpts may be capped. Provider billing and retention apply."}
+
+
+def literal_lines(value):
+    """Render untrusted text as a Markdown code block, with controls made visible."""
+    # Do not let provider text inject headings, links, images or HTML, or alter
+    # a terminal's state. Preserve Unicode writing (including ZWNJ) and lines.
+    def safe_character(char):
+        code=ord(char)
+        if ((code<32 and char not in "\n\t") or 127<=code<=159 or
+                0xD800<=code<=0xDFFF or code in (0x061C,0x200E,0x200F,0x2028,0x2029) or
+                0x202A<=code<=0x202E or 0x2066<=code<=0x2069):
+            return "\\u"+format(code,"04x")
+        return char
+    safe="".join(safe_character(c) for c in value)
+    return ["    "+line for line in safe.split("\n")]
+
+def render_markdown(config, result):
+    """Display actual sanitized records under stable, distinct participant sections.
+
+    Only this renderer chooses headings. Provider/role content is literal data.
+    Report every planned stage, including calls skipped after an earlier failure.
+    JSON remains the machine-readable output with additive usage metadata.
+    """
+    lines=["# Agent Roundtable report","",
+           "Advisory only. Opinions are not verified facts or implementation approval. Review dissent and evidence gaps before acting.","",
+           "## Coverage","",
+           "- Status: "+result["status"],
+           "- Mode: "+result["mode"],
+           "- Participants: "+str(len(config["participants"])),
+           "- Distinct successful panel models: "+str(result["distinct_successful_panel_models"]),
+           "- Calls attempted / planned: "+str(result["attempted_calls"])+" / "+str(result["planned_calls"]),
+           "- Challenge rounds planned: "+str(config["rounds"]),
+           "",
+           "Role labels do not establish model diversity. Provider text is shown literally; excerpts shared with peers may have been capped. Billing and retention policies apply."]
+    def format_count(value):
+        return "unknown" if value is None else str(value)
+    def usage_summary(aggregate):
+        def metric(name):
+            field=aggregate[name+"_tokens"]
+            if field["all_attempted_total"] is not None:
+                return format_count(field["all_attempted_total"])
+            if field["known_subtotal"] is not None:
+                return format_count(field["known_subtotal"])+" known subtotal ("+str(field["known_calls"])+"/"+str(aggregate["attempted_calls"])+" calls; full total unknown)"
+            return "unknown"
+        return ("Input: "+metric("input")+"; output: "+metric("output")+"; total: "+metric("total")+
+                " | calls: "+str(aggregate["attempted_calls"])+"; coverage: "+aggregate["status"]+
+                "; total sources: "+str(aggregate["totals_by_source"]["provider"]["known_calls"])+" provider, "+
+                str(aggregate["totals_by_source"]["derived"]["known_calls"])+" derived")
+    if "token_usage" in result:
+        totals=result["token_usage"]
+        lines.extend(["","## Token usage","",usage_summary(totals["overall"]),
+                      "Counts from provider responses; known subtotals are not complete totals. Skipped calls are excluded. Different providers have different tokenizers; these counts do not estimate cost.","","### By provider"])
+        for provider,aggregate in totals["by_provider"].items():
+            lines.append("- "+provider+": "+usage_summary(aggregate))
+        lines.extend(["","### By model",""])
+        for provider,models in totals["by_model"].items():
+            for model,aggregate in models.items():
+                lines.extend(literal_lines(provider+" / "+model+" | "+usage_summary(aggregate)))
+        lines.extend(["","### By role",""])
+        for role,aggregate in totals["by_role"].items():
+            lines.extend(literal_lines("Role: "+role+" | "+usage_summary(aggregate)))
+    records={(r["role"],r["provider"],r["model"],r["stage"]):r for r in result["records"]}
+    def identity(role):
+        lines.extend([""]+literal_lines("Role: "+role["role"]+"\nProvider: "+role["provider"]+"\nModel: "+role["model"]))
+    def stage(role,key,label):
+        row=records.get((role["role"],role["provider"],role["model"],key))
+        status="not attempted" if row is None else ("received" if row["status"]=="ok" else "unavailable")
+        lines.extend(["","### "+label+" — "+status,""])
+        if row is not None and "usage" in row:
+            u=row["usage"]
+            source=("; total source: "+u["total_source"]) if u["total_source"] is not None else ""
+            lines.extend(["Token usage ("+u["status"]+"): input "+format_count(u["input_tokens"])+", output "+format_count(u["output_tokens"])+", total "+format_count(u["total_tokens"])+source+".",""])
+            if u["conflicting_total"]:
+                lines.extend(["Reported total conflicts with known components; excluded from summed totals.",""])
+            if u["details"]:
+                lines.extend(literal_lines("Breakdown (not additive to the totals): "+", ".join(k+": "+str(v) for k,v in u["details"].items())))
+                lines.append("")
+        if row is None:
+            lines.append("No response was collected for this stage. No opinion or vote is inferred.")
+        elif row["status"]=="ok":
+            if row.get("truncated"):
+                lines.extend(["The response reached the report size limit and is truncated.",""])
+            lines.extend(literal_lines(row["text"]))
+        else:
+            lines.extend(literal_lines(row.get("error","unavailable")))
+    for index,role in enumerate(config["participants"],1):
+        lines.extend(["","## Participant "+str(index)])
+        identity(role)
+        stage(role,"independent","Initial opinion")
+        for round_number in range(1,config["rounds"]+1):
+            stage(role,"challenge-"+str(round_number),"Challenge round "+str(round_number))
+    lines.extend(["","## Moderator"])
+    identity(config["moderator"])
+    stage(config["moderator"],"moderator","Moderator conclusion")
+    lines.extend(["","## Decision status","",
+                  "Agreement, disagreements, uncertainty and next steps are the moderator's advisory synthesis above, if received. Missing responses remain missing. An incomplete report is not a consensus or clearance to proceed."])
+    return "\n".join(lines)+"\n"
 
 def load_config(path):
     # Only reads the explicit panel file. Reject oversized config and special files.
@@ -222,7 +482,8 @@ def main(argv=None):
     parser.add_argument("--run",action="store_true")
     parser.add_argument("--confirm-public-input",action="store_true",help="approve sharing the typed non-confidential question and peer responses between listed providers; API charges may apply")
     parser.add_argument("--ask-keys",action="store_true",help="prompt for missing keys without echo, only from a real interactive terminal")
-    parser.add_argument("--output",type=Path,help="new report JSON path; never overwrite")
+    parser.add_argument("--format",choices=("json","markdown"),default="json",help="live report format; preview always uses JSON")
+    parser.add_argument("--output",type=Path,help="new private report path; never overwrite")
     args=parser.parse_args(argv)
     try:
         cfg=load_config(args.config)
@@ -250,7 +511,7 @@ def main(argv=None):
         print("Remote request plan: "+str(cfg["planned_calls"])+" calls maximum; enter only non-confidential text and finish with EOF.",file=sys.stderr)
         topic=sys.stdin.read(MAX_PROMPT+1).strip()
         result=deliberate(cfg,topic,lambda role,system,prompt,limit:ask_provider(role,system,prompt,limit,keys),list(keys.values()))
-        output=json.dumps(result,ensure_ascii=True,indent=2)+"\n"
+        output=render_markdown(cfg,result) if args.format=="markdown" else json.dumps(result,ensure_ascii=True,indent=2)+"\n"
         if args.output:
             fd=os.open(args.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
             with os.fdopen(fd,"w",encoding="utf-8") as out: out.write(output)

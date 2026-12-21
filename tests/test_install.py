@@ -31,6 +31,48 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.run_installer("--remove","--apply").returncode,0)
         self.assertFalse(p.exists())
         self.assertEqual((self.root/"AGENTS.md").read_text(),"existing")
+    def test_generated_python_cache_not_installed(self):
+        cache = ROOT/"plugins/agent-roundtable/skills/multi-model-council/scripts/__pycache__"
+        cache.mkdir(exist_ok=True)
+        generated = cache/"roundtable-test-generated.pyc"
+        self.assertFalse(generated.exists())
+        generated.write_bytes(b"synthetic cache artifact")
+        self.addCleanup(generated.unlink)
+        self.assertEqual(self.run_installer("--apply").returncode, 0)
+        self.assertFalse(list((self.root/".agents").rglob("*.pyc")))
+        self.assertFalse(list((self.root/".agents").rglob("__pycache__")))
+    def test_optional_routing_is_previewed_and_owned_only_if_created(self):
+        preview=self.run_installer("--enable-routing")
+        self.assertEqual(preview.returncode,0)
+        self.assertIn("ADD AGENTS.md",preview.stdout)
+        self.assertFalse((self.root/"AGENTS.md").exists())
+        self.assertEqual(self.run_installer("--enable-routing","--apply").returncode,0)
+        instructions=self.root/"AGENTS.md"
+        self.assertIn("میزگرد:",instructions.read_text())
+        self.assertIn("ROUND_TABLE_RULES.md",instructions.read_text())
+        record=json.loads((self.root/".agent-roundtable/installed.json").read_text())
+        self.assertIn("AGENTS.md",record["files"])
+        self.assertEqual(self.run_installer("--apply").returncode,0)
+        self.assertEqual(self.run_installer("--remove","--apply").returncode,0)
+        self.assertFalse(instructions.exists())
+    def test_optional_routing_preserves_existing_instructions(self):
+        instructions=self.root/"AGENTS.md"
+        instructions.write_text("Existing owner rules")
+        installed=self.run_installer("--enable-routing","--apply")
+        self.assertEqual(installed.returncode,0)
+        self.assertIn("Existing AGENTS.md preserved",installed.stdout)
+        self.assertIn("میزگرد:",installed.stdout)
+        self.assertEqual(instructions.read_text(),"Existing owner rules")
+        record=json.loads((self.root/".agent-roundtable/installed.json").read_text())
+        self.assertNotIn("AGENTS.md",record["files"])
+        self.assertEqual(self.run_installer("--remove","--apply").returncode,0)
+        self.assertEqual(instructions.read_text(),"Existing owner rules")
+    def test_optional_routing_edited_file_preserved(self):
+        self.assertEqual(self.run_installer("--enable-routing","--apply").returncode,0)
+        instructions=self.root/"AGENTS.md"
+        instructions.write_text("Owner edited")
+        self.assertNotEqual(self.run_installer("--remove","--apply").returncode,0)
+        self.assertEqual(instructions.read_text(),"Owner edited")
     def test_collision_no_other_writes(self):
         p=self.root/".codex/agents/roundtable_cto.toml";p.parent.mkdir(parents=True);p.write_text("custom")
         self.assertNotEqual(self.run_installer("--apply").returncode,0)

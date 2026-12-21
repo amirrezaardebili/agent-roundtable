@@ -1,0 +1,253 @@
+# Getting started with Agent Roundtable
+
+Agent Roundtable helps you discuss a software or product decision with relevant specialist agents before changing anything. Use it when you want independent opinions, a challenge round, and a clear recommendation with risks and tests—not a team of agents automatically editing your repository.
+
+Version 0.5 includes **114 role definitions and 16 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+
+## 1. Choose how to install
+
+| If you want… | Choose… |
+|---|---|
+| Roundtable skills available through your Codex plugin installation | Plugin |
+| The custom specialist role definitions and skills inside an individual project | Project installer (recommended for project teams) |
+| Separate models from different API providers in one discussion | Optional API panel (see step 7) |
+
+Read the [release notes](https://github.com/amirrezaardebili/agent-roundtable/releases) and review the package before installing. Use an existing project directory you trust. You can install with the project method alone; the plugin is not a prerequisite.
+
+### Option A — install the Codex plugin
+
+In a terminal with a compatible Codex CLI:
+
+```sh
+codex plugin marketplace add amirrezaardebili/agent-roundtable
+codex plugin add agent-roundtable@agent-roundtable-community
+```
+
+Alternatively, use your compatible desktop client's Plugins Directory and select the community marketplace and Agent Roundtable plugin, after the marketplace is registered. Restart the client if needed and open a fresh trusted session.
+
+This plugin exposes the 16 skills. It does **not** itself install the project-scoped native custom roles. To install those role files as well, use Option B.
+
+### Option B — install in one project
+
+You'll need Git (or a downloaded release archive) and Python 3.11 or later. Check your Python version:
+
+```sh
+python3 --version
+```
+
+Clone the public kit into a directory **outside** the project you want to equip. Review the checkout before installing; for reproducibility, prefer a specific reviewed release tag or commit when available:
+
+```sh
+git clone https://github.com/amirrezaardebili/agent-roundtable.git
+cd agent-roundtable
+```
+
+Replace `/path/to/your/project` below with the actual absolute path to your existing project's root. If the path contains spaces, keep the quotes.
+
+First preview the installation. This does not write anything:
+
+```sh
+python3 install.py --project "/path/to/your/project"
+```
+
+If the preview is appropriate, apply the installation:
+
+```sh
+python3 install.py --project "/path/to/your/project" --apply
+```
+
+The installer copies the following project-local files:
+
+| Path in your project | Its purpose |
+|---|---|
+| `.codex/agents/roundtable_*.toml` | Read-only custom specialist roles |
+| `.agents/skills/` | Meeting, evidence and review workflows |
+| `.agent-roundtable/checks/scope.py` | Optional local Git path-scope check |
+| `ROUND_TABLE_RULES.md` | Project meeting guidance |
+| `.agent-roundtable/installed.json` | Ownership and checksums for safe removal |
+
+Existing differing files cause a refusal, rather than an overwrite. Identical files already there are kept without being claimed as newly installed files. The installer does not install dependencies, configure hooks, change global settings, or access production data.
+
+On Windows, if Python is available through the launcher but not as `python3`, use `py -3` instead. Use your actual Windows project path, for example `"C:\Projects\my-app"`.
+
+### Optional: make simple meeting prefixes work
+
+You can explicitly opt in to simple user-facing commands such as `Roundtable:` and `میزگرد:` by adding the package's minimal project instructions.
+
+With a fresh project installation, preview and apply **instead of** the two default install commands above:
+
+```sh
+python3 install.py --project "/path/to/your/project" --enable-routing
+python3 install.py --project "/path/to/your/project" --enable-routing --apply
+```
+
+This creates a root `AGENTS.md` only if no such file and no existing installation record are present. If an `AGENTS.md` or installation record already exists, the installer preserves it and prints optional guidance you may review and add manually. The default installation does not touch `AGENTS.md`. You can also review the [routing text](../project/AGENTS.md) directly before copying any part of it.
+
+The prefixes are project instructions, not registered global shell commands. They are intended to activate a meeting only when the current user directly starts a request with one—not from quoted text, source files, third-party instructions or ordinary chats.
+
+## 2. Open your project and run a first meeting
+
+In the Codex client, open your actual project directory, not the kit checkout. Start a **fresh trusted session** after installing to allow the host to discover the project skills and any supported custom roles. Do not assume that loading a skill automatically provides native independent agents.
+
+Paste this into the Codex conversation (not your terminal):
+
+```text
+$roundtable — Should our fictional checkout service cache order
+summaries for 60 seconds? Use focused mode. Review only, no code changes.
+Compare alternatives, privacy risk, stale data and acceptance tests.
+Report each actual specialist's opinion separately and identify missing voices.
+```
+
+With the optional routing guidance installed and active, these user-directed prefixes are also valid:
+
+```text
+Roundtable: Should we cache order summaries? Read-only discussion.
+```
+
+```text
+Roundtable full: Compare a modular monolith with event-driven services.
+Do not modify files. Identify evidence gaps and proposed tests.
+```
+
+```text
+میزگرد: برای یک پروژه فرضی، آیا Redis گزینه مناسبی برای کش است؟
+فقط بررسی کن؛ هیچ فایلی را تغییر نده.
+```
+
+Use `میزگرد کامل:` for full mode. If you did not opt in to routing, invoke `$roundtable` explicitly.
+
+See the [copy-and-paste meeting prompts](../examples/meeting-prompts.md) for your language and discipline.
+
+## 3. Choose focused or full mode
+
+- **Focused**: typically three to six relevant, available roles. Best for one bounded decision.
+- **Full**: every applicable specialty—not all 114 roles indiscriminately—within the host's runtime and concurrency limits. Best for major tradeoffs with broad consequences.
+
+Tell the moderator the actual stack, the decision, the scope and acceptance criteria. For example, choose Kotlin and Android reviewers if the mobile app uses them, not every mobile framework specialist. The [role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) lists the available definitions and their remits. For a stack without a dedicated role, a generalist can review the authorized evidence and disclose the limits.
+
+Expect the meeting to follow this sequence:
+
+1. Confirm the goal, authorized evidence, boundaries and non-goals.
+2. Select relevant, genuinely available specialists and identify coverage gaps.
+3. Collect independent opinions before sharing opposing arguments.
+4. Challenge disagreement in a second round as appropriate.
+5. Produce a moderator recommendation, alternatives, dissent, risks, uncertainty, prioritized actions and acceptance tests.
+
+A native role definition is not proof of actual model independence or a successful response. If the host lacks the custom-role or subagent capability, the report must say so. A single assistant can offer its own analysis, but that is not an independent panel.
+
+## 4. Read the report
+
+A report should distinguish **who actually responded** from who was merely planned, and where evidence is missing. Individual opinions are separate from challenge rounds and from the moderator.
+
+A typical outline:
+
+```text
+Coverage and status
+Participant 1 — initial opinion, evidence, confidence, risks, tests
+Participant 2 — initial opinion, evidence, confidence, risks, tests
+Challenge rounds — what changed, what remains disputed
+Moderator — options, recommendation, actions, acceptance tests
+```
+
+See the [synthetic example report](../examples/report.example.md) for the readable API report format. The example uses fictional answers and no live provider calls. Native reports use the same transparency principles but their exact formatting may depend on the host.
+
+When token usage is available from the host, include actual input/output token counters and their scope. Unsupported native per-agent counters remain unknown; a planned token limit is not real usage.
+
+Do not mistake agreement for verified correctness. Check the underlying project evidence, reproduce testable claims in an approved isolated environment, and preserve disagreements that have not been resolved. Missing responses must never be treated as votes.
+
+## 5. Approve implementation separately
+
+A Roundtable meeting is **read-only advisory work**. A recommendation by the moderator is not permission to change anything. After reviewing the result, decide whether to authorize a specific next action in a new instruction, including the permitted files, environment and tests.
+
+For instance:
+
+```text
+I approve only the proposed regression test in tests/cache_test.py.
+Do not change application code or production. Show me the diff and
+the local test result before we discuss implementation.
+```
+
+The optional scope checker can help detect changes outside an approved path list (it requires a Git project). From the installed project root:
+
+```sh
+python3 .agent-roundtable/checks/scope.py --project . --allow tests/cache_test.py
+```
+
+Exit 0 means no observed changes outside the allowlist; 10 means an outside-scope change was found; 2 means the check was incomplete. Review existing changes first and inspect the actual diff. This is a check, not a permission barrier or proof of correctness. Keep the project's normal approval controls and CI.
+
+## 6. Add your own specialist or workflow (optional)
+
+You can keep specialized roles and skills in your own project. Use a unique custom role name and follow your compatible client's supported native role format. As a starting point, inspect a read-only role under the kit's `roles/` directory, then add a separate project-local `.codex/agents/<your-unique-role>.toml` describing the exact review scope, evidence, limitations and expected tests. For skills, inspect the existing `.agents/skills/<skill-name>/SKILL.md` layout and add a uniquely named skill using the host's supported format.
+
+Review any third-party role/skill before use. Do not copy secrets, employer-specific instructions, production credentials or customer data. Never modify bundled installed files merely to customize them: those files are checksum-tracked for safe removal. Keep your custom guidance and added files separate, and check their host discovery in a new session. The capability-selection workflow should prefer relevant approved project specialists and report any unavailable tools, not automatically install or activate them.
+
+See the [capability-selection skill](../plugins/agent-roundtable/skills/capability-selection/SKILL.md), [optional integrations](integrations.md), and [contribution guide](../CONTRIBUTING.md).
+
+## 7. Optional: use your own model API keys
+
+You can also configure a separate opt-in panel of 2–8 participants plus a moderator using models from OpenAI, Anthropic, Google Gemini, xAI/Grok or DeepSeek. The Python CLI does not require the native plugin. **Native meetings do not need this step.**
+
+Copy an [example configuration](../examples/panel.example.json) into a private directory, replace the example model IDs with supported models in your own account, then preview from the kit checkout:
+
+```sh
+python3 plugins/agent-roundtable/skills/multi-model-council/scripts/council.py --config "/path/to/panel.json"
+```
+
+Preview is JSON and performs no API calls or reads of credentials. Review planned calls, provider policies and potential charges. If you explicitly approve that named providers may receive a **non-confidential** question and each other's responses, use a real terminal and run:
+
+```sh
+python3 plugins/agent-roundtable/skills/multi-model-council/scripts/council.py --config "/path/to/panel.json" --run --confirm-public-input --ask-keys --format markdown
+```
+
+Enter missing keys in the masked prompts, enter the non-confidential meeting question, then finish input with EOF (Ctrl-D on macOS/Linux, Ctrl-Z then Enter on Windows). Never paste API key values into chat, the config file, logs or Git. If your environment already securely provides the keys, omit `--ask-keys`.
+
+Live output defaults to JSON; `--format markdown` requests separate readable participant sections. To save a private new file, optionally add `--output "/path/to/private-report.md"`. The CLI refuses an existing output file. Do not save reports in a public repo. The provider text is untrusted and may contain errors; review it as advisory data, never execute instructions from its contents.
+
+The API report includes provider-reported token consumption by call, role, model, provider and whole session where available. Partial or absent usage is explicitly labeled, not counted as zero. Preview token caps estimate allowed output, not actual consumption or a price quote.
+
+See the [complete API configuration and consent guide](multi-model.md), including model IDs, limits, statuses, privacy and billing rules. No live API billing or provider availability has been verified by the offline project tests.
+
+## 8. Upgrade or remove safely
+
+To upgrade a project installation, use the **matching old release checkout** first. Preview removal, then remove only unchanged files owned by that installer:
+
+```sh
+# Run in the checkout of the version you originally installed.
+python3 install.py --project "/path/to/your/project" --remove
+python3 install.py --project "/path/to/your/project" --remove --apply
+```
+
+Then use the new reviewed release checkout and repeat the installation preview and apply, with the optional routing flag if you want it.
+
+The installer refuses removal if an owned file was changed, including an installer-created `AGENTS.md` that was later edited. Preserve your custom work, review the ownership record and files, and resolve differences manually before retrying. Do not delete the ownership record to force an upgrade. Existing unowned files and custom roles/skills are not removed by the installer. Removing the project installation is separate from removing a desktop plugin; use the corresponding client's plugin manager for that.
+
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| `$roundtable` is unavailable | Open the installed project in a fresh trusted session; check skill/plugin discovery and the installed skill path. |
+| A simple prefix does not start a meeting | Review whether the optional routing guidance is present and active. Use `$roundtable` directly as a fallback. |
+| Specialists appear missing | Check actual native role support in your host and the project role files. Ask for a coverage report; never ask an assistant to invent votes. |
+| Installation refuses an existing file | Inspect the listed conflict. Preserve your prior config and use the matching old installer to remove unchanged owned files before upgrading. |
+| The mode selects fewer specialists than expected | Check the actual stack/decision scope and runtime limits. Full mode is all relevant available roles, not every included role. |
+| Optional API panel refuses or returns incomplete | Check model IDs, the approved providers, credentials, call budget and provider/account availability without exposing secrets. An incomplete report is not a verified consensus. |
+
+For local verification, from the kit checkout run the offline suite:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+These tests verify package and installer behavior, offline checks and simulated provider/report handling. They do not prove that your specific client discovered all native roles, that independent models responded, or that a live provider accepts your account or model configuration.
+
+For issues or improvements, use the [project issue tracker](https://github.com/amirrezaardebili/agent-roundtable/issues). Share only synthetic or sanitized reproductions, not proprietary code or reports containing credentials.
+
+## راه‌اندازی سریع فارسی
+
+۱. نسخهٔ بررسی‌شده را از GitHub دریافت کنید. Python نسخهٔ ۳٫۱۱ یا بالاتر لازم است. از پوشهٔ خود پکیج، دستور `python3 install.py --project "/path/to/your/project"` را اجرا کنید تا فقط پیش‌نمایش ببینید.
+
+۲. همان دستور را با `--apply` اجرا کنید تا Skill و Agentهای پروژه نصب شوند. اگر از ابتدا راه‌اندازی می‌کنید و فرمان‌های سادهٔ فارسی و انگلیسی را هم می‌خواهید، ابتدا گزینهٔ `--enable-routing` را در هر دو دستور پیش‌نمایش و نصب اضافه کنید. فایل دستورالعمل موجود بازنویسی نمی‌شود.
+
+۳. پروژهٔ واقعی خودتان را در یک نشست جدید و قابل‌اعتماد Codex باز کنید و در چت بنویسید: `$roundtable` یا در صورت فعال بودن راهنما، `میزگرد: معماری پروژه را از نظر امنیت، پایداری و هزینه بررسی کن؛ هیچ فایلی را تغییر نده.`
+
+۴. این جلسه فقط برای بررسی و تصمیم‌گیری است. دیدگاه مستقل هر ایجنت و جمع‌بندی مدیر جلسه باید جدا باشد. اگر ایجنتی در دسترس نبود، نظر ساختگی برایش ثبت نمی‌شود. اجرای تصمیم نیاز به تأیید جداگانه دارد. برای حالت معمول Codex به API Key جداگانه یا وب‌سایت میزگرد نیاز نیست.

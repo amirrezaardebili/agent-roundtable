@@ -8,6 +8,8 @@ import sys
 
 BASE = Path(__file__).resolve().parent
 STATE = ".agent-roundtable/installed.json"
+ROUTING_NAME = "AGENTS.md"
+ROUTING_SOURCE = BASE/"project/AGENTS.md"
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -19,8 +21,11 @@ def inventory():
     for p in source.rglob("*"):
         if p.is_symlink():
             raise ValueError("unexpected symlink in package")
+        relative = p.relative_to(source)
+        if "__pycache__" in relative.parts or p.suffix in (".pyc", ".pyo"):
+            continue
         if p.is_file():
-            skills[f".agents/skills/{p.relative_to(source).as_posix()}"] = p
+            skills[f".agents/skills/{relative.as_posix()}"] = p
     return {**roles, **skills, "ROUND_TABLE_RULES.md": BASE/"project/ROUND_TABLE_RULES.md", ".agent-roundtable/checks/scope.py": BASE/"checks/scope.py"}
 
 def checked(root, relative):
@@ -37,7 +42,7 @@ def checked(root, relative):
         raise ValueError(f"non-file target: {relative}")
     return path
 
-def run(project, apply, remove):
+def run(project, apply, remove, enable_routing=False):
     if project.is_symlink() or not project.is_dir():
         raise ValueError("project must be an existing, non-symlink directory")
     root = project.resolve()
@@ -51,11 +56,23 @@ def run(project, apply, remove):
         if not isinstance(raw, dict) or raw.get("format") != 1 or not isinstance(raw.get("files"), dict):
             raise ValueError("invalid installation record")
         owned = raw["files"]
+        if ROUTING_NAME in owned:
+            if owned[ROUTING_NAME] != digest(ROUTING_SOURCE.read_bytes()):
+                raise ValueError("unrecognized optional routing ownership record")
+            files[ROUTING_NAME] = ROUTING_SOURCE
         if any(k not in files or not isinstance(v,str) or len(v) != 64 for k,v in owned.items()):
             raise ValueError("unknown ownership record; use matching kit version")
     elif remove:
         print("No installation record; nothing removed.")
         return
+    if enable_routing and not remove and ROUTING_NAME not in owned:
+        instructions = root/ROUTING_NAME
+        if instructions.exists() or instructions.is_symlink() or state.exists():
+            print("Existing AGENTS.md preserved; add this optional invocation guidance manually." if instructions.exists() or instructions.is_symlink()
+                  else "Existing installation preserved; add this optional invocation guidance manually.")
+            print(ROUTING_SOURCE.read_text(encoding="utf-8"))
+        else:
+            files[ROUTING_NAME] = ROUTING_SOURCE
     targets = {name: checked(root,name) for name in files}
     if remove:
         # Refuse the whole operation if any owned file was edited.
@@ -120,13 +137,19 @@ def main():
     p.add_argument("--project",type=Path,required=True)
     p.add_argument("--apply",action="store_true",help="perform the previewed changes")
     p.add_argument("--remove",action="store_true")
+    p.add_argument("--enable-routing",action="store_true",help="opt in to simple Roundtable prefixes; create AGENTS.md only on a fresh install if absent")
+
     a=p.parse_args()
     try:
-        run(a.project,a.apply,a.remove)
+        if a.remove and a.enable_routing:
+            raise ValueError("--enable-routing and --remove cannot be combined")
+        run(a.project,a.apply,a.remove,a.enable_routing)
     except (OSError,ValueError,TypeError) as error:
         print(f"Refused: {error}",file=sys.stderr)
         return 2
     print("Done." if a.apply else "Dry run; no writes.")
+    if not a.remove:
+        print("In a fresh trusted Codex session: $roundtable  |  Roundtable: ...  |  میزگرد: ... (prefixes need the optional routing guidance).")
     return 0
 
 if __name__ == "__main__":
