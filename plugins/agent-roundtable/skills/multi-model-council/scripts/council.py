@@ -426,6 +426,26 @@ def render_markdown(config, result):
            "- Challenge rounds planned: "+str(config["rounds"]),
            "",
            "Role labels do not establish model diversity. Provider text is shown literally; excerpts shared with peers may have been capped. Billing and retention policies apply."]
+    records={(r["role"],r["provider"],r["model"],r["stage"]):r for r in result["records"]}
+    moderator=config["moderator"]
+    conclusion=records.get((moderator["role"],moderator["provider"],moderator["model"],"moderator"))
+    verdict=result.get("verdict")
+    lines.extend(["","## Decision at a glance",""])
+    if (conclusion is None or conclusion["status"]!="ok" or
+            not isinstance(verdict,str) or not verdict.strip()):
+        lines.append("No moderator conclusion was recorded. No consensus or approval is inferred.")
+    elif verdict!=conclusion.get("text"):
+        lines.append("Moderator conclusion evidence is inconsistent. No consensus or approval is inferred.")
+    else:
+        lines.append("Recorded moderator advice, not implementation approval. Review the full conclusion and dissent below.")
+        if conclusion.get("truncated"):
+            lines.append("The recorded moderator response is truncated; the conclusion may be incomplete.")
+        # An excerpt, never a new model call or an inferred consensus. Keep
+        # the full literal response in its existing moderator section.
+        preview="\n".join(verdict[:600].split("\n")[:8])
+        lines.extend([""]+literal_lines(preview))
+        if preview!=verdict:
+            lines.extend(["","Preview shortened; read the full recorded conclusion below."])
     def format_count(value):
         return "unknown" if value is None else str(value)
     def usage_summary(aggregate):
@@ -453,7 +473,6 @@ def render_markdown(config, result):
         lines.extend(["","### By role",""])
         for role,aggregate in totals["by_role"].items():
             lines.extend(literal_lines("Role: "+role+" | "+usage_summary(aggregate)))
-    records={(r["role"],r["provider"],r["model"],r["stage"]):r for r in result["records"]}
     def identity(role):
         lines.extend([""]+literal_lines("Role: "+role["role"]+"\nProvider: "+role["provider"]+"\nModel: "+role["model"]))
     def stage(role,key,label):

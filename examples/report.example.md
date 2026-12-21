@@ -15,6 +15,16 @@ Advisory only. Opinions are not verified facts or implementation approval. Revie
 
 Role labels do not establish model diversity. Provider text is shown literally; excerpts shared with peers may have been capped. Billing and retention policies apply.
 
+## Decision at a glance
+
+Recorded moderator advice, not implementation approval. Review the full conclusion and dissent below.
+
+    Recommendation: test tenant-isolated cache keys before choosing TTL.
+    Agreement: test correctness first.
+    Dissent: acceptable staleness has not been agreed.
+    Confidence: conditional; production workload is unknown.
+    Next step: use synthetic tenant fixtures; no deployment approval.
+
 ## Token usage
 
 Input: 200 known subtotal (2/5 calls; full total unknown); output: 60 known subtotal (2/5 calls; full total unknown); total: 260 known subtotal (2/5 calls; full total unknown) | calls: 5; coverage: partial; total sources: 1 provider, 1 derived

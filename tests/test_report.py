@@ -37,6 +37,83 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Status: complete", report)
         self.assertIn("Distinct successful panel models: 2", report)
 
+    def test_advisory_decision_is_readable_before_usage_without_new_calls(self):
+        calls = []
+        conclusion = ("Proposed test: two fictional tenants share an order ID.\n"
+                      "Still open: acceptable cache freshness.\n"
+                      "Scope: review only; no rollout approved.")
+        def answer(role, *args):
+            calls.append(role["role"])
+            return conclusion if role["role"] == "Chair" else "Recorded reviewer opinion"
+        cfg = panel()
+        result = council.deliberate(cfg, "Synthetic topic", answer, [])
+        before = json.dumps(result, sort_keys=True)
+        report = council.render_markdown(cfg, result)
+        first_screen = report.split("## Token usage", 1)[0]
+        self.assertIn("## Decision at a glance", first_screen)
+        self.assertIn("    Proposed test: two fictional tenants share an order ID.", first_screen)
+        self.assertIn("    Still open: acceptable cache freshness.", first_screen)
+        self.assertIn("    Scope: review only; no rollout approved.", first_screen)
+        self.assertIn("not implementation approval", first_screen)
+        self.assertIn("## Participant 1", report)
+        self.assertIn("## Participant 2", report)
+        self.assertIn("## Moderator", report)
+        self.assertIn("### By provider", report)
+        self.assertEqual(len(calls), 5)
+        self.assertEqual(json.dumps(result, sort_keys=True), before)
+
+    def test_missing_moderator_never_turns_agreeing_reviewers_into_approval(self):
+        def answer(role, *args):
+            if role["role"] == "Chair":
+                raise council.ProviderError("synthetic moderator unavailable")
+            return "All reviewers agree on the synthetic test."
+        cfg = panel()
+        result = council.deliberate(cfg, "Synthetic topic", answer, [])
+        report = council.render_markdown(cfg, result)
+        first_screen = report.split("## Token usage", 1)[0]
+        self.assertIn("## Decision at a glance", first_screen)
+        self.assertIn("No moderator conclusion was recorded", first_screen)
+        self.assertIn("No consensus or approval is inferred.", first_screen)
+        self.assertNotIn("All reviewers agree", first_screen)
+        self.assertIn("All reviewers agree", report)
+        self.assertIn("Moderator conclusion — unavailable", report)
+        self.assertIsNone(result["verdict"])
+
+    def test_conflicting_moderator_evidence_is_not_presented_as_a_conclusion(self):
+        cfg = panel()
+        result = council.deliberate(cfg, "Synthetic topic", lambda *args: "Recorded advice", [])
+        result["verdict"] = "Unrecorded verdict"
+        report = council.render_markdown(cfg, result)
+        first_screen = report.split("## Token usage", 1)[0]
+        self.assertIn("Moderator conclusion evidence is inconsistent.", first_screen)
+        self.assertIn("No consensus or approval is inferred.", first_screen)
+        self.assertNotIn("Unrecorded verdict", first_screen)
+        self.assertIn("Recorded advice", report)
+
+    def test_published_sample_places_same_advice_above_usage(self):
+        sample = (ROOT / "examples" / "report.example.md").read_text(encoding="utf-8")
+        overview, detail = sample.split("## Token usage", 1)
+        self.assertIn("## Decision at a glance", overview)
+        for text in ("Recommendation: test tenant-isolated cache keys before choosing TTL.",
+                     "Dissent: acceptable staleness has not been agreed.",
+                     "Next step: use synthetic tenant fixtures; no deployment approval."):
+            self.assertIn("    " + text, overview)
+            self.assertIn("    " + text, detail)
+
+    def test_decision_preview_is_bounded_and_full_literal_opinion_remains(self):
+        payload = "## forged heading\n" + ("x" * 800) + "\nFull conclusion tail"
+        cfg = panel()
+        result = council.deliberate(cfg, "Synthetic topic", lambda role, *args:
+                                    payload if role["role"] == "Chair" else "Opinion", [])
+        report = council.render_markdown(cfg, result)
+        first_screen = report.split("## Token usage", 1)[0]
+        self.assertIn("    ## forged heading", first_screen)
+        self.assertNotIn("\n## forged heading", report)
+        self.assertIn("Preview shortened", first_screen)
+        self.assertNotIn("Full conclusion tail", first_screen)
+        self.assertIn("    Full conclusion tail", report)
+        self.assertLess(len(first_screen), 1500)
+
     def test_unavailable_and_skipped_stages_are_labeled(self):
         cfg = panel()
         def answer(role, system, prompt, limit):
