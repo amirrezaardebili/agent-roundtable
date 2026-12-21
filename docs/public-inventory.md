@@ -1,6 +1,6 @@
 # Public Agent & Tool Inventory
 
-This is a shareable installation catalog for developers. It lists publicly distributed role definitions, skills, optional harnesses and tools; no credentials, local filesystem information, private project details, personal settings or third-party plugin files are included. The core catalog was verified against the public Developer Agent Roundtable v0.11.0 source. External packages are separate upstream products, subject to their own licenses, current versions, permissions and subscription requirements. Their presence in a package catalog is not proof of activation, account connection, security approval or compatibility with every host. Install only those you need.
+This is a shareable installation catalog for developers. It lists publicly distributed role definitions, skills, optional harnesses and tools; no credentials, local filesystem information, private project details, personal settings or third-party plugin files are included. The core catalog was verified against the public Developer Agent Roundtable v0.11.1 source. External packages are separate upstream products, subject to their own licenses, current versions, permissions and subscription requirements. Their presence in a package catalog is not proof of activation, account connection, security approval or compatibility with every host. Install only those you need.
 
 **Jump to:** [Install](#1-install-agent-roundtable) · [Roles](#2-all-222-public-native-role-ids) · [Skills](#3-all-20-workflow-skills) · [Harnesses and rules](#4-public-harnesses-rules-and-quality-gates) · [Engineering tools](#5-optional-public-engineering-tools) · [Optional plugins](#6-other-public-plugins-and-skills-optional) · [Safety](#7-installation-safety-checklist)
 
@@ -16,7 +16,7 @@ This is a shareable installation catalog for developers. It lists publicly distr
 
 ## 1. Install Agent Roundtable
 
-[Repository](https://github.com/amirrezaardebili/agent-roundtable) · [v0.11.0](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.0) · [Quickstart](quickstart.md) · [Persian guide](guide.fa.md) · [Host compatibility](host-compatibility.md)
+[Repository](https://github.com/amirrezaardebili/agent-roundtable) · [v0.11.1](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.1) · [Quickstart](quickstart.md) · [Persian guide](guide.fa.md) · [Host compatibility](host-compatibility.md)
 
 The MIT-licensed package contains **222 read-only specialist role definitions and 20 workflow skills**. The native Codex plugin supplies the skills; install into a trusted project separately for the role definitions. It is not necessary to install all optional third-party tools to use Roundtable.
 
@@ -30,13 +30,13 @@ codex plugin add agent-roundtable@agent-roundtable-community
 Then, with Git and Python 3.11+ available, use an explicitly reviewed release (commands run from the kit checkout; replace the sample project path):
 
 ```sh
-git clone --branch v0.11.0 https://github.com/amirrezaardebili/agent-roundtable.git
+git clone --branch v0.11.1 https://github.com/amirrezaardebili/agent-roundtable.git
 cd agent-roundtable
 python3 install.py --project "/absolute/path/to/your/project"
 python3 install.py --project "/absolute/path/to/your/project" --apply
 ```
 
-The stable tag is pinned above. For the tested decision-first Markdown renderer, see the [reviewed post-release source commit](https://github.com/amirrezaardebili/agent-roundtable/commit/326f814636ed18a8308d4b90779021d1283d1153); that change is on main and does not change the stable tag. To use it, clone the repository normally and check out that exact reviewed commit before running the installer.
+The reviewed release includes the [decision-first Markdown renderer](https://github.com/amirrezaardebili/agent-roundtable/commit/326f814636ed18a8308d4b90779021d1283d1153).
 
 Preview first. Default installation protects existing differing files. The project installer does not change existing AGENTS.md, install dependencies, contact production or set API keys. Review `--enable-routing` in the quickstart before opting in. Restart/open a fresh trusted Codex session to allow host discovery. On Windows use `py -3` if needed. For Claude Code, Cursor, Gemini, Antigravity and other clients follow the official [portable host matrix](host-compatibility.md): exports have different capabilities; not every host supports native independent dispatch. No blanket installation into worktrees, global settings or repositories.
 
