@@ -234,3 +234,5 @@ python3 install.py --project /path/to/your/project --remove --apply
 [Editorial Roundtable](https://github.com/amirrezaardebili/editorial-roundtable) و[Legal Roundtable](https://github.com/amirrezaardebili/legal-roundtable) مستودعان اختياريان مستقلان؛ لا يثبتهما المطور ولديهما نطاق وموافقات منفصلة.
 
 [تشخيص الأخطاء وإصلاحها بعد إذن محدد](debugging.md): مراجعة سجلات منقّحة واختبار إعادة الإنتاج ثم إصلاح محدود في بيئة التطوير بعد موافقة منفصلة.
+
+اختياري: [أدوات الجودة وفحص مساحة العمل الخاصة](quality-tools.md). لا تُثبّت الأدوات أو تُشغّل تلقائياً؛ نجاح فحص النطاق لا يثبت صحة السلوك.

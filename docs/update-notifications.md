@@ -28,7 +28,7 @@ Or from a project where the kit is already installed:
 python3 .agents/skills/roundtable/scripts/update-check.py
 ```
 
-These commands are offline. They report the version embedded in the installed checker (0.12.3 for this release), the official release link and subscription instructions, not the latest remote version. A different concurrently installed kit may have a different version.
+These commands are offline. They report the version embedded in the installed checker (0.12.4 for this release), the official release link and subscription instructions, not the latest remote version. A different concurrently installed kit may have a different version.
 
 If you explicitly want to query GitHub, add `--check`:
 

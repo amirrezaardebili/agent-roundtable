@@ -405,3 +405,6 @@ For supported ChatGPT/Codex clients, browse the [official Plugins Directory quic
 6. Run the project's own tests and release checks. No test here guarantees a secure or bug-free project, or real-world throughput.
 
 This catalog covers the public Developer Roundtable release and separately sourced public tools. Private custom configurations and unverified packages are intentionally out of scope. External packages remain maintained and licensed by their original publishers.
+
+## 8. Optional local quality evidence
+The updated scope-gate provides a private before/after Git dirty-worktree comparison and optional English Vale style suggestions. Review the [quality tools workflow](quality-tools.md) for Actionlint, Hadolint, ast-grep, Hyperfine and Vale links and separate installation guidance. These five upstream programs are not bundled or auto-installed. No hooks or private machine settings are included.

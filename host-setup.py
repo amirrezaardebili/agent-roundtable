@@ -201,7 +201,13 @@ def build(target):
             if "__pycache__" in rel.parts or p.suffix in (".pyc", ".pyo"):
                 continue
             if p.is_file():
-                if p.suffix not in (".md", ".py", ".json") or not SKILL_RE.fullmatch(rel.parts[0]):
+                reviewed_style_assets = {
+                    "scope-gate/vale/.vale.ini",
+                    "scope-gate/vale/styles/RoundtableUX/GenericLink.yml",
+                    "scope-gate/vale/styles/RoundtableUX/UnqualifiedError.yml",
+                }
+                if ((p.suffix not in (".md", ".py", ".json") and rel.as_posix() not in reviewed_style_assets)
+                        or not SKILL_RE.fullmatch(rel.parts[0])):
                     raise ValueError("Unexpected skill asset")
                 data = read_source(p)
                 if p.name == "SKILL.md":

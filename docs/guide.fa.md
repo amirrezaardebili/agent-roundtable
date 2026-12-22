@@ -231,3 +231,5 @@ python3 install.py --project /path/to/your/project --remove --apply
 ## پروژه‌های مستقل دیگر
 
 [Editorial Roundtable](https://github.com/amirrezaardebili/editorial-roundtable) و [Legal Roundtable](https://github.com/amirrezaardebili/legal-roundtable) مخزن‌های مستقل و اختیاری‌اند؛ ابزار توسعه‌دهنده آن‌ها را نصب نمی‌کند و مجوزشان جداست.
+
+اختیاری: [ابزارهای کیفیت و کنترل خصوصی ورک‌تری](quality-tools.md). ابزارها خودکار نصب یا اجرا نمی‌شوند؛ PASS_SCOPE_ONLY به معنی صحت رفتار نیست.

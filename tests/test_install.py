@@ -32,6 +32,8 @@ class InstallTests(unittest.TestCase):
         p=self.root/".codex/agents/roundtable_cto.toml"
         self.assertTrue(p.is_file())
         self.assertTrue((self.root/".agent-roundtable/checks/scope.py").is_file())
+        self.assertTrue((self.root/".agents/skills/scope-gate/scripts/scope-baseline.py").is_file())
+        self.assertTrue((self.root/".agents/skills/scope-gate/vale/.vale.ini").is_file())
         self.assertTrue((self.root/".agents/skills/multi-model-council/scripts/council.py").is_file())
         self.assertTrue((self.root/".agents/skills/database-gate/scripts/check-review.py").is_file())
         self.assertTrue((self.root/".codex/agents/roundtable_database_architect.toml").is_file())

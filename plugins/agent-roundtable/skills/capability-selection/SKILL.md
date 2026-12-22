@@ -26,3 +26,5 @@ description: Use when a roundtable needs to identify relevant installed agents, 
 7. Collect separate initial opinions, then challenge disagreement; summarize evidence, decisions, failed checks, coverage, blockers, dissent and acceptance tests. Do not treat a harness completion as correctness or implementation approval. Stop before implementation or publication; request authorization separately.
 
 For a separately supplied reviewed inventory, `python3 .agent-roundtable/checks/capability_doctor.py < inventory.json` (or `checks/capability_doctor.py` in the kit) validates declared provenance and permissions. Optional explicit local file digest checks are not a source audit. No auto-install, execution, scanning or network; unsupported verification remains UNKNOWN.
+
+For approved changes, reuse scope-gate private before/after evidence and its optional local static quality tools. Route CI YAML to the CI reviewer, Dockerfiles to platform/DevSecOps, structural searches to code reviewers, timings to performance reviewers and English UX suggestions to UX writers. No duplicate role dispatch, background scanning, installs or automatic execution.

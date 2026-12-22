@@ -22,6 +22,10 @@
 
 [Workspace guide](docs/roster-ui.md) · [Role selection](docs/roster.md) · [Visual report](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md).
 
+## New in v0.12.4
+
+[Local quality tools and private worktree integrity](docs/quality-tools.md): scope-gate includes a POSIX before/after dirty-worktree comparison, two optional English Vale suggestions, and safe guidance for Actionlint, Hadolint, ast-grep, Hyperfine and Vale. The existing Code Reviewer and relevant specialists use the evidence without duplicated roles or automatic execution. No binaries, new dependency, model calls or private data are shipped. [Release notes](docs/v0.12.4-release-notes.md).
+
 ## New in v0.12.3
 
 [Guarded debugging and bug-fix workflow](docs/debugging.md): the existing Log Analyst profile correlates minimized evidence, distinguishes hypotheses from root cause, and proposes a scoped correction and regression test. The council remains read-only; actual code changes require separate approval and a permitted development host. All 222 roles and 20 skills remain. [Release notes](docs/v0.12.3-release-notes.md).

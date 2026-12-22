@@ -334,3 +334,5 @@ The optional API desktop panel now identifies missing required key slots and mod
 ## Independent companion projects
 
 [Editorial Roundtable](https://github.com/amirrezaardebili/editorial-roundtable) and [Legal Roundtable](https://github.com/amirrezaardebili/legal-roundtable) are independent opt-in repositories. Their scopes and approvals are separate; the developer kit does not install them.
+
+Optional: [local quality tools and private Git worktree checks](quality-tools.md).

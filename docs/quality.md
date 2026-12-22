@@ -34,3 +34,5 @@ Use the direct `$roundtable` skill if optional project routing is not enabled. D
 Each reviewer should distinguish proposed, not run, passed, failed, blocked and unavailable cases. Define the fixture, environment and version, expected behavior, observed result when available, source of evidence, and severity/priority. A coverage statistic is not proof of correct behavior. A mock or synthetic test is not a production or user research result.
 
 The moderator records coverage gaps, dissent, risks, independently observed outcomes and a prioritized test plan. Never treat missing evidence as a pass. Before implementing tests or executing a plan, obtain separate approval for target files, permitted tools, test accounts, network, isolation and cost; avoid real data and production by default. Existing sandbox, CI and release rules apply.
+
+For approved code changes, [quality tools and private worktree baseline](quality-tools.md) extends scope-gate with local before/after evidence for existing dirty tracked and nonignored untracked files. Select the existing Code Reviewer and applicable testers. It does not replace behavior, security or performance verification.

@@ -26,6 +26,12 @@ Nothing below is vendored, auto-installed, authenticated, or required by this ki
 | Observability | [Sentry](https://docs.sentry.io/), [Redis](https://redis.io/docs/latest/) (local or authorized sanitized evidence only) |
 | Hosting/version control | [GitHub](https://docs.github.com/), [GitLab](https://docs.gitlab.com/) (external writes require approval) |
 
+| GitHub Actions lint | [Actionlint](https://github.com/rhysd/actionlint) (approved YAML only; no workflow execution) |
+| Dockerfile lint | [Hadolint](https://github.com/hadolint/hadolint) (static; no daemon/build/pull) |
+| Structural source search | [ast-grep](https://ast-grep.github.io/) (approved paths, explicit pattern, no rewrite) |
+| Local synthetic timing | [Hyperfine](https://github.com/sharkdp/hyperfine) (approved deterministic commands, not load capacity) |
+| English copy suggestions | [Vale](https://vale.sh/) (local bundled suggestions; not a general UX or Persian grammar gate) |
+
 Additional local workflow families include design variants, UI quality review, product gates, security, performance, knowledge clarification (Feynman-style), agent coordination, QA, and context management. The original roundtable skills cover these functions without importing third-party files. No proprietary connectors or account data are included.
 
 Before choosing an optional tool, state which evidence it would supply and whether an existing local gate or test already covers that need. Pin and review exact versions; do not activate or download tools just to populate a checklist. The [change readiness review](safe-workflows.md) coordinates these checks without dependencies or external execution.
