@@ -359,3 +359,5 @@ python3 install.py --project "/path/to/your/project" --remove --apply
 ## 独立配套项目
 
 [Editorial Roundtable](https://github.com/amirrezaardebili/editorial-roundtable) 与 [Legal Roundtable](https://github.com/amirrezaardebili/legal-roundtable) 是独立可选仓库，开发工具包不会安装它们；各自需要单独的范围与授权。
+
+[受控调试和缺陷修复](debugging.md)：只读取脱敏证据，复现并提出最小修复；开发环境的实际变更需单独授权，并验证修复前后及回归测试。

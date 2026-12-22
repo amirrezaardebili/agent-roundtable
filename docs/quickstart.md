@@ -11,6 +11,8 @@ Version 0.12 includes **222 role definitions and 20 workflow skills**. You do no
 
 Project profiling uses only bounded, recognized local file markers: it suggests a team rather than analyzing the full architecture or changing default role selection. Blind critique hides peer metadata, not guaranteed identity. Structured evidence is unverified. The optional threshold is checked between calls; unknown/conflicting usage stops later calls, but an in-flight call may overshoot. It is not a hard cost cap. Private history on supported POSIX systems stores selected report metadata only; continuation is manual. The timeline shows supplied record order, not live execution.
 
+[Guarded debugging and bug fixes](debugging.md) shows how to focus Log Analyst, diagnose a failure, and approve a separate minimal development fix with pre/post regression evidence.
+
 [Product feature and UX copy review](product-copy-gate.md) provides a scoped checklist and two focused roster presets.
 
 **Keep three locations separate.** The kit checkout is where commands such as `install.py`, `host-setup.py` and the generator scripts live. Your project root is where the reviewed roles/skills are installed or manually copied. A private output directory stores new dashboard, roster policy and report files. Replace every example path with your own existing physical location; do not install into the kit itself or put private reports in Git.

@@ -86,7 +86,7 @@ Use as a delegation brief even if native custom roles are not installed. Actual 
 | `roundtable_load_tester` | Performance testing: baseline, load, stress and soak experiments |
 | `roundtable_localization_specialist` | Localization & internationalization: locale, pluralization, RTL/LTR layout and formats |
 | `roundtable_localization_tester` | Localization testing: RTL, pluralization, locale formats and expansion |
-| `roundtable_log_analyst` | Redacted logs, correlation, hypotheses, timestamps and missing evidence |
+| `roundtable_log_analyst` | Debugging and bug-fix review: redacted logs, root cause, reproduction and verified regression handoff |
 | `roundtable_market_researcher` | Market Research & Customer Insight |
 | `roundtable_marketer` | Audience needs, positioning, messaging experiments, measurement and ethical claims |
 | `roundtable_marketing_analytics` | Marketing Analytics & Attribution |

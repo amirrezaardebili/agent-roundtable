@@ -340,3 +340,5 @@ python3 -m unittest discover -s tests -v
 ## अलग सहयोगी प्रोजेक्ट
 
 [Editorial Roundtable](https://github.com/amirrezaardebili/editorial-roundtable) और [Legal Roundtable](https://github.com/amirrezaardebili/legal-roundtable) स्वतंत्र वैकल्पिक रिपॉज़िटरी हैं। डेवलपर टूलकिट इन्हें स्थापित नहीं करता; इनका दायरा और अनुमति अलग है।
+
+[अधिकृत बग निदान और सुधार](debugging.md): केवल साफ़ किए गए लॉग, पुनरुत्पादन और न्यूनतम सुधार का सुझाव; विकास परिवेश में बदलाव के लिए अलग अनुमति और पूर्व/पश्चात परीक्षण आवश्यक हैं।

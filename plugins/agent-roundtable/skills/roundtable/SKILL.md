@@ -30,6 +30,8 @@ description: Run a read-only multidisciplinary Agent Roundtable to evaluate a de
 
 For marketing decisions, select competitor analyst, market researcher, product marketing, growth, analytics, and channel specialists as appropriate; use marketing-gate for dated evidence and measurable experiments. No actual spending, posting, outreach or campaign change.
 
+For ordinary bugs, errors and authorized sanitized log analysis, include roundtable_log_analyst plus relevant QA/stack roles. Minimize allowlisted evidence before any model input or peer sharing; raw logs and credentials stay outside prompts and reports. Separate observed facts, root-cause hypotheses and discriminating reproduction. HOLD when evidence is missing. Propose the smallest fix, exact file scope, rollback and regression test; only after separate explicit approval may the host implement in an authorized development worktree under existing permissions. The council stays read-only. Record pre-fix failure, post-fix pass and actual relevant regressions, or explicitly mark not run/unknown. No claimed fix without observed evidence.
+
 For database decisions, select the database architect, relevant engine specialist, migration, reliability, security and integrity roles as applicable; use the database-gate skill for an explicit evidence checklist.
 
 Do not send private code, credentials, logs or files to external services; do not auto-install a third-party tool. For a tool that is unavailable, propose offline/manual equivalent and mark untested. No claim of live independent review without actual agent responses.

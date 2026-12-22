@@ -22,6 +22,10 @@
 
 [Workspace guide](docs/roster-ui.md) · [Role selection](docs/roster.md) · [Visual report](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md).
 
+## New in v0.12.3
+
+[Guarded debugging and bug-fix workflow](docs/debugging.md): the existing Log Analyst profile correlates minimized evidence, distinguishes hypotheses from root cause, and proposes a scoped correction and regression test. The council remains read-only; actual code changes require separate approval and a permitted development host. All 222 roles and 20 skills remain. [Release notes](docs/v0.12.3-release-notes.md).
+
 ## New in v0.12.2
 
 Smaller offline roster HTML, less redundant roster rendering work, and faster synthetic report generation. All 222 roles stay enabled by default; role selection, report evidence and token accounting are preserved. See the [reproducible benchmark](docs/offline-performance.md) and [release notes](docs/v0.12.2-release-notes.md). No model-token or production-throughput improvement is claimed.
