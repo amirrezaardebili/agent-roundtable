@@ -22,6 +22,10 @@
 
 [Workspace guide](docs/roster-ui.md) · [Role selection](docs/roster.md) · [Visual report](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md).
 
+## New in v0.12.2
+
+Smaller offline roster HTML, less redundant roster rendering work, and faster synthetic report generation. All 222 roles stay enabled by default; role selection, report evidence and token accounting are preserved. See the [reproducible benchmark](docs/offline-performance.md) and [release notes](docs/v0.12.2-release-notes.md). No model-token or production-throughput improvement is claimed.
+
 ## New in v0.12.1
 
 The optional API report now distinguishes response delivery from substantive readiness. A complete delivery can still have HOLD or UNKNOWN; explicit unresolved objections and missing structured evidence remain visible, and REVIEW_REQUIRED means human evidence review is needed, never verified correctness. Native workflow guidance requires a concrete counterargument and discriminating test before claiming resolution. No additional model requests are introduced by this patch. [Release notes](docs/v0.12.1-release-notes.md).

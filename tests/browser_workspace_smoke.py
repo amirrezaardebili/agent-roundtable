@@ -166,6 +166,31 @@ ASSERTIONS = r"""
             assert(document.documentElement.scrollWidth<=window.innerWidth+1,"localized layout overflow "+lang);
         }
         pick("language","en");
+        // Cross-boundary regression: a cap edit, status filter and locale
+        // switch must not reset selected roles or change canonical exports.
+        id("restore").click();
+        input("cap","6");
+        assert(id("enabled").textContent.trim()==="222" && id("planned").textContent.trim()==="6" && id("calls").textContent.trim()==="12","cap preserves enabled roster");
+        const qa=checks.find(c=>c.value==="roundtable_qa_lead");
+        assert(qa,"canonical QA role");
+        input("search",qa.value);
+        assert(checks.filter(c=>!c.closest(".seat").hidden).length===1,"exact role search");
+        id("disable-visible").click();
+        input("search","");
+        pick("filter","disabled");
+        assert(!qa.checked && checks.filter(c=>!c.closest(".seat").hidden).length===1,"disabled-only filter");
+        const canonical=JSON.stringify(policy());
+        assert(policy().disable.length===1 && policy().disable[0]===qa.value && policy().max_participants===6 && policy().challenge_rounds===1,"canonical selection");
+        pick("language","fa");
+        input("cap","۶");
+        assert(JSON.stringify(policy())===canonical && !qa.checked && !qa.closest(".seat").hidden,"locale and digits preserve canonical selection");
+        input("cap","۲۲۳");
+        assert(id("download").disabled && id("download-in-preview").disabled && id("copy-prompt").disabled && id("preview").value==="","invalid localized cap refuses export");
+        input("cap","۰");
+        assert(policy().max_participants===0 && policy().disable[0]===qa.value && id("planned").textContent.trim()==="0" && id("calls").textContent.trim()==="0","zero cap preserves disabled role");
+        id("restore").click();
+        assert(checks.every(c=>c.checked) && policy().disable.length===0 && !("max_participants" in policy()) && id("planned").textContent.trim()==="222" && id("calls").textContent.trim()==="444","restore complete defaults");
+        pick("language","en");
         // Pure JS exhaustive edge cases also run in the unit suite.
         // No API calls, links, persistent policy storage, or external assets are used.
         const resources=performance.getEntriesByType("resource").filter(x=>/^https?:/.test(x.name));

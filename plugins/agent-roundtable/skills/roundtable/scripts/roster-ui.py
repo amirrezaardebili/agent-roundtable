@@ -99,7 +99,7 @@ input[type=text]{width:100%;padding:.68rem;border:1px solid var(--edge);border-r
 
 # The pure policy builder can be tested independently with a JS runtime. The
 # UI remains local to the loaded page and never transmits or persists choices.
-JS = "const MESSAGES="+json.dumps(MESSAGES,ensure_ascii=True).replace("<",r"\u003c")+";\n"+"const LANGUAGES="+json.dumps(LANGUAGES)+";\n"+r"""
+JS = "const MESSAGES="+json.dumps(MESSAGES,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c").replace("\u2028",r"\u2028").replace("\u2029",r"\u2029")+";\n"+"const LANGUAGES="+json.dumps(LANGUAGES)+";\n"+r"""
 "use strict";
 let LANG="en";
 function t(key,args={}) { return MESSAGES[key][LANGUAGES.indexOf(LANG)].replace(/\{([a-z]+)\}/g,(_,k)=>String(args[k]??"")); }
@@ -199,7 +199,12 @@ function startUI() {
   const seats=Array.from(document.querySelectorAll(".seat")).sort((a,b)=>Number(a.dataset.order)-Number(b.dataset.order));
   const checks=seats.map(seat=>seat.querySelector("input"));
   const all=checks.map(input=>input.value);
+  const labels=seats.map(seat=>seat.querySelector(".state"));
+  const searchText=seats.map(seat=>seat.querySelector(".role-search").textContent.toLowerCase());
+  const index=new Map(seats.map((seat,i)=>[seat,i]));
   const groups=Array.from(document.querySelectorAll("[data-team]"));
+  const teamViews=groups.map(group=>({group,count:group.querySelector(".team-count"),
+    members:Array.from(group.querySelectorAll(".seat"),seat=>index.get(seat))}));
   const search=byId("search"),filter=byId("filter"),cap=byId("cap"),words=byId("words"),rounds=byId("rounds");
   const preset=byId("preset"),fileInput=byId("policy-file"),importButton=byId("import-policy");
   let current=null;
@@ -221,28 +226,43 @@ function startUI() {
     const topic=byId("decision-topic").value.trim()||t("placeholder_topic");
     byId("prompt").value=t("prompt_template",{path,topic});
   }
+  // Selection, visibility and locale affect the roster. Budget edits do not.
+  const setText=(node,text)=>{if(node.textContent!==text)node.textContent=text;};
+  let selected=all;
   function refresh(){
-    const query=search.value.toLowerCase().trim();
+    const query=search.value.toLowerCase().trim(), mode=filter.value;
+    const enabled=t("enabled"), disabled=t("disabled");
     let visible=0;
+    selected=[];
     for(let i=0;i<seats.length;i++){
-      seats[i].querySelector(".state").textContent=t(checks[i].checked?"enabled":"disabled");
-      const match=(!query||seats[i].querySelector(".role-search").textContent.toLowerCase().includes(query))&&
-        (filter.value==="all"||(filter.value==="enabled")===checks[i].checked);
-      seats[i].hidden=!match;if(match)visible++;
+      const checked=checks[i].checked;
+      if(checked)selected.push(all[i]);
+      setText(labels[i],checked?enabled:disabled);
+      const match=(!query||searchText[i].includes(query))&&
+        (mode==="all"||(mode==="enabled")===checked);
+      if(seats[i].hidden===match)seats[i].hidden=!match;
+      if(match)visible++;
     }
-    for(const group of groups){
-      const teamSeats=Array.from(group.querySelectorAll(".seat"));
-      const count=teamSeats.filter(seat=>!seat.hidden).length;
-      group.hidden=count===0;
-      group.querySelector(".team-count").textContent=t("group_count",{enabled:teamSeats.filter(seat=>seat.querySelector("input").checked).length,total:teamSeats.length,visible:count});
-      if(query||filter.value!=="all")group.open=count>0;
+    for(const {group,count,members} of teamViews){
+      let shown=0, on=0;
+      for(const i of members){
+        if(!seats[i].hidden)shown++;
+        if(checks[i].checked)on++;
+      }
+      if(group.hidden!==(shown===0))group.hidden=shown===0;
+      setText(count,t("group_count",{enabled:on,total:members.length,visible:shown}));
+      if((query||mode!=="all")&&group.open!==(shown>0))group.open=shown>0;
     }
-    const selected=checks.filter(input=>input.checked).map(input=>input.value);
-    byId("enabled").textContent=selected.length;byId("disabled").textContent=all.length-selected.length;
-    byId("visible").textContent=t("visible",{count:visible});
+    setText(byId("enabled"),String(selected.length));
+    setText(byId("disabled"),String(all.length-selected.length));
+    setText(byId("visible"),t("visible",{count:visible}));
     byId("empty").hidden=visible!==0;
     byId("enable-visible").disabled=visible===0;byId("disable-visible").disabled=visible===0;
-    byId("summary-enabled").textContent=t("enabled_count",{enabled:selected.length,total:all.length});
+    setText(byId("summary-enabled"),t("enabled_count",{enabled:selected.length,total:all.length}));
+    refreshBudget();
+    refreshPrompt();
+  }
+  function refreshBudget(){
     try{
       current=buildPolicy(all,selected,cap.value,words.value,rounds.value);
       const planned=Math.min(selected.length,current.max_participants??all.length), calls=planned*(1+current.challenge_rounds);
@@ -255,14 +275,15 @@ function startUI() {
       byId("message").textContent=error.message;byId("download").disabled=true;byId("download-in-preview").disabled=true;
       byId("copy-prompt").disabled=true;byId("summary-plan").textContent=t("invalid_budget");
     }
-    refreshPrompt();
   }
   function toggleVisible(checked){for(let i=0;i<seats.length;i++)if(!seats[i].hidden)checks[i].checked=checked;refresh();}
   function replaceSelected(ids){const selected=new Set(ids);checks.forEach(input=>{input.checked=selected.has(input.value);});search.value="";filter.value="all";refresh();}
   function actionMessage(text){byId("action-message").textContent=text;}
   for(const input of checks)input.addEventListener("change",refresh);
-  for(const item of [search,cap,words])item.addEventListener("input",refresh);
-  for(const item of [filter,rounds])item.addEventListener("change",refresh);
+  search.addEventListener("input",refresh);
+  filter.addEventListener("change",refresh);
+  for(const item of [cap,words])item.addEventListener("input",refreshBudget);
+  rounds.addEventListener("change",refreshBudget);
   byId("language").addEventListener("change",e=>applyLanguage(e.target.value));
   for(const input of [byId("decision-topic"),byId("policy-path")])input.addEventListener("input",refreshPrompt);
   for(const group of groups)for(const btn of group.querySelectorAll("[data-team-action]"))btn.addEventListener("click",()=>{

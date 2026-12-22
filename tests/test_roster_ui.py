@@ -65,6 +65,16 @@ class RosterUiTests(unittest.TestCase):
         self.assertEqual(plan["budget"]["max_opinion_words"],75)
         self.assertEqual(plan["budget"]["challenge_rounds"],0)
 
+    @unittest.skipUnless(shutil.which("node"),"Node is optional for offline JS compatibility test")
+    def test_budget_and_search_do_not_rewrite_role_labels(self):
+        data = json.dumps({"script": ui.JS, "rows": ui.catalog()})
+        result = subprocess.run(["node", str(ROOT / "tests/roster_render_work.js")],
+                                input=data, capture_output=True, text=True, check=True)
+        metrics = json.loads(result.stdout)
+        self.assertEqual(metrics["budgetWrites"], 0)
+        self.assertEqual(metrics["searchWrites"], 0)
+        self.assertEqual(metrics["toggleWrites"], 1)
+
     def test_workspace_navigation_and_safe_handoffs(self):
         page=ui.render()
         for target in ("plan", "run", "review"):

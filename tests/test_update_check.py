@@ -124,7 +124,7 @@ class UpdateCheckTests(unittest.TestCase):
             conn.close.assert_called_once()
 
     def test_fixed_release_comparison(self):
-        for version, label in (("0.13.0", "update available"), ("0.12.1", "matches"), ("0.11.0", "newer than")):
+        for version, label in (("0.13.0", "update available"), ("0.12.2", "matches"), ("0.11.0", "newer than")):
             with self.subTest(version=version), patch.object(update, "fetch_latest", return_value=(version, "https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v"+version)), contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(update.main(["--check"]), 0)
                 self.assertIn(label, out.getvalue().lower())

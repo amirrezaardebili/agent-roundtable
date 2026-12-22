@@ -5,6 +5,9 @@ import re
 import tempfile
 import unittest
 import os
+import html
+import unicodedata
+from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "plugins/agent-roundtable/skills/roundtable/scripts/render-report.py"
@@ -38,6 +41,17 @@ class VisualReportTests(unittest.TestCase):
         self.assertIn("challenge-1",html)
         self.assertIn("Review before approval",html)
         self.assertIn("15",html)
+    def test_escaping_matches_reference_and_uses_no_per_character_categories(self):
+        text = "".join(map(chr, range(0x110000)))
+        expected = html.escape("".join(
+            ch if ch in "\n\t" or (
+                unicodedata.category(ch) not in ("Cc", "Cs") and
+                not 0x202A <= ord(ch) <= 0x202E and not 0x2066 <= ord(ch) <= 0x2069
+            ) else "\\u%04x" % ord(ch) for ch in text
+        ), quote=True)
+        with patch.object(unicodedata, "category", side_effect=AssertionError("per-character classification")):
+            self.assertEqual(viewer.esc(text), expected)
+
     def test_legacy_observed_only(self):
         html = viewer.render({"records":[{"stage":"independent","role":"A","status":"ok","text":"X"}]})
         self.assertIn("Enablement unknown",html)

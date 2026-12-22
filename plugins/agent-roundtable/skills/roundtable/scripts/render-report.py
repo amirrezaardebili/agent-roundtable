@@ -6,10 +6,10 @@ import html
 import json
 import math
 import os
+import re
 from pathlib import Path
 import stat
 import sys
-import unicodedata
 
 MAX_BYTES = 16 * 1024 * 1024
 MAX_ROWS = 1500
@@ -127,16 +127,14 @@ def string(value, limit=MAX_TEXT):
     return value
 
 
-def esc(value):
-    safe = "".join(
-        c if c in "\n\t" or (unicodedata.category(c) not in ("Cc", "Cs")
-                             and ord(c) not in range(0x202A, 0x202F)
-                             and ord(c) not in range(0x2066, 0x206A))
-        else "\\u%04x" % ord(c)
-        for c in value
-    )
-    return html.escape(safe, quote=True)
+# Unicode Cc (except TAB/LF), Cs, and the previously escaped bidi controls.
+# Match runs of ordinary text in the regex engine, visiting only unsafe characters.
+UNSAFE_DISPLAY = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\ud800-\udfff\u202a-\u202e\u2066-\u2069]")
 
+
+def esc(value):
+    safe = UNSAFE_DISPLAY.sub(lambda match: "\\u%04x" % ord(match[0]), value)
+    return html.escape(safe, quote=True)
 
 def optional_string(item, key, default=""):
     return string(item.get(key, default))
