@@ -1,6 +1,6 @@
 # Specialist teams and routing
 
-Agent Roundtable v0.11 provides 222 original role definitions and 20 workflow skills. A role is a scoped review profile, not a model subscription, guarantee of expertise, installation of a separate toolchain, or permission to act independently on a live system.
+Agent Roundtable v0.13 provides 250 original role definitions and 20 workflow skills. A role is a scoped review profile, not a model subscription, guarantee of expertise, installation of a separate toolchain, or permission to act independently on a live system.
 
 Use the [role directory](../plugins/agent-roundtable/skills/roundtable/references/roles.md) for all exact identifiers. The extended teams below are selection guides; teams intentionally overlap at their interfaces, but one appropriate specialist is usually enough for a narrow question.
 
@@ -45,3 +45,6 @@ Use `$roundtable` when optional request-prefix routing is not enabled. The moder
 ## Shared quality bar
 
 Ask all relevant specialists to compare standards and actual version support, correctness, security, maintainability and measurable performance. Distinguish verified facts from hypotheses. Propose a representative baseline and performance budget; no invented percent improvements or needless upgrades. Treat cost, accessibility, privacy, reliability and rollback as explicit tradeoffs, never optional sacrifices. See the [performance gate](../plugins/agent-roundtable/skills/performance-gate/SKILL.md).
+
+## Startup blueprint
+The existing specialists for product, engineering, finance, marketing, delivery and risk remain available. Use the [startup blueprint](startup-blueprint.md) for a cross-functional, evidence-backed proposal or feasibility study. Use the focused Startup, Accounting readiness and Corporate legal readiness presets separately when needed, rather than repeatedly inviting every role. Legal and accounting readiness are checklists for qualified human reviewers; they do not produce definitive advice, filings or transactions.

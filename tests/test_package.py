@@ -13,8 +13,8 @@ class PackageTests(unittest.TestCase):
             self.assertTrue(p.read_text().startswith("---\nname: "+p.parent.name+"\n"))
     def test_roles_unique_read_only(self):
         roles=[tomllib.loads(p.read_text()) for p in (ROOT/"roles").glob("*.toml")]
-        self.assertEqual(len(roles),222)
-        self.assertEqual(len({r["name"] for r in roles}),222)
+        self.assertEqual(len(roles),250)
+        self.assertEqual(len({r["name"] for r in roles}),250)
         for role in roles:
             self.assertEqual(role["sandbox_mode"],"read-only")
             self.assertIn("Do not change files",role["developer_instructions"])

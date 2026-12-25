@@ -2,11 +2,11 @@
 
 This is a shareable installation catalog for developers. It lists publicly distributed role definitions, skills, optional harnesses and tools; no credentials, local filesystem information, private project details, personal settings or third-party plugin files are included. The core catalog was verified against the public Developer Agent Roundtable [v0.11.1 reviewed stable release](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.1); its role and skill inventory is retained in v0.12. External packages are separate upstream products, subject to their own licenses, current versions, permissions and subscription requirements. Their presence in a package catalog is not proof of activation, account connection, security approval or compatibility with every host. Install only those you need.
 
-**Jump to:** [Install](#1-install-agent-roundtable) · [Token and context tools](#token-and-context-efficiency) · [Roles](#2-all-222-public-native-role-ids) · [Skills](#3-all-20-workflow-skills) · [Harnesses and rules](#4-public-harnesses-rules-and-quality-gates) · [Engineering tools](#5-optional-public-engineering-tools) · [Optional plugins](#6-other-public-plugins-and-skills-optional) · [Safety](#7-installation-safety-checklist)
+**Jump to:** [Install](#1-install-agent-roundtable) · [Token and context tools](#token-and-context-efficiency) · [Roles](#2-all-250-public-native-role-ids) · [Skills](#3-all-20-workflow-skills) · [Harnesses and rules](#4-public-harnesses-rules-and-quality-gates) · [Engineering tools](#5-optional-public-engineering-tools) · [Optional plugins](#6-other-public-plugins-and-skills-optional) · [Safety](#7-installation-safety-checklist)
 
 ## راهنمای سریع فارسی
 
-این کاتالوگ عمومی برای نصب مستقل است؛ همهٔ ۲۲۲ نقش، ۲۰ اسکیل و راهنماهای بررسی کیفیت خود Roundtable، به‌همراه ابزارهای عمومی اختیاری و پیوند رسمی نصب آن‌ها در متن آمده‌اند.
+این کاتالوگ عمومی برای نصب مستقل است؛ همهٔ ۲۵۰ نقش، ۲۰ اسکیل و راهنماهای بررسی کیفیت خود Roundtable، به‌همراه ابزارهای عمومی اختیاری و پیوند رسمی نصب آن‌ها در متن آمده‌اند.
 
 ۱. ابتدا یک نسخهٔ مشخص و بررسی‌شده از Roundtable دریافت کنید و پیش‌نمایش نصب را در پروژهٔ آزمایشی خودتان اجرا کنید.
 ۲. برای Codex، نصب پلاگین و نصب نقش‌های پروژه دو مرحلهٔ مستقل هستند؛ برای Claude Code، Gemini و Cursor از راهنمای سازگاری استفاده کنید.
@@ -18,7 +18,7 @@ This is a shareable installation catalog for developers. It lists publicly distr
 
 [Repository](https://github.com/amirrezaardebili/agent-roundtable) · [Latest tagged release](https://github.com/amirrezaardebili/agent-roundtable/releases/latest) · [v0.11.1 reviewed baseline](https://github.com/amirrezaardebili/agent-roundtable/releases/tag/v0.11.1) · [Quickstart](quickstart.md) · [Persian guide](guide.fa.md) · [Host compatibility](host-compatibility.md)
 
-The MIT-licensed package contains **222 review-oriented specialist role definitions and 20 workflow skills**. These definitions describe review policy, not enforceable host permissions. The native Codex plugin supplies the skills; install into a trusted project separately for the role definitions. It is not necessary to install all optional third-party tools to use Roundtable.
+The MIT-licensed package contains **250 review-oriented specialist role definitions and 20 workflow skills**. These definitions describe review policy, not enforceable host permissions. The native Codex plugin supplies the skills; install into a trusted project separately for the role definitions. It is not necessary to install all optional third-party tools to use Roundtable.
 
 For a compatible Codex CLI, review the publisher, marketplace source and selected version before activation; these commands use the configured marketplace, not a pinned project tag:
 
@@ -57,9 +57,9 @@ Start a review-only meeting with `$roundtable`; the graphical workspace is an of
 
 **With Roundtable itself:** use a focused roster or explicit roles and a participant cap, limit challenge rounds, and avoid repeated model calls for local planning/rendering. Track actual reported input/output, unknown usage, and the task outcome. A compact report is not a measured API token reduction. Compare on the same synthetic task and host/model/settings, verify equivalent correctness, and keep raw evidence available.
 
-## 2. All 222 public native role IDs
+## 2. All 250 public native role IDs
 
-Each definition is available in its own public TOML file. Listed IDs are exact; these are role definitions, not 222 background processes or a proof of actual host discovery. Use relevant specialists and budget limits.
+Each definition is available in its own public TOML file. Listed IDs are exact; these are role definitions, not 250 background processes or a proof of actual host discovery. Use relevant specialists and budget limits.
 - [`roundtable_accessibility_reviewer`](../roles/roundtable_accessibility_reviewer.toml)
 - [`roundtable_accessibility_tester`](../roles/roundtable_accessibility_tester.toml)
 - [`roundtable_accessible_plain_language_reviewer`](../roles/roundtable_accessible_plain_language_reviewer.toml)
@@ -282,6 +282,34 @@ Each definition is available in its own public TOML file. Listed IDs are exact; 
 - [`roundtable_visual_regression_tester`](../roles/roundtable_visual_regression_tester.toml)
 - [`roundtable_visual_reviewer`](../roles/roundtable_visual_reviewer.toml)
 - [`roundtable_vulnerability_triage_specialist`](../roles/roundtable_vulnerability_triage_specialist.toml)
+- [`roundtable_startup_executive_strategist`](../roles/roundtable_startup_executive_strategist.toml)
+- [`roundtable_business_development_lead`](../roles/roundtable_business_development_lead.toml)
+- [`roundtable_business_model_validation_reviewer`](../roles/roundtable_business_model_validation_reviewer.toml)
+- [`roundtable_business_plan_writer`](../roles/roundtable_business_plan_writer.toml)
+- [`roundtable_proposal_writer`](../roles/roundtable_proposal_writer.toml)
+- [`roundtable_feasibility_study_analyst`](../roles/roundtable_feasibility_study_analyst.toml)
+- [`roundtable_pitch_deck_writer`](../roles/roundtable_pitch_deck_writer.toml)
+- [`roundtable_fundraising_readiness_reviewer`](../roles/roundtable_fundraising_readiness_reviewer.toml)
+- [`roundtable_business_performance_okr_reviewer`](../roles/roundtable_business_performance_okr_reviewer.toml)
+- [`roundtable_business_process_improvement_reviewer`](../roles/roundtable_business_process_improvement_reviewer.toml)
+- [`roundtable_customer_support_operations_reviewer`](../roles/roundtable_customer_support_operations_reviewer.toml)
+- [`roundtable_people_talent_operations_readiness`](../roles/roundtable_people_talent_operations_readiness.toml)
+- [`roundtable_market_sizing_analyst`](../roles/roundtable_market_sizing_analyst.toml)
+- [`roundtable_go_to_market_strategist`](../roles/roundtable_go_to_market_strategist.toml)
+- [`roundtable_sales_pipeline_reviewer`](../roles/roundtable_sales_pipeline_reviewer.toml)
+- [`roundtable_commercial_negotiation_preparation`](../roles/roundtable_commercial_negotiation_preparation.toml)
+- [`roundtable_customer_problem_validation_reviewer`](../roles/roundtable_customer_problem_validation_reviewer.toml)
+- [`roundtable_product_monetization_experiment_reviewer`](../roles/roundtable_product_monetization_experiment_reviewer.toml)
+- [`roundtable_product_ecosystem_strategist`](../roles/roundtable_product_ecosystem_strategist.toml)
+- [`roundtable_corporate_governance_readiness`](../roles/roundtable_corporate_governance_readiness.toml)
+- [`roundtable_corporate_contract_readiness`](../roles/roundtable_corporate_contract_readiness.toml)
+- [`roundtable_intellectual_property_readiness`](../roles/roundtable_intellectual_property_readiness.toml)
+- [`roundtable_regulatory_market_entry_readiness`](../roles/roundtable_regulatory_market_entry_readiness.toml)
+- [`roundtable_employment_compliance_readiness`](../roles/roundtable_employment_compliance_readiness.toml)
+- [`roundtable_bookkeeping_close_reviewer`](../roles/roundtable_bookkeeping_close_reviewer.toml)
+- [`roundtable_tax_reporting_readiness`](../roles/roundtable_tax_reporting_readiness.toml)
+- [`roundtable_payroll_accounting_readiness`](../roles/roundtable_payroll_accounting_readiness.toml)
+- [`roundtable_receivables_payables_reviewer`](../roles/roundtable_receivables_payables_reviewer.toml)
 
 ## 3. All 20 workflow skills
 

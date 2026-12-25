@@ -28,7 +28,7 @@ class DebuggingContractTests(unittest.TestCase):
         result = roster.plan({"mode":"manual","only":[ROLE,"roundtable_qa_lead"],"challenge_rounds":0})
         self.assertEqual(result["planned_order"], [ROLE,"roundtable_qa_lead"])
         self.assertEqual(result["planned_initial_calls"], 2)
-        self.assertEqual(roster.plan()["counts"]["enabled"], 222)
+        self.assertEqual(roster.plan()["counts"]["enabled"], 250)
 
     def test_routing_and_docs_explain_approval_and_missing_evidence(self):
         skill = (KIT/"SKILL.md").read_text(encoding="utf-8").lower()

@@ -226,3 +226,31 @@ Use as a delegation brief even if native custom roles are not installed. Actual 
 | `roundtable_accessible_plain_language_reviewer` | Accessible plain-language copy: comprehension, input labels, accessible names and status announcements |
 | `roundtable_feature_discovery_specialist` | Feature discovery: problem hypothesis, user jobs, alternatives and smallest experiment |
 | `roundtable_feature_acceptance_experiment_reviewer` | Feature acceptance and experiment contract: state matrix, behavior outcomes, guardrails and evidence |
+| `roundtable_startup_executive_strategist` | Startup executive strategy: mission, strategic choices, decision rights and milestones |
+| `roundtable_business_development_lead` | Business development: qualified opportunities, partnerships and expansion |
+| `roundtable_business_model_validation_reviewer` | Business model validation: experiments and falsifiable commercial assumptions |
+| `roundtable_business_plan_writer` | Business plan drafting: coherent evidence-backed startup narrative and operating plan |
+| `roundtable_proposal_writer` | Project proposal drafting: scope, deliverables, exclusions, schedule, acceptance and commercial terms |
+| `roundtable_feasibility_study_analyst` | Feasibility study: market, technical, operational and economic alternatives |
+| `roundtable_pitch_deck_writer` | Investor presentation readiness: coherent non-misleading pitch narrative and evidence |
+| `roundtable_fundraising_readiness_reviewer` | Fundraising readiness: data-room checklist, ownership records and financing preparation |
+| `roundtable_business_performance_okr_reviewer` | Business management: measurable objectives, leading indicators and decision cadence |
+| `roundtable_business_process_improvement_reviewer` | Business operations improvement: value-stream handoffs, control points and service bottlenecks |
+| `roundtable_customer_support_operations_reviewer` | Customer support operations: capacity, intake, resolution, escalation and service quality |
+| `roundtable_people_talent_operations_readiness` | People operations readiness: role design, onboarding, training and capability gaps |
+| `roundtable_market_sizing_analyst` | Market sizing: segment boundaries, TAM SAM SOM and bottom-up sensitivity |
+| `roundtable_go_to_market_strategist` | Go-to-market: beachhead, positioning, channels, launch sequencing and adoption |
+| `roundtable_sales_pipeline_reviewer` | Sales pipeline design: stage definitions, qualification, conversion and forecast uncertainty |
+| `roundtable_commercial_negotiation_preparation` | Commercial negotiation preparation: desired outcomes, alternatives and approval boundaries |
+| `roundtable_customer_problem_validation_reviewer` | Product discovery: customer problem evidence, buyer and user assumptions |
+| `roundtable_product_monetization_experiment_reviewer` | Product monetization experiments: pricing adoption, conversion and user trust |
+| `roundtable_product_ecosystem_strategist` | Product ecosystem strategy: complementary products, integrations and sustainable incentives |
+| `roundtable_corporate_governance_readiness` | Corporate governance readiness: ownership, approvals, recordkeeping and counsel questions |
+| `roundtable_corporate_contract_readiness` | Commercial contract readiness: scope, obligations, risk and counsel handoff |
+| `roundtable_intellectual_property_readiness` | Intellectual property readiness: ownership, provenance, licences and counsel questions |
+| `roundtable_regulatory_market_entry_readiness` | Regulatory market entry readiness: jurisdiction, sector obligations and evidence gaps |
+| `roundtable_employment_compliance_readiness` | Employment compliance readiness: workforce policy, contracts and human review |
+| `roundtable_bookkeeping_close_reviewer` | Accounting readiness: bookkeeping categories, evidence reconciliation and month-end close |
+| `roundtable_tax_reporting_readiness` | Tax reporting readiness: jurisdiction, business activities and accountant checklist |
+| `roundtable_payroll_accounting_readiness` | Payroll accounting readiness: aggregate compensation inputs, reconciliation and controls |
+| `roundtable_receivables_payables_reviewer` | Accounts receivable and payable readiness: invoice lifecycle, aging and working capital |

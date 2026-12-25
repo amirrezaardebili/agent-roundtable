@@ -53,7 +53,7 @@ class ProjectProfileTests(unittest.TestCase):
         self.assertNotIn("do-not-read-credentials", a.stdout + a.stderr)
         self.assertEqual(profile["attempts"], 0)
         self.assertEqual(profile["availability"], "unknown")
-        self.assertEqual(profile["enabled_by_default"], 222)
+        self.assertEqual(profile["enabled_by_default"], 250)
         self.assertEqual(profile["policy"]["mode"], "smart")
         self.assertNotIn("available", profile["policy"])
         self.assertNotIn("disable", profile["policy"])
@@ -76,7 +76,7 @@ class ProjectProfileTests(unittest.TestCase):
                               "--policy", str(policy_path)], capture_output=True, text=True)
         self.assertEqual(plan.returncode, 0, plan.stderr)
         result = json.loads(plan.stdout)
-        self.assertEqual(result["counts"]["enabled"], 222)
+        self.assertEqual(result["counts"]["enabled"], 250)
         self.assertEqual(result["counts"]["disabled"], 0)
         self.assertEqual(result["availability"], "unknown")
         self.assertLessEqual(result["planned_initial_calls"], 8)
@@ -219,7 +219,7 @@ class ProjectProfileTests(unittest.TestCase):
         replacement.write_text(
             "from pathlib import Path\n"
             + f"Path({str(victim)!r}).touch()\n"
-            + "def plan(policy): return {'counts': {'total': 222}}\n"
+            + "def plan(policy): return {'counts': {'total': 250}}\n"
         )
         sibling = installed.parent / "roster.py"
         sibling.unlink()
@@ -230,7 +230,7 @@ class ProjectProfileTests(unittest.TestCase):
         result = self.execute_installed(installed)
         self.assertFalse(victim.exists(), "a replaced sibling was executed")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)["enabled_by_default"], 222)
+        self.assertEqual(json.loads(result.stdout)["enabled_by_default"], 250)
 
     def test_ignores_linked_catalog_without_reading_or_echoing_target(self):
         installed = self.installed_for_security_test()

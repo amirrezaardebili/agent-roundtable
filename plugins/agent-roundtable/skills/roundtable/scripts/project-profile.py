@@ -10,7 +10,7 @@ import sys
 SCRIPTS = Path(__file__).absolute().parent
 # Package default, verified against the actual role catalog by release tests.
 # It is not a claim about installed settings or available host agents.
-PACKAGE_DEFAULT_ROLE_COUNT = 222
+PACKAGE_DEFAULT_ROLE_COUNT = 250
 ROLE_CAP = 8
 # Exact top-level basenames only. No globbing, recursion, or reading contents.
 MARKERS = {

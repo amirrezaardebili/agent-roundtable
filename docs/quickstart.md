@@ -4,10 +4,12 @@
 
 Agent Roundtable helps you discuss a software or product decision with relevant specialist agents before changing anything. Use it when you want independent opinions, a challenge round, and a clear recommendation with risks and tests—not a team of agents automatically editing your repository.
 
-Version 0.12 includes **222 role definitions and 20 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
+Version 0.13 includes **250 role definitions and 20 workflow skills**. You do not need a separate Roundtable service, a hosted dashboard, or additional paid model API keys for native Codex meetings. Your Codex client, account, model availability and usage limits still apply.
 
 
-**New in 0.12:** [Project profile](project-profile.md), [private session history](session-history.md), [optional API review policies](multi-model.md) and [offline meeting timeline](visual-report.md) add practical review controls without extra model calls for planning or rendering. Previously in 0.11: [Developer venture readiness](venture-readiness.md) adds finance/management review profiles and an advisory offline evidence checklist. Introduced in 0.10: The offline workspace and graphical reports support English, Persian, Arabic, Simplified Chinese and Hindi, with right-to-left layouts where appropriate. [Portable host setup](host-compatibility.md) provides explicit, reviewable exports for additional clients; availability and real native execution depend on the host. [Optional cloud architecture](cloud-architecture.md) is a design, not a deployed service. No extra local model calls.
+**0.13 candidate:** [Startup blueprint](startup-blueprint.md) adds 28 startup, commercial, product, management, accounting and corporate legal readiness profiles and three focused presets. Drafts and evidence checks only; qualified human review is required for legal, accounting and tax decisions.
+
+**Previously in 0.12:** [Project profile](project-profile.md), [private session history](session-history.md), [optional API review policies](multi-model.md) and [offline meeting timeline](visual-report.md) add practical review controls without extra model calls for planning or rendering. Previously in 0.11: [Developer venture readiness](venture-readiness.md) adds finance/management review profiles and an advisory offline evidence checklist. Introduced in 0.10: The offline workspace and graphical reports support English, Persian, Arabic, Simplified Chinese and Hindi, with right-to-left layouts where appropriate. [Portable host setup](host-compatibility.md) provides explicit, reviewable exports for additional clients; availability and real native execution depend on the host. [Optional cloud architecture](cloud-architecture.md) is a design, not a deployed service. No extra local model calls.
 
 Project profiling uses only bounded, recognized local file markers: it suggests a team rather than analyzing the full architecture or changing default role selection. Blind critique hides peer metadata, not guaranteed identity. Structured evidence is unverified. The optional threshold is checked between calls; unknown/conflicting usage stops later calls, but an in-flight call may overshoot. It is not a hard cost cap. Private history on supported POSIX systems stores selected report metadata only; continuation is manual. The timeline shows supplied record order, not live execution.
 
@@ -27,7 +29,7 @@ Project profiling uses only bounded, recognized local file markers: it suggests 
 
 **v0.12.1:** Delivery completion is not decision readiness. Missing structured evidence or an unresolved objection can hold a decision; REVIEW_REQUIRED means a human must review the supplied evidence, not that the proposal is verified. No extra model requests.
 
-## Start with the unified workspace (v0.12)
+## Start with the unified workspace (v0.13)
 
 Open the [offline workspace example](../examples/roster-ui.example.html) in your local browser, or generate a fresh file from the reviewed package checkout:
 
@@ -36,7 +38,7 @@ python3 plugins/agent-roundtable/skills/roundtable/scripts/roster-ui.py --output
 ```
 
 Replace the example path with a new file in an existing private directory. The workspace guides you through:
-1. **Plan:** all 222 roles are enabled initially. Choose a team preset only if you intend to replace that selection; search and adjust roles and request ceilings. Download the planner JSON, or import a previously exported all-mode policy. Policies outside the supported UI subset are refused rather than changed.
+1. **Plan:** all 250 roles are enabled initially. Choose a team preset only if you intend to replace that selection; search and adjust roles and request ceilings. Download the planner JSON, or import a previously exported all-mode policy. Policies outside the supported UI subset are refused rather than changed.
 2. **Run:** copy the read-only Codex prompt, replace its policy path and question, then paste it in a fresh trusted project chat; the page itself never dispatches agents or makes model calls. The separate optional desktop API panel requires explicit consent and may incur provider charges.
 3. **Review:** open the [fictional example report](../examples/visual-report.example.html), or render an explicitly selected private meeting JSON with `render-report.py` (see [report guide](visual-report.md)). Read the actual recorded answers, missing roles, disagreements and reported usage; planned counts are not actual participation or a monetary spending limit.
 
@@ -175,7 +177,7 @@ For the first native smoke-test, prefer two actual available roles and zero chal
 
 ## 3. Choose agents and budget
 
-- **Default/all:** every one of the 222 bundled roles is enabled and planned for an independent contribution. Confirm the substantial call budget and actual host support before dispatch. Roles can decline as not applicable in one brief actual response. Missing responses are gaps.
+- **Default/all:** every one of the 250 bundled roles is enabled and planned for an independent contribution. Confirm the substantial call budget and actual host support before dispatch. Roles can decline as not applicable in one brief actual response. Missing responses are gaps.
 - **Smart/focused:** opt in to an explicit relevant shortlist, usually 3–6. Unshortlisted roles remain enabled but are not scheduled.
 - **Manual:** enable only the roles you choose. Disable or re-enable exact role IDs with a local policy, and set a participant cap if desired.
 
@@ -325,7 +327,7 @@ For issues or improvements, use the [project issue tracker](https://github.com/a
 
 ۳. پروژهٔ واقعی خودتان را در یک نشست جدید و قابل‌اعتماد Codex باز کنید و در چت بنویسید: `$roundtable` یا در صورت فعال بودن راهنما، `میزگرد: معماری پروژه را از نظر امنیت، پایداری و هزینه بررسی کن؛ هیچ فایلی را تغییر نده.`
 
-۴. به‌صورت پیش‌فرض همهٔ ۲۲۲ نقش فعال هستند؛ قبل از شروع جلسهٔ بزرگ بودجه و دسترسی واقعی را تأیید کنید. برای انتخاب‌های محدود یا خاموش‌کردن نقش‌ها، از راهنمای roster استفاده کنید.
+۴. به‌صورت پیش‌فرض همهٔ ۲۵۰ نقش فعال هستند؛ قبل از شروع جلسهٔ بزرگ بودجه و دسترسی واقعی را تأیید کنید. برای انتخاب‌های محدود یا خاموش‌کردن نقش‌ها، از راهنمای roster استفاده کنید.
 
 ۵. این جلسه فقط برای بررسی و تصمیم‌گیری است. دیدگاه مستقل هر ایجنت و جمع‌بندی مدیر جلسه باید جدا باشد. اگر ایجنتی در دسترس نبود، نظر ساختگی برایش ثبت نمی‌شود. اجرای تصمیم نیاز به تأیید جداگانه دارد. برای حالت معمول Codex به API Key جداگانه یا وب‌سایت میزگرد نیاز نیست.
 

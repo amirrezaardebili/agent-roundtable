@@ -19,14 +19,14 @@ window.addEventListener("message", ev => {
    const notice=document.getElementById("notice");
    assert(notice.textContent.includes("Synthetic"),"source label");
    const roster=document.getElementById("roster");
-   assert(roster.querySelectorAll(".seat").length===222,"canonical roster");
+   assert(roster.querySelectorAll(".seat").length===250,"canonical roster");
    assert(document.querySelectorAll("#records article").length===2,"recorded opinions");
    assert(document.querySelector("#records img")===null,"no injected image");
    assert(document.getElementById("records").textContent.includes("<img src=x onerror=alert(1)>"),"literal supplied text");
    assert(document.getElementById("usage").textContent.includes("unknown"),"unknown token counter");
    const filter=document.getElementById("filter");
    filter.value="roundtable_backend";filter.dispatchEvent(new Event("input"));
-   assert(roster.querySelectorAll(".seat").length>0 && roster.querySelectorAll(".seat").length<222,"filter");
+   assert(roster.querySelectorAll(".seat").length>0 && roster.querySelectorAll(".seat").length<250,"filter");
    assert(document.documentElement.scrollWidth<=innerWidth+1,"responsive width");
    assert(innerWidth===1080 || innerWidth===320,"actual iframe width");
    const picker=document.getElementById("language");
@@ -44,7 +44,7 @@ window.addEventListener("message", ev => {
    assert(notice.textContent===before,"wrong source rejected");
    window.dispatchEvent(new MessageEvent("message",{source:parent,origin:"https://different.invalid",data:invalid}));
    assert(notice.textContent===before,"wrong origin rejected even after opaque init");
-   result={ok:true,roster:222,records:2,synthetic:true,unknown:true,host:"synthetic iframe",width:innerWidth};
+   result={ok:true,roster:250,records:2,synthetic:true,unknown:true,host:"synthetic iframe",width:innerWidth};
  } catch(e){result={ok:false,error:e.message};}
  parent.postMessage({testResult:result},"*");
 });

@@ -90,12 +90,12 @@ ASSERTIONS = r"""
     out.id = "workspace-smoke-result";
     try {
         const checks = [...document.querySelectorAll(".seat input[type=checkbox]")];
-        assert(checks.length === 222, "catalog count");
+        assert(checks.length === 250, "catalog count");
         assert(checks.every(c=>c.checked), "default all selected");
-        assert(document.getElementById("enabled").textContent.trim()==="222","default count");
+        assert(document.getElementById("enabled").textContent.trim()==="250","default count");
         input("search","database");
         const visible=checks.filter(c=>!c.closest(".seat").hidden);
-        assert(visible.length>0 && visible.length<222,"search result narrower");
+        assert(visible.length>0 && visible.length<250,"search result narrower");
         id("disable-visible").click();
         assert(visible.every(c=>!c.checked),"bulk filtered disable");
         assert(policy().disable.length===visible.length,"policy reflects actual disabled roles");
@@ -114,9 +114,20 @@ ASSERTIONS = r"""
         pick("preset","product");
         id("apply-preset").click();
         const selected=checks.filter(c=>c.checked);
-        assert(selected.length>0 && selected.length<222,"explicit small team preset");
+        assert(selected.length>0 && selected.length<250,"explicit small team preset");
         assert(selected.some(c=>c.value==="roundtable_product_designer"),"product role in preset");
-        assert(policy().disable.length===222-selected.length,"preset export parity");
+        assert(policy().disable.length===250-selected.length,"preset export parity");
+        for (const [preset,count,role] of [
+            ["startup",16,"roundtable_business_plan_writer"],
+            ["accounting",7,"roundtable_bookkeeping_close_reviewer"],
+            ["legal",7,"roundtable_corporate_governance_readiness"]
+        ]) {
+            pick("preset",preset);
+            id("apply-preset").click();
+            const chosen=checks.filter(c=>c.checked);
+            assert(chosen.length===count && chosen.some(c=>c.value===role),"startup preset "+preset);
+            assert(policy().disable.length===250-count,"startup export "+preset);
+        }
         id("restore").click();
         const payload={mode:"all",disable:[checks[0].value],max_participants:6,max_opinion_words:90,challenge_rounds:0};
         const upload = (data) => {
@@ -159,7 +170,7 @@ ASSERTIONS = r"""
             input("cap",digit+"x");
             assert(id("download").disabled && id("copy-prompt").disabled && id("preview").value==="","invalid cap never expands "+lang);
             input("cap",digit);
-            assert(id("summary-enabled").textContent===t("enabled_count",{enabled:222,total:222}),"localized dynamic state "+lang);
+            assert(id("summary-enabled").textContent===t("enabled_count",{enabled:250,total:250}),"localized dynamic state "+lang);
             input("decision-topic","Synthetic test");
             input("policy-path","/private/fixture.json");
             assert(id("prompt").value.includes("Synthetic test")&&id("prompt").value.includes("/private/fixture.json"),"local handoff preview "+lang);
@@ -170,7 +181,7 @@ ASSERTIONS = r"""
         // switch must not reset selected roles or change canonical exports.
         id("restore").click();
         input("cap","6");
-        assert(id("enabled").textContent.trim()==="222" && id("planned").textContent.trim()==="6" && id("calls").textContent.trim()==="12","cap preserves enabled roster");
+        assert(id("enabled").textContent.trim()==="250" && id("planned").textContent.trim()==="6" && id("calls").textContent.trim()==="12","cap preserves enabled roster");
         const qa=checks.find(c=>c.value==="roundtable_qa_lead");
         assert(qa,"canonical QA role");
         input("search",qa.value);
@@ -189,7 +200,7 @@ ASSERTIONS = r"""
         input("cap","۰");
         assert(policy().max_participants===0 && policy().disable[0]===qa.value && id("planned").textContent.trim()==="0" && id("calls").textContent.trim()==="0","zero cap preserves disabled role");
         id("restore").click();
-        assert(checks.every(c=>c.checked) && policy().disable.length===0 && !("max_participants" in policy()) && id("planned").textContent.trim()==="222" && id("calls").textContent.trim()==="444","restore complete defaults");
+        assert(checks.every(c=>c.checked) && policy().disable.length===0 && !("max_participants" in policy()) && id("planned").textContent.trim()==="250" && id("calls").textContent.trim()==="500","restore complete defaults");
         pick("language","en");
         // Pure JS exhaustive edge cases also run in the unit suite.
         // No API calls, links, persistent policy storage, or external assets are used.

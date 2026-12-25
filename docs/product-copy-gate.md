@@ -11,7 +11,7 @@ The developer-only Product Copy Gate complements the broad UX writer, product ow
 - Use human-readable labels and programmatically associated help, errors and announcements; check keyboard and assistive technology behavior, contrast and no color-only meaning using existing design and accessibility gates.
 - Review actual target locales, placeholders, stable IDs and semantic meaning; test RTL and text expansion when appropriate. Do not auto-translate actual user content.
 
-Use explicit Product copy or Feature discovery presets in the native roster, or select specialists individually. All 222 roles remain enabled/planned by default, not dispatched; confirm real availability and substantial budgets. No automated implementation, publication, experiment or external communication.
+Use explicit Product copy or Feature discovery presets in the native roster, or select specialists individually. All 250 roles remain enabled/planned by default, not dispatched; confirm real availability and substantial budgets. No automated implementation, publication, experiment or external communication.
 
 ## Offline supplied evidence checklist
 

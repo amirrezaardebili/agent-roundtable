@@ -15,14 +15,14 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = ROOT / "host-setup.py"
 TARGETS = {
-    "codex": (".agents/skills", ".codex/agents", 222),
-    "claude-code": (".claude/skills", ".claude/agents", 222),
+    "codex": (".agents/skills", ".codex/agents", 250),
+    "claude-code": (".claude/skills", ".claude/agents", 250),
     "claude-desktop": (None, None, 0),
-    "gemini-cli": (".agents/skills", ".gemini/agents", 222),
+    "gemini-cli": (".agents/skills", ".gemini/agents", 250),
     "cursor": (".agents/skills", None, 0),
     "grok-build": (".agents/skills", None, 0),
     "grok-terminal": (".grok/skills", None, 0),
-    "antigravity": (".agents/skills", ".agents/agents", 222),
+    "antigravity": (".agents/skills", ".agents/agents", 250),
     "generic": (".agents/skills", None, 0),
     "copilot-vscode": (".agents/skills", None, 0),
     "opencode": (".opencode/skills", None, 0),
@@ -70,8 +70,8 @@ class Hosts(unittest.TestCase):
                     if k != "roundtable-export.json"
                 })
                 mapping = json.loads(data["roundtable-role-map.json"])
-                self.assertEqual(len(mapping["roles"]), 222)
-                self.assertEqual(len({r["canonical_id"] for r in mapping["roles"]}), 222)
+                self.assertEqual(len(mapping["roles"]), 250)
+                self.assertEqual(len({r["canonical_id"] for r in mapping["roles"]}), 250)
                 aliases = [r["native_name"] for r in mapping["roles"] if r["native_name"] is not None]
                 self.assertEqual(len(aliases), count)
                 self.assertEqual(len(set(aliases)), count)

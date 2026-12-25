@@ -37,7 +37,7 @@ class RosterUiTests(unittest.TestCase):
     def test_exact_default_enabled_ids_and_csp(self):
         html=ui.render(); parser=Checks();parser.feed(html)
         self.assertEqual(sorted(parser.roles),sorted((name,True) for name in roster.catalog_roles()))
-        self.assertEqual(len(parser.roles),222)
+        self.assertEqual(len(parser.roles),250)
         self.assertEqual(parser.scripts,[{}])
         script=re.search(r"<script>(.*?)</script>",html,re.S).group(1)
         digest=base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
@@ -121,7 +121,7 @@ class RosterUiTests(unittest.TestCase):
                    '{"enable":[]}', '{"available":[]}', '{"unknown":true}',
                    '{"disable":["roundtable_nonexistent"]}', json.dumps({"disable":[names[0],names[0]]}),
                    '{"max_participants":2.0}', '{"max_opinion_words":7.5e1}',
-                   '{"max_participants":true}', '{"max_participants":223}',
+                   '{"max_participants":true}', '{"max_participants":251}',
                    '{"max_opinion_words":24}', '{"challenge_rounds":3}', '{"disable":null}',
                    "[]", '{"disable":[]', " "*65536+"{}"]
         js=ui.JS+"""

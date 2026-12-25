@@ -2,7 +2,7 @@
 
 <img src="docs/assets/roundtable-logo.png" alt="Agent Roundtable: moderator hub with six specialist seats" width="104" height="104">
 
-**Make better technical and product decisions before changing code.** Agent Roundtable is a local-first, read-only decision review kit with 222 original role definitions, 20 workflow skills, and a project-local installer. It helps a host coordinate independent specialist opinions, compare alternatives and identify risks, evidence gaps and acceptance tests. It does not autonomously implement or launch projects.
+**Make better technical and product decisions before changing code.** Agent Roundtable is a local-first, read-only decision review kit with 250 original role definitions, 20 workflow skills, and a project-local installer. It helps a host coordinate independent specialist opinions, compare alternatives and identify risks, evidence gaps and acceptance tests. It does not autonomously implement or launch projects.
 
 **Read in your language:** [English](docs/quickstart.md) · [فارسی](docs/guide.fa.md) · [العربية](docs/guide.ar.md) · [简体中文](docs/guide.zh-CN.md) · [हिन्दी](docs/guide.hi.md)
 
@@ -12,15 +12,19 @@
 
 **Try the dashboard without installing anything.** Download or clone a reviewed [release](https://github.com/amirrezaardebili/agent-roundtable/releases), then open [the generated offline workspace](examples/roster-ui.example.html) locally in your browser. It does not run a meeting, send a request, read credentials or save a policy automatically.
 
-![Local workspace with team groups, selection controls, language menu and request ceilings; all 222 roles initially enabled](docs/assets/roster-ui.png)
+![Local workspace with team groups, selection controls, language menu and request ceilings; v0.12.4 workspace screenshot; 222 roles enabled at that version](docs/assets/roster-ui.png)
 
 [Persian RTL workspace](docs/assets/roster-ui.fa.png) · [Fictional report overview](docs/assets/visual-report.png) · [Persian RTL report](docs/assets/visual-report.fa.png). The report images show synthetic opinions and counters, not a live meeting or measured model usage.
 
-1. **Plan:** choose a small team preset for your question, or explicitly enable/disable individual roles. Set a participant cap and challenge rounds. All 222 roles are enabled by default; they are not automatically executed.
+1. **Plan:** choose a small team preset for your question, or explicitly enable/disable individual roles. Set a participant cap and challenge rounds. All 250 roles are enabled by default; they are not automatically executed.
 2. **Run:** download the JSON policy, move it to an existing private directory, enter the real policy path and your topic, then review and copy the generated instruction into a trusted project chat. The page never sends it automatically.
 3. **Review:** collect actual recorded independent responses if your host supports them. Render a private report JSON, or explore the [fictional example report](examples/visual-report.example.html). Distinguish planned roles, actual attempts, received answers, missing evidence and unknown usage.
 
 [Workspace guide](docs/roster-ui.md) · [Role selection](docs/roster.md) · [Visual report](docs/visual-report.md) · [Meeting flow](docs/meeting-flow.md).
+
+## New in v0.13.0 (candidate)
+
+[Startup blueprint](docs/startup-blueprint.md) adds 28 original specialist definitions for product, go-to-market, business development, proposal and business-plan drafting, feasibility, management, accounting and corporate legal readiness. The local workspace has focused Startup, Accounting and Legal readiness presets in five languages. All 250 native roles are enabled/planned by default, not automatically dispatched. Existing roles and 20 skills are retained; no additional dependencies or mandatory model calls. Legal and accounting profiles identify evidence gaps for qualified professionals, not professional advice or authorization to transact.
 
 ## New in v0.12.4
 
@@ -155,8 +159,8 @@ These output paths must be new files in an existing private directory. For an ac
 ## Usage, cost and safety
 
 - Opening the dashboard, planning, exporting, local report rendering and the local snapshot viewer do not add model/API calls. Native chat/independent agent work still consumes the host's normal allowance.
-- With 222 planned specialists and one possible challenge round, the plan ceiling is 444 specialist invitations, excluding moderator/host overhead. This is not actual execution, token usage or a spending limit. Focused presets and explicit caps let users reduce scope; preview and approve substantial sessions.
-- Optional external providers require separately supplied model IDs/keys and explicit public-safe input, peer sharing and cost consent. The API panel permits 2–8 enabled specialists plus moderator (up to 198 configured labels); its guard is independent of the 222 native role profiles. Provider tokenizers, billing and retention vary. No automatic API dispatch or access to private code.
+- With 250 planned specialists and one possible challenge round, the plan ceiling is 500 specialist invitations, excluding moderator/host overhead. This is not actual execution, token usage or a spending limit. Focused presets and explicit caps let users reduce scope; preview and approve substantial sessions.
+- Optional external providers require separately supplied model IDs/keys and explicit public-safe input, peer sharing and cost consent. The API panel permits 2–8 enabled specialists plus moderator (up to 198 configured labels); its guard is independent of the 250 native role profiles. Provider tokenizers, billing and retention vary. No automatic API dispatch or access to private code.
 - Report only host/provider counters actually available, including partial usage; unknown is not zero. Missing roles are missing, not fictional opinions.
 - Review-only workflows do not authorize changes, purchases, outreach, load tests or publishing. Discuss scope, exact target, acceptance and risk; obtain separate approval before implementing or any real-world action. No secrets or unapproved data in shared reports, even if the generated HTML is inert and local.
 

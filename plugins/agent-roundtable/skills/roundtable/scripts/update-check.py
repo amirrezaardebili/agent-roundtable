@@ -7,7 +7,7 @@ import re
 import ssl
 
 # Update together with the public plugin manifest for every release.
-CURRENT_VERSION = "0.12.4"
+CURRENT_VERSION = "0.13.0"
 REPOSITORY = "https://github.com/amirrezaardebili/agent-roundtable"
 RELEASES = REPOSITORY + "/releases"
 HOST = "api.github.com"
