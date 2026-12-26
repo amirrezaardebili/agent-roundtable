@@ -195,7 +195,10 @@ ASSERTIONS = r"""
         pick("language","fa");
         input("cap","۶");
         assert(JSON.stringify(policy())===canonical && !qa.checked && !qa.closest(".seat").hidden,"locale and digits preserve canonical selection");
-        input("cap","۲۲۳");
+        const persianCap = n => String(n).replace(/[0-9]/g, digit => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
+        input("cap",persianCap(checks.length));
+        assert(policy().max_participants===checks.length && !id("download").disabled,"localized catalog-sized cap is valid");
+        input("cap",persianCap(checks.length+1));
         assert(id("download").disabled && id("download-in-preview").disabled && id("copy-prompt").disabled && id("preview").value==="","invalid localized cap refuses export");
         input("cap","۰");
         assert(policy().max_participants===0 && policy().disable[0]===qa.value && id("planned").textContent.trim()==="0" && id("calls").textContent.trim()==="0","zero cap preserves disabled role");
